@@ -1925,7 +1925,7 @@ function buildEntryBar(){
   if(document.getElementById('entryBar')) return;
   const b = document.createElement('div'); b.className = 'bottom-bar'; b.id = 'entryBar';
   b.innerHTML = '<div class="entry-row entry-row-input"><div class="entry-input-wrap">'+
-    '<textarea id="manualInput" rows="1" enterkeyhint="send" placeholder="Šta treba kupiti, npr. mleko i 2 kg krompira"></textarea>'+
+    '<textarea id="manualInput" rows="1" enterkeyhint="send" placeholder="ukucaj ili koristi mikrofon na tastaturi..."></textarea>'+
     '</div></div>'+
     '<div class="entry-row entry-row-actions"><button class="send-btn" id="sendBtn" onmousedown="event.preventDefault()" onclick="submitQuickText()">'+ic('➤','send')+'</button></div>';
   document.body.appendChild(b);
@@ -2155,7 +2155,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 3; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 4; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
