@@ -102,8 +102,8 @@
   .icon-btn{ width:38px; height:38px; border-radius:11px; background:var(--bg-card); border:1px solid var(--line); color:var(--green-deep); font-size:calc(15px * var(--fs,1)); display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; box-shadow:0 1px 2px rgba(43,43,36,0.05); }
   .cart-dot{ position:absolute; top:5px; right:5px; width:9px; height:9px; border-radius:50%; background:var(--coral); border:2px solid var(--bg-card); }
   .search-wrap{ display:flex; align-items:center; background:var(--bg-card); border:1px solid var(--line); border-radius:12px; padding:0 4px 0 13px; box-shadow:0 1px 2px rgba(43,43,36,0.05); }
-  .search-wrap input{ flex:1; border:none; background:transparent; padding:10px 8px; font-size:calc(14px * var(--fs,1)); color:var(--text); font-family:inherit; }
-  .search-wrap input::placeholder{ color:var(--text-dim); }
+  .search-wrap :is(input,textarea.one-line){ flex:1; border:none; background:transparent; padding:10px 8px; font-size:calc(14px * var(--fs,1)); color:var(--text); font-family:inherit; }
+  .search-wrap :is(input,textarea.one-line)::placeholder{ color:var(--text-dim); }
   .search-wrap .sicon{ color:var(--text-dim); font-size:calc(13px * var(--fs,1)); }
 
 
@@ -204,7 +204,7 @@
   .save-btn{ background:linear-gradient(150deg, var(--green), var(--green-deep)); color:var(--on-accent); }
   /* v53: broj dana sa „Sačuvaj“ pored polja (kao prevodilac v99); boje dugmeta iz .save-btn svake teme */
   .save-row{ display:flex; gap:8px; align-items:stretch; }
-  .save-row input{ flex:1; min-width:0; }
+  .save-row :is(input,textarea.one-line){ flex:1; min-width:0; }
   .set-body .save-mini{ flex:none; padding:0 18px; border:none; border-radius:11px; font-size:calc(14.5px * var(--fs,1)); font-weight:700; font-family:inherit; cursor:pointer; }
   .set-body .save-mini:disabled{ opacity:.35; pointer-events:none; }
   .days-err{ display:none; font-size:calc(12.5px * var(--fs,1)); font-weight:600; color:var(--coral); margin-top:5px; }
@@ -374,7 +374,7 @@
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .bottom-bar{ left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); padding:8px; border-radius:34px; }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .plus-btn{ width:44px; height:44px; border:none; box-shadow:none; }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .entry-input-wrap{ background:transparent; border:none; padding-left:6px; }
-:is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .entry-input-wrap input:focus, :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .search-wrap input:focus{ outline:none; }
+:is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .entry-input-wrap input:focus, :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .search-wrap :is(input,textarea.one-line):focus{ outline:none; }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .send-btn{ width:50px; height:50px; display:flex; align-items:center; justify-content:center; }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .chat-input-row .send-btn, :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .chat-input-row .entry-input-wrap{ }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .chat-input-row .entry-input-wrap{ background:var(--bg-card); border:1px solid var(--line); border-radius:24px; }
@@ -536,7 +536,7 @@ html[data-theme="ponoc"]{
 [data-theme="ponoc"] .bottom-bar{ background:#000; border-top:1px solid var(--line); box-shadow:none; }
 [data-theme="ponoc"] .plus-btn{ background:#000; border:1px solid var(--line); color:var(--accent); box-shadow:none; }
 [data-theme="ponoc"] .entry-input-wrap{ background:#000; border:1px solid var(--line); border-radius:999px; }
-[data-theme="ponoc"] .entry-input-wrap input:focus, [data-theme="ponoc"] .search-wrap input:focus{ outline:none; }
+[data-theme="ponoc"] .entry-input-wrap input:focus, [data-theme="ponoc"] .search-wrap :is(input,textarea.one-line):focus{ outline:none; }
 [data-theme="ponoc"] .entry-input-wrap:focus-within, [data-theme="ponoc"] .search-wrap:focus-within{ border-color:#2F6B45; }
 [data-theme="ponoc"] .send-btn{ width:54px; height:54px; display:flex; align-items:center; justify-content:center; background:var(--g-grad); color:var(--on-accent); box-shadow:0 4px 12px rgba(0,0,0,.35), var(--g-shine); }
 /* dugmad */
@@ -622,8 +622,8 @@ body.searching #entryBar{ display:none; }
 .fold-bar > .fold-chip{ position:relative; z-index:1; }   /* v7: „Sve“ stoji, ostale fascikle se listaju */
 .fold-row{ position:relative; flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; padding:1px 0 2px; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 18px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 18px), transparent 100%); padding-left:4px; }
 .fold-search{ display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:12px; padding:0 12px; margin:2px 0 6px; background:var(--bg-elevated); color:var(--text-dim); }
-.fold-search input{ flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:calc(15.5px * var(--fs,1)); font-family:inherit; padding:11px 0; outline:none; }
-.fold-search input, .fold-search input:focus{ border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; }
+.fold-search :is(input,textarea.one-line){ flex:1; min-width:0; border:none; background:transparent; color:var(--text); font-size:calc(15.5px * var(--fs,1)); font-family:inherit; padding:11px 0; outline:none; }
+.fold-search :is(input,textarea.one-line), .fold-search :is(input,textarea.one-line):focus{ border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; }
 .fold-search:focus-within{ border-color:var(--focus-line, var(--frame-acc)); }
 .fo-list{ position:relative; }
 .fo-row{ display:flex; align-items:center; gap:12px; padding:12px 6px; border-bottom:1px solid var(--line); background:var(--surface); font-size:calc(16px * var(--fs,1)); color:var(--text); }
@@ -669,8 +669,8 @@ body.selecting .list-area{ padding-bottom:110px; }
 #selBar button.del{ color:var(--coral); }
 #selBar button:disabled{ opacity:.35; }
 .cd-ttl{ flex:1; min-width:0; display:flex; align-items:center; gap:6px; }
-.cd-ttl input{ flex:0 1 auto; field-sizing:content; min-width:4ch; max-width:100%; border:none; background:transparent; color:var(--text); font-family:var(--font-title, inherit); font-size:calc(18px * var(--fs,1)); font-weight:600; padding:4px 0; outline:none; }
-.cd-ttl input::placeholder{ color:var(--text-dim); }
+.cd-ttl :is(input,textarea.one-line){ flex:0 1 auto; field-sizing:content; min-width:4ch; max-width:100%; border:none; background:transparent; color:var(--text); font-family:var(--font-title, inherit); font-size:calc(18px * var(--fs,1)); font-weight:600; padding:4px 0; outline:none; }
+.cd-ttl :is(input,textarea.one-line)::placeholder{ color:var(--text-dim); }
 .cd-ttl .cd-pen{ color:var(--text-dim); font-size:calc(15px * var(--fs,1)); flex:none; pointer-events:none; }
 .cd-big{ position:relative; width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:var(--bg-elevated); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--text-dim); font-size:calc(13.5px * var(--fs,1)); text-align:center; padding:0; }
 .cd-big img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -809,6 +809,11 @@ html.mi-no-anim .entry-row-input .entry-input-wrap{ transition:none; }
 body:not(.mi-rest) .entry-row-input:focus-within .entry-input-wrap{ height:var(--mi-open-h, 160px); border-radius:14px !important; box-shadow:0 0 0 8px var(--bg); }
 body:not(.mi-rest) .entry-row-input:focus-within textarea{ white-space:pre-wrap; overflow-y:auto; }
 
+/* v5 (Zoran 16.12., kao Zakazivanje v89 / Stanje guma v18): jednoredna polja su textarea.one-line — Chrome tada ne pokazuje traku 🔑💳📍 iznad tastature */
+textarea.one-line{ resize:none !important; min-height:0 !important; overflow:hidden !important; white-space:pre !important; overflow-wrap:normal !important; box-sizing:border-box; }
+.field textarea.one-line, .fold-search textarea.one-line, .search-wrap textarea.one-line, .save-row textarea.one-line{ display:block; }
+.search-wrap textarea.one-line, .fold-search textarea.one-line{ height:auto; line-height:20px; }
+.cd-ttl textarea.one-line{ display:block; line-height:1.3; }
 </style>
 </head>
 <body>
@@ -1426,7 +1431,7 @@ let namePromptFn = null;
 function namePrompt(title, init, onOk){
   const b = document.createElement('div'); b.className = 'modal-backdrop small-modal'; b.id = 'namePrompt';
   b.innerHTML = '<div class="modal" style="border-radius:20px;"><h2 class="serif" style="font-size:calc(17px * var(--fs,1)); margin-bottom:12px;">'+escapeHtml(title)+'</h2>'+
-    '<div class="field"><input id="npInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Naziv fascikle" value="'+escapeHtml(init||'')+'"></div>'+
+    '<div class="field"><textarea rows="1" wrap="off" class="one-line" id="npInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Naziv fascikle">'+escapeHtml(init||'')+'</textarea></div>'+
     '<div class="modal-actions"><button class="cancel-btn" onclick="closeNamePrompt()">Otkaži</button><button class="save-btn" id="npOk">Sačuvaj</button></div></div>';
   document.body.appendChild(b);
   const inp = document.getElementById('npInput');
@@ -1507,7 +1512,7 @@ function selPin(){
 function selMoveSheet(){
   const its = selItems(); if(!its.length) return;
   openHomeSheet(sheetHead('Premesti u')+
-    (folders.length ? '<label class="fold-search">'+HOME_IC.search+'<input id="moveQ" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Pretraži fascikle" oninput="renderMoveList()"></label>' : '')+
+    (folders.length ? '<label class="fold-search">'+HOME_IC.search+'<textarea rows="1" wrap="off" class="one-line" id="moveQ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Pretraži fascikle" oninput="renderMoveList()"></textarea></label>' : '')+
     '<div id="moveList"></div>');
   renderMoveList();
 }
@@ -1827,7 +1832,7 @@ function render(){
     '<button class="icon-btn" onclick="openSettings()" title="Podešavanja">'+ic('⚙','gear')+'</button>'+
     '</div>'+
     (searchOpen
-      ? '<div class="search-wrap home-search"><span class="sicon">'+ic('🔍','search')+'</span><input id="searchInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pretraži stavke na svim spiskovima..." value="'+escapeHtml(searchQuery)+'" oninput="setSearch(this.value)" autofocus><button class="search-x" onclick="toggleSearch()" aria-label="Zatvori pretragu">✕</button></div>'
+      ? '<div class="search-wrap home-search"><span class="sicon">'+ic('🔍','search')+'</span><textarea rows="1" wrap="off" class="one-line" id="searchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pretraži stavke na svim spiskovima..." oninput="setSearch(this.value)" autofocus>'+escapeHtml(searchQuery)+'</textarea><button class="search-x" onclick="toggleSearch()" aria-label="Zatvori pretragu">✕</button></div>'
       : (selSet ? '' : '<div class="home-sq-row">'+
         '<button class="home-sq sq-main" onclick="openItemForm(null)"><span class="sq-box">'+HOME_IC.plus+'</span>Dodaj</button>'+
         '<button class="home-sq" onclick="toggleSearch()"><span class="sq-box">'+HOME_IC.search+'</span>Pretraži</button>'+
@@ -1850,7 +1855,6 @@ function render(){
     foldScroll = fr.scrollLeft;
     fr.addEventListener('scroll', ()=>{ foldScroll = fr.scrollLeft; }, {passive:true});
   }
-  if(searchOpen){ setTimeout(()=>{ const el=document.getElementById('searchInput'); if(el) el.focus(); }, 30); }
   toTopSync();
 }
 let searchCloseFn = null;
@@ -1999,12 +2003,12 @@ function renderItemForm(){
   const TA = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
   b.innerHTML = '<div class="modal form-full st-form">'+
     '<div class="ff-head">'+
-    '<label class="cd-ttl"><input id="fNaziv" type="text" '+TA+' enterkeyhint="next" value="'+escapeHtml(formDraft.naziv)+'" oninput="updateDraft(\'naziv\',this.value)" placeholder="Šta treba kupiti"><span class="cd-pen">✎</span></label>'+
+    '<label class="cd-ttl"><textarea rows="1" wrap="off" class="one-line" id="fNaziv" '+TA+' enterkeyhint="next" oninput="updateDraft(\'naziv\',this.value)" placeholder="Šta treba kupiti">'+escapeHtml(formDraft.naziv)+'</textarea><span class="cd-pen">✎</span></label>'+
     '<button class="modal-close-x" onclick="closeItemForm()" aria-label="Zatvori">✕</button></div>'+
     '<div class="ff-body cd-body">'+
-    '<div class="field"><label for="fKol">Količina (sa jedinicom: kg, l, kom…)</label><input id="fKol" type="text" '+TA+' enterkeyhint="next" value="'+escapeHtml(formDraft.kolicina)+'" oninput="updateDraft(\'kolicina\',this.value)"></div>'+
+    '<div class="field"><label for="fKol">Količina (sa jedinicom: kg, l, kom…)</label><textarea rows="1" wrap="off" class="one-line" id="fKol" '+TA+' enterkeyhint="next" oninput="updateDraft(\'kolicina\',this.value)">'+escapeHtml(formDraft.kolicina)+'</textarea></div>'+
     '<div class="field"><label for="fNap">Napomena (marka, veličina, „ako nema, uzmi…“)</label><textarea id="fNap" class="one-line" rows="1" '+TA+' enterkeyhint="done" oninput="updateDraft(\'napomena\',this.value)">'+escapeHtml(formDraft.napomena)+'</textarea></div>'+
-    '<div class="field"><label for="fGrupa">Grupa (odeljak u prodavnici; prazno = Ostalo)</label><input id="fGrupa" type="text" '+TA+' enterkeyhint="done" value="'+escapeHtml(formDraft.grupa||'')+'" oninput="updateDraft(\'grupa\',this.value); grupaChipsSync()">'+
+    '<div class="field"><label for="fGrupa">Grupa (odeljak u prodavnici; prazno = Ostalo)</label><textarea rows="1" wrap="off" class="one-line" id="fGrupa" '+TA+' enterkeyhint="done" oninput="updateDraft(\'grupa\',this.value); grupaChipsSync()">'+escapeHtml(formDraft.grupa||'')+'</textarea>'+
       '<div class="gr-chips" id="grChips">'+grupaChipsHtml()+'</div></div>'+
     '<div class="field"><div class="st-row"><label style="margin:0">Spisak (fascikla)</label>'+cdFoldHtml()+'</div></div>'+
     (it ? '<div class="field"><button type="button" class="st-kup'+(formDraft.kupljeno?' on':'')+'" id="fKup" onclick="toggleDraftKup()"><span class="buy-chk">'+(formDraft.kupljeno?CHK_SVG:'')+'</span><span>Kupljeno</span></button>'+
@@ -2069,7 +2073,17 @@ function scrollAndHighlightItem(id){
   setTimeout(()=>{
     const el = document.getElementById('item-'+id);
     if(!el) return;
-    el.scrollIntoView({ behavior:'smooth', block:'center' });
+    /* v5 (Zoran 16.12., kao Troškovi scrollToEntry): grupa stavke (do sledećeg naslova) završava tačno iznad polja za unos;
+       ako je grupa duža od vidljivog dela, sama stavka ne ide ispod zaglavlja; poslednja grupa → skroz dole */
+    let last = el, nx = el.nextElementSibling;
+    while(nx && !nx.classList.contains('group-header')){ if(nx.classList.contains('med-card')) last = nx; nx = nx.nextElementSibling; }
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    const bar = document.getElementById('entryBar'), barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    let targetY = nx ? window.scrollY + last.getBoundingClientRect().bottom - barTop + 10 : maxY;
+    const top = document.querySelector('#app .topbar');
+    const rowLimit = window.scrollY + el.getBoundingClientRect().top - (top ? top.getBoundingClientRect().bottom : 0) - 8;
+    targetY = Math.min(targetY, rowLimit);
+    window.scrollTo({ top: Math.max(0, Math.min(maxY, targetY)), behavior:'smooth' });
     el.classList.add('card-added');
     setTimeout(()=>{ el.classList.remove('card-added'); }, 1800);
   }, 150);
@@ -2083,7 +2097,7 @@ function buildEntryBar(){
   if(document.getElementById('entryBar')) return;
   const b = document.createElement('div'); b.className = 'bottom-bar'; b.id = 'entryBar';
   b.innerHTML = '<div class="entry-row entry-row-input"><div class="entry-input-wrap">'+
-    '<textarea id="manualInput" rows="1" enterkeyhint="send" placeholder="ukucaj ili koristi mikrofon na tastaturi..."></textarea>'+
+    '<textarea id="manualInput" rows="1" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ukucaj ili koristi mikrofon na tastaturi..."></textarea>'+
     '</div></div>'+
     '<div class="entry-row entry-row-actions"><button class="send-btn" id="sendBtn" onmousedown="event.preventDefault()" onclick="submitQuickText()">'+ic('➤','send')+'</button></div>';
   document.body.appendChild(b);
@@ -2249,6 +2263,26 @@ async function importWithSafetyCopy(backup){
   applyBackup(backup, where);
 }
 
+/* v5 (kao Zakazivanje v89): jednoredna polja (textarea.one-line) — Enter ne pravi novi red: prvo radi sopstveni onkeydown polja,
+   a ako ga nema → sledeće vidljivo polje u istom prozoru, na poslednjem se tastatura spušta. Gboard ponekad ne pošalje keydown
+   za Enter, nego samo beforeinput „insertLineBreak“ — tada se Enter pošalje polju veštački. Nalepljen novi red → razmak. */
+function olPolja(el){ const root = el.closest('.modal, .modal-backdrop, .home-sheet') || document.body;
+  return [...root.querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea')]
+    .filter(f => !f.disabled && !f.readOnly && f.offsetParent !== null); }
+document.addEventListener('keydown', (e)=>{ const el = e.target;
+  if(!el || !el.classList || !el.classList.contains('one-line') || e.key !== 'Enter' || e.isComposing) return;
+  el._olEnter = Date.now(); if(e.defaultPrevented) return; e.preventDefault();
+  const L = olPolja(el), i = L.indexOf(el), n = i >= 0 && i < L.length-1 ? L[i+1] : null;
+  if(n && el.id !== 'searchInput' && el.id !== 'moveQ' && el.id !== 'cdFoldQ') n.focus(); else el.blur(); });
+document.addEventListener('beforeinput', (e)=>{ const el = e.target;
+  if(!el || !el.classList || !el.classList.contains('one-line')) return;
+  if(e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+  e.preventDefault(); if(Date.now() - (el._olEnter||0) < 300) return;
+  el.dispatchEvent(new KeyboardEvent('keydown', { key:'Enter', code:'Enter', keyCode:13, which:13, bubbles:true, cancelable:true })); }, true);
+document.addEventListener('input', (e)=>{ const el = e.target;
+  if(!el || !el.classList || !el.classList.contains('one-line') || e.isComposing) return;
+  if(/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, ' '); }, true);
+
 /* ---------- Polje za unos kao u Troškovima (v8/v30) ----------
    Dok se piše, polje se raširi od donje ivice zaglavlja do dugmeta (CSS :focus-within). Posle slanja se skupi (body.mi-rest),
    tastatura ostaje; prvo slovo ili dodir ga ponovo raširi. Prazno raširenо polje: drugi dodir, Pošalji/Enter ili ⌫ ga skupe,
@@ -2316,7 +2350,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 4; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 5; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -2738,7 +2772,7 @@ function cdFoldHtml(){ const f = getFolder(formDraft.folder);
 function cdFoldSheet(){
   if(!formDraft) return;
   openHomeSheet(sheetHead('Fascikla')+
-    (folders.length ? '<label class="fold-search">'+HOME_IC.search+'<input id="cdFoldQ" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Pretraži fascikle" oninput="renderCdFoldList()"></label>' : '')+
+    (folders.length ? '<label class="fold-search">'+HOME_IC.search+'<textarea rows="1" wrap="off" class="one-line" id="cdFoldQ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Pretraži fascikle" oninput="renderCdFoldList()"></textarea></label>' : '')+
     '<div id="cdFoldList"></div>');
   renderCdFoldList();
 }
@@ -2855,7 +2889,7 @@ function renderSettingsTiles(){
    ispravan (1–365). Izlazak bez čuvanja ne menja ništa: ekran se pri sledećem ulasku crta iz sačuvane vrednosti.
    Gboard zaštita: wireBackspace (modul gboard-backspace v3, v56), uvezana u setSettingsView. */
 function daysFieldHtml(id, val){
-  return '<div class="save-row"><input type="text" id="'+id+'" inputmode="numeric" maxlength="3" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+val+'">'+
+  return '<div class="save-row"><textarea rows="1" wrap="off" class="one-line" id="'+id+'" inputmode="numeric" maxlength="3" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'+val+'</textarea>'+
     '<button type="button" class="save-btn save-mini" id="'+id+'Save" disabled>Sačuvaj</button></div>'+
     '<div class="days-err" id="'+id+'Err">Upiši broj od 1 do 365.</div>';
 }
