@@ -634,6 +634,46 @@ body.searching #entryBar{ display:none; }
 .group-header.kup-head{ display:flex; align-items:center; }
 .kup-del{ margin-left:auto; display:flex; align-items:center; gap:6px; padding:6px 12px; min-height:34px; border-radius:17px; border:1px solid var(--coral); background:transparent; color:var(--coral); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; letter-spacing:0; text-transform:none; cursor:pointer; flex:none; }
 .group-header.kup-head::after{ display:none !important; }
+.home-head :is(.bel-open,.bel-new) svg, .note-tel svg, .note-pin svg, .note-fchip svg, .note-telchip svg, .n-tel svg{ display:block !important; }   /* v8: vidljivo u svim temama (Klasična krije svg u .icon-btn) */
+.home-head .bel-new{ border-radius:50%; color:var(--amber); }
+body.bel #entryBar{ display:none !important; }
+body.bel .list-area{ padding-bottom:30px; }
+.bel-sq{ justify-content:flex-start !important; gap:16px !important; }
+.note-card{ display:block !important; padding:14px 16px !important; cursor:pointer; position:relative; }
+.note-t{ font-size:calc(16.5px * var(--fs,1)); font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.note-p{ margin-top:4px; font-size:calc(14.5px * var(--fs,1)); color:var(--text-dim); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:normal; }
+.note-m{ margin-top:6px; font-size:calc(12.5px * var(--fs,1)); color:var(--text-dim); display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.note-tel{ display:inline-flex; align-items:center; gap:4px; color:var(--green); } .note-tel svg{ width:14px; height:14px; }
+.note-pin{ display:inline-flex; color:var(--amber); margin-left:4px; } .note-pin svg{ width:15px; height:15px; }
+.note-card .sel-dot{ position:absolute; right:14px; top:14px; }
+.note-bg{ z-index:60; }
+.note-ed{ display:flex !important; flex-direction:column; }
+.note-head{ display:flex; justify-content:space-between; align-items:center; }
+.note-body{ flex:1; display:flex; flex-direction:column; padding:4px 20px 10px !important; overflow-y:auto; }
+textarea.note-title{ border:none !important; background:transparent !important; box-shadow:none !important; outline:none !important; padding:4px 0 !important; font-family:var(--font-title, inherit); font-size:calc(28px * var(--fs,1)) !important; font-weight:700; color:var(--text); width:100%; height:auto; line-height:1.25; }
+.note-title::placeholder{ color:var(--text-dim); opacity:.55; }
+.note-meta{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:calc(13.5px * var(--fs,1)); color:var(--text-dim); margin:4px 0 10px; }
+.note-meta .sep{ opacity:.6; }
+.note-fchip{ display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border:1px solid var(--line); border-radius:14px; background:transparent; color:var(--text); font:inherit; cursor:pointer; }
+.note-fchip svg{ width:15px; height:15px; }
+.note-fpick{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.note-fpick[hidden], .note-teladd[hidden]{ display:none !important; }
+.note-fopt{ padding:7px 12px; border-radius:16px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); font:inherit; font-size:calc(14px * var(--fs,1)); cursor:pointer; }
+.note-fopt.on{ border-color:var(--green); box-shadow:0 0 0 1px var(--green); }
+.note-tels{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+.note-tels:empty{ display:none; }
+.note-telchip{ display:inline-flex; align-items:center; border:1px solid var(--green); border-radius:18px; overflow:hidden; }
+.note-telchip a{ display:inline-flex; align-items:center; gap:8px; padding:7px 6px 7px 12px; color:var(--green); text-decoration:none; font-size:calc(16px * var(--fs,1)); }
+.note-telchip svg{ width:18px; height:18px; }
+.note-telx{ border:none; background:none; color:var(--text-dim); padding:7px 11px 7px 6px; font-size:calc(14px * var(--fs,1)); cursor:pointer; }
+.note-teladd{ display:flex; gap:8px; align-items:center; margin:0 0 10px; }
+.note-teladd textarea{ flex:1; min-width:0; padding:10px 12px !important; border-radius:12px; border:1px solid var(--line); background:var(--bg-elevated); color:var(--text); font-size:calc(16px * var(--fs,1)); }
+.note-teladd-ok{ padding:10px 14px; border-radius:12px; border:none; background:var(--green-deep); color:var(--on-accent); font:inherit; font-weight:700; cursor:pointer; }
+textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important; background:transparent !important; box-shadow:none !important; outline:none !important; resize:none; padding:2px 0 !important; font:inherit; font-size:calc(17.5px * var(--fs,1)) !important; line-height:1.55; color:var(--text); }
+.note-text::placeholder{ color:var(--text-dim); opacity:.6; }
+#nFoot .ur-ic{ font-size:26px; line-height:1; }
+#nFoot .home-sq.dim{ opacity:.35; }
+#nFoot .n-tel .sq-box{ color:var(--green); }
 .bel-ic{ flex:none; width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:var(--amber); }
 .tel-btn{ flex:none; width:44px; height:44px; margin:-6px -6px -6px 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--green); text-decoration:none; }
 .tel-btn svg{ width:22px; height:22px; }
@@ -980,7 +1020,7 @@ function backupBlob(type){
   return new Blob([blob, ']}'], {type});
 }
 function buildBackup(){
-  return { version:1, app:'spisak-nabavke', exportedAt: new Date().toISOString(), items: spisakArr(), beleske: beleskeArr(), folders: folders, settings: settings, backupIntervalDays: getBackupIntervalDays() };
+  return { version:1, app:'spisak-nabavke', exportedAt: new Date().toISOString(), items: spisakArr(), beleske: beleskeArr(), folders: BEL ? folderStash : folders, belFolders: BEL ? folders : loadArr('nab:belFolders'), settings: settings, backupIntervalDays: getBackupIntervalDays() };
 }
 /* v54 (uzor Troškovi v34/v37): „Podeli kopiju“ — Androidov meni za deljenje (Google Drive, mejl…). Chrome ne deli .json
    (izvorni kod Chromium-a, chrome/browser/webshare/share_service_impl.cc), .txt/text/plain da → isti JSON u fajlu .txt.
@@ -1163,9 +1203,12 @@ function handleImportFile(fileInput){
 function applyBackup(backup, safetyMsg){
   const sp = (backup.items || []).filter(it=>it && it.id && it.naziv).map(it=>Object.assign({}, it));
   const bl = (Array.isArray(backup.beleske) ? backup.beleske : beleskeArr()).filter(it=>it && it.id && it.naziv).map(it=>Object.assign({}, it, {bel:1}));
-  folders = Array.isArray(backup.folders) ? backup.folders.filter(f=>f && f.id && f.naziv) : [];   /* v6 */
-  sp.forEach(it=>{ if(it.folder && !getFolder(it.folder)) delete it.folder; });
-  persistFolders();
+  const spF = Array.isArray(backup.folders) ? backup.folders.filter(f=>f && f.id && f.naziv) : [];   /* v6 */
+  const blF = (Array.isArray(backup.belFolders) ? backup.belFolders : (BEL ? folders : loadArr('nab:belFolders'))).filter(f=>f && f.id && f.naziv);
+  sp.forEach(it=>{ if(it.folder && !spF.some(f=>f.id===it.folder)) delete it.folder; });
+  bl.forEach(normNote);
+  if(BEL){ folders = blF; folderStash = spF; } else folders = spF;
+  persistChecked('nab:folders', JSON.stringify(spF)); persistChecked('nab:belFolders', JSON.stringify(blF));
   /* v7: spisak i beležnica — upisuju se oba, bez obzira koji je odeljak otvoren */
   if(BEL){ spisakStash = sp; items = bl; } else items = sp;
   persistChecked('nab:items', JSON.stringify(sp)); persistChecked('nab:beleske', JSON.stringify(bl));
@@ -1218,7 +1261,7 @@ function backupReminderHtml(){
 /* v7 (Zoran 16.12.): BELEŽNICA — poseban odeljak (kao Kasa u Zakazivanju) sa svojim podacima `nab:beleske`.
    Dok je otvorena (BEL), `items` su zapisi beležnice, a stavke spiska čekaju u `spisakStash`; ceo kod spiska (grupe, Sortiraj,
    Zakači, pretraga, korpa, prevlačenje) radi i za nju. Zapis: {id, bel:1, naziv, tel?, napomena?(opis), grupa?, kupljeno?(urađeno), …}. */
-let BEL = false, spisakStash = null, belCloseFn = null;
+let BEL = false, spisakStash = null, folderStash = null, belCloseFn = null;
 function persistItems(){ return persistChecked(BEL ? 'nab:beleske' : 'nab:items', JSON.stringify(items)); }
 function loadArr(key){ const v = lsGet(key); try{ const a = v && v.value ? JSON.parse(v.value) : []; return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function spisakArr(){ return BEL ? spisakStash : items; }
@@ -1372,11 +1415,13 @@ window.addEventListener('popstate', function(){
 function getItem(id){ return items.find(i=>i.id===id); }
 /* ---------- v6: FASCIKLE ---------- */
 let folders = [];   /* [{id, naziv}] — gso:folders; stvar ima it.folder (id) ili ništa */
-function loadFolders(){ const v = lsGet('nab:folders'); try{ folders = v && v.value ? JSON.parse(v.value) : []; }catch(e){ folders = []; } if(!Array.isArray(folders)) folders = []; }
-function persistFolders(){ return persistChecked('nab:folders', JSON.stringify(folders)); }
+function fKey(){ return BEL ? 'nab:belFolders' : 'nab:folders'; }   /* v8: beležnica ima svoje fascikle */
+function fSet(){ return BEL ? 'belFolder' : 'folder'; }
+function loadFolders(){ const v = lsGet(fKey()); try{ folders = v && v.value ? JSON.parse(v.value) : []; }catch(e){ folders = []; } if(!Array.isArray(folders)) folders = []; }
+function persistFolders(){ return persistChecked(fKey(), JSON.stringify(folders)); }
 function getFolder(id){ return folders.find(f=>f.id===id); }
-function curFolder(){ if(BEL) return ''; const f = settings.folder && getFolder(settings.folder); return f ? f.id : ''; }
-function setFolder(id){ settings.folder = id || ''; persistSettings(); exitSel(); render(); window.scrollTo(0,0); }
+function curFolder(){ const id = settings[fSet()], f = id && getFolder(id); return f ? f.id : ''; }
+function setFolder(id){ settings[fSet()] = id || ''; persistSettings(); exitSel(); render(); window.scrollTo(0,0); }
 const SEL_IC = {
   x: HI('<path d="M6 6l12 12M18 6L6 18"/>',24),
   all: HI('<path d="M4 6.5l1.8 1.8L9 5M4 12.5l1.8 1.8L9 11M4 18.5l1.8 1.8L9 17M12 7h8M12 13h8M12 19h8"/>',24),
@@ -1488,12 +1533,12 @@ function renameFolderPrompt(id){
 function deleteFolder(id){
   const f = getFolder(id); if(!f) return;
   const n = items.filter(it=>it.folder===id).length;
-  showConfirm('Obrisati fasciklu „'+f.naziv+'“?'+(n ? ' Stavke iz nje ('+n+') ostaju, samo bez fascikle (vide se u „Sve“).' : ''), ()=>{
+  showConfirm('Obrisati fasciklu „'+f.naziv+'“?'+(n ? (BEL ? ' Beleške' : ' Stavke')+' iz nje ('+n+') ostaju, samo bez fascikle (vide se u „Sve“).' : ''), ()=>{
     const before = items.map(it=>it.folder);
     items.forEach(it=>{ if(it.folder===id) delete it.folder; });
     if(!persistItems()){ items.forEach((it,i)=>{ if(before[i]) it.folder = before[i]; }); return; }
     folders = folders.filter(x=>x.id!==id); persistFolders();
-    if(settings.folder===id){ settings.folder = ''; persistSettings(); }
+    if(settings[fSet()]===id){ settings[fSet()] = ''; persistSettings(); }
     render(); showNote('Fascikla „'+f.naziv+'“ je obrisana.');
   }, 'Da, obriši');
 }
@@ -1519,9 +1564,9 @@ function renderSelBar(){
   const its = selItems(), none = !its.length, allPinned = !none && its.every(it=>it.pinned);
   const allBought = !none && its.every(it=>it.kupljeno);
   b.style.gridTemplateColumns = BEL ? 'repeat(3,1fr)' : '';
-  b.innerHTML = '<button onclick="selKupljeno()"'+(none?' disabled':'')+'>'+HOME_IC.check+(allBought ? 'Vrati' : (BEL ? 'Urađeno' : 'Kupljeno'))+'</button>'+
+  b.innerHTML = (BEL ? '' : '<button onclick="selKupljeno()"'+(none?' disabled':'')+'>'+HOME_IC.check+(allBought ? 'Vrati' : 'Kupljeno')+'</button>')+
     '<button onclick="selPin()"'+(none?' disabled':'')+'>'+SEL_IC.pin+(allPinned ? 'Otkači' : 'Zakači')+'</button>'+
-    (BEL ? '' : '<button onclick="selMoveSheet()"'+(none?' disabled':'')+'>'+SEL_IC.move+'Premesti u</button>')+
+    '<button onclick="selMoveSheet()"'+(none?' disabled':'')+'>'+SEL_IC.move+'Premesti u</button>'+
     '<button class="del" onclick="selDelete()"'+(none?' disabled':'')+'>'+SEL_IC.del+'Izbriši</button>';
 }
 function selPin(){
@@ -1529,7 +1574,7 @@ function selPin(){
   const to = !its.every(it=>it.pinned), old = its.map(it=>it.pinned);
   its.forEach(it=>{ it.pinned = to; });
   if(!persistItems()){ its.forEach((it,i)=>{ it.pinned = old[i]; }); return; }
-  exitSel(); showNote((to ? 'Zakačeno na vrh: ' : 'Otkačeno: ')+its.length+' '+stavkaRec(its.length)+'.');
+  exitSel(); showNote((to ? 'Zakačeno na vrh: ' : 'Otkačeno: ')+its.length+' '+(BEL ? beleskaRec(its.length) : stavkaRec(its.length))+'.');
 }
 function selMoveSheet(){
   const its = selItems(); if(!its.length) return;
@@ -1650,6 +1695,7 @@ document.addEventListener('pointerdown', (e)=>{
 function handleCardClick(id){
   if(cardLongPressFired){ cardLongPressFired = false; return; }
   if(selSet){ toggleSel(id); return; }
+  if(BEL){ openNote(id); return; }
   openItemForm(id);
 }
 
@@ -1788,12 +1834,13 @@ function sortItems(arr){
   return a.concat(b);
 }
 function searchHit(it, qWords){
-  const hay = foldAll([it.naziv, it.kolicina, it.napomena, it.tel, BEL ? grupaOf(it) : ''].filter(Boolean).join(' ')), hayC = compactKey(hay);
+  const hay = foldAll([it.naziv, it.kolicina, it.napomena, it.tekst, (it.tels||[]).join(' ')].filter(Boolean).join(' ')), hayC = compactKey(hay);
   return qWords.every(w=>wordForms(w).some(f=>{ const c = compactKey(f); return hay.includes(f) || (c && hayC.includes(c)); }));
 }
 
 /* ---------- RENDER ---------- */
 function render(){
+  if(BEL){ renderBel(); return; }   /* v8: beležnica ima svoj ekran (kartice beleški) */
   const app = document.getElementById('app');
   const qWords = foldAll(searchQuery).split(' ').filter(Boolean);
   const cf = curFolder();
@@ -1858,7 +1905,8 @@ function render(){
       '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
     '<div class="home-head"'+(selSet?' style="display:none"':'')+'>'+(BEL ? '<button class="home-mark bel-back" onclick="closeBeleznica()" aria-label="Nazad na spisak">'+HOME_IC.back+'</button>' : '<span class="home-mark">'+HOME_IC.mark+'</span>')+
     '<div class="home-tt"><div class="app-title serif">'+(BEL ? 'Beležnica' : 'Spisak nabavke')+'</div><div class="home-count">'+countTx+'</div></div>'+
-    (BEL ? '' : '<button class="icon-btn bel-open" onclick="openBeleznica()" title="Beležnica" aria-label="Beležnica">'+BEL_IC.book+'</button>')+
+    '<button class="icon-btn bel-new" onclick="openNote(null)" title="Nova beleška" aria-label="Nova beleška">'+BEL_IC.pen+'</button>'+
+    '<button class="icon-btn bel-open" onclick="openBeleznica()" title="Beležnica" aria-label="Beležnica">'+BEL_IC.book+'</button>'+
     '<button class="icon-btn" onclick="openSettings()" title="Podešavanja">'+ic('⚙','gear')+'</button>'+
     '</div>'+
     (searchOpen
@@ -1932,11 +1980,6 @@ function scopeItems(){ const cf = curFolder(); return cf ? items.filter(it=>it.f
 function scopeName(){ if(BEL) return '„Beležnica“'; const cf = curFolder(); return cf ? '„'+getFolder(cf).naziv+'“' : 'svim spiskovima'; }
 function openKupljenoSheet(){
   const s = scopeItems(), bought = s.filter(it=>it.kupljeno).length, left = s.length - bought;
-  if(BEL){ const d = s.filter(it=>it.kupljeno).length;
-    openHomeSheet(sheetHead('Urađeno')+'<div class="hs-hint">Urađeno '+d+'.</div>'+
-      '<button class="hs-row" onclick="clearKupljeno()"'+(d?'':' disabled')+'><span>Obriši urađeno ('+d+')</span></button>'+
-      '<div class="hs-hint">Urađeni zadaci idu u korpu. Ostalo ostaje.</div>'+
-      '<button class="hs-row" onclick="unmarkAll()"'+(d?'':' disabled')+'><span>Vrati sve urađeno</span></button>'); return; }
   openHomeSheet(sheetHead('Kupljeno')+
     '<div class="hs-hint">Na '+scopeName()+': kupljeno '+bought+', za kupovinu '+left+'.</div>'+
     '<button class="hs-row" onclick="clearKupljeno()"'+(bought?'':' disabled')+'><span>Obriši kupljeno ('+bought+')</span></button>'+
@@ -2168,7 +2211,6 @@ async function submitQuickText(){
   document.body.classList.add('mi-rest');   /* Troškovi v8: posle slanja polje se skupi u jedan red, tastatura ostaje za sledeći unos */
   inp.focus();
   setQuickBusy(true);
-  if(BEL){ await submitBel(val); return; }
   let r = null, err = null;
   if(getApiKey()){ try{ r = await callGeminiForStavke(val); }catch(e){ err = e; } }
   setQuickBusy(false);
@@ -2296,18 +2338,227 @@ async function callGeminiRazvrstaj(pool){
 }
 /* ---------- v7: BELEŽNICA — otvaranje, unos (AI: zadatak / posetnik / informacija) ---------- */
 const BEL_IC = {
+  pen: HI('<path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16z"/><path d="M14.5 7.5l3 3"/>',22),
   book: HI('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M9.5 8h6M9.5 12h6M9.5 16h4"/>',22),
   per: HI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',22),
   inf: HI('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',22),
   tel: HI('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',22)
 };
+/* ---------- v8 (Zoran 16.12.): BELEŽNICA kao Xiaomi beležnica ----------
+   Beleška = {id, bel:1, naziv (naslov, može prazan), tekst, tels:[brojevi], folder?, pinned?, createdAt, updatedAt}.
+   Početni ekran: Nova · Pretraži · Fascikla, čipovi fascikli, kartice (zakačene gore, pa najnovije). Otvorena beleška preko celog
+   ekrana: naslov, datum | znakova | fascikla, brojevi (dodir = poziv), slobodan tekst; dole ↶ ↷ (posle prve izmene) ili
+   Obriši · Otkaži, pa Telefon · Sačuvaj. Izlaz (✕, korak nazad) čuva izmene. v7 zapisi se pretvaraju u beleške (normNote). */
+function beleskaRec(n){ const d = n%10, s = n%100; return (d===1 && s!==11) ? 'beleška' : (d>=2 && d<=4 && (s<12 || s>14)) ? 'beleške' : 'beleški'; }
+function normNote(n){   /* v7 → v8: tel → tels, napomena → tekst; grupa i urađeno ne postoje u v8 */
+  let ch = false;
+  if(n.tel){ n.tels = (n.tels||[]).concat([n.tel]); delete n.tel; ch = true; }
+  if(n.tekst == null){ const parts = [n.napomena, n.kupljeno ? '(urađeno)' : ''].filter(Boolean); n.tekst = parts.join(' '); ch = true; }
+  ['napomena','kolicina','grupa','kupljeno','kupljenoAt','ord'].forEach(k=>{ if(k in n){ delete n[k]; ch = true; } });
+  if(!Array.isArray(n.tels)) n.tels = [];
+  n.bel = 1;
+  return ch;
+}
+function notesLoad(){ const a = loadArr('nab:beleske'); let ch = false; a.forEach(n=>{ if(normNote(n)) ch = true; }); if(ch) persistChecked('nab:beleske', JSON.stringify(a)); return a; }
+function notesArr(){ return BEL ? items : notesLoad(); }
+function notesPersist(arr){ return persistChecked('nab:beleske', JSON.stringify(arr)); }
+function noteTitle(n){ const t = String(n.naziv||'').trim(); if(t) return t; const w = String(n.tekst||'').trim().split(/\s+/).filter(Boolean); return w.length ? w.slice(0,6).join(' ')+(w.length>6?'…':'') : 'Beleška'; }
+function notePreview(n){ const t = String(n.tekst||'').trim().replace(/\s+/g,' '); return String(n.naziv||'').trim() ? t : t.split(' ').slice(6).join(' '); }
+const MESECI = ['januar','februar','mart','april','maj','jun','jul','avgust','septembar','oktobar','novembar','decembar'];
+function fmtNoteDate(iso, full){
+  const d = new Date(iso||Date.now()), now = new Date(), p = n=>String(n).padStart(2,'0'), hm = p(d.getHours())+':'+p(d.getMinutes());
+  const day = x=>new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), diff = Math.round((day(now)-day(d))/86400000);
+  if(!full && diff===0) return 'Danas '+hm;
+  if(!full && diff===1) return 'Juče '+hm;
+  return d.getDate()+'. '+MESECI[d.getMonth()]+(d.getFullYear()!==now.getFullYear() ? ' '+d.getFullYear()+'.' : '')+(full ? ' '+hm : '');
+}
+function belFolderList(){ return BEL ? folders : loadArr('nab:belFolders'); }
+function belFolderName(id){ const f = belFolderList().find(x=>x.id===id); return f ? f.naziv : ''; }
+function renderBel(){
+  const app = document.getElementById('app');
+  const qWords = foldAll(searchQuery).split(' ').filter(Boolean), cf = curFolder();
+  const pool = (qWords.length ? items.filter(it=>searchHit(it, qWords)) : (cf ? items.filter(it=>it.folder===cf) : items))
+    .slice().sort((a,b)=>(!!b.pinned - !!a.pinned) || String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  document.body.classList.toggle('searching', !!searchOpen);
+  const press = (it)=>' oncontextmenu="return false" onclick="handleCardClick(\''+it.id+'\')" onpointerdown="startCardLongPress(\''+it.id+'\')" onpointerup="cancelCardLongPress()" onpointerleave="cancelCardLongPress()" onpointercancel="cancelCardLongPress()"';
+  const card = (it)=>{
+    const pv = notePreview(it), fn = (!cf || qWords.length) && it.folder ? belFolderName(it.folder) : '';
+    return '<div class="med-card note-card'+(selSet && selSet.has(it.id) ? ' is-sel' : '')+'" id="item-'+it.id+'" data-sid="'+it.id+'"'+press(it)+'>'+
+      '<div class="note-t">'+escapeHtml(noteTitle(it))+'</div>'+(pv ? '<div class="note-p">'+escapeHtml(pv)+'</div>' : '')+
+      '<div class="note-m">'+((it.tels||[]).length ? '<span class="note-tel">'+BEL_IC.tel+escapeHtml(it.tels[0])+'</span> · ' : '')+escapeHtml(fmtNoteDate(it.updatedAt||it.createdAt))+
+      (fn ? ' · <span class="note-f">'+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
+      (selSet ? '<span class="sel-dot"></span>' : '')+'</div>';
+  };
+  const n = pool.length;
+  const countTx = (qWords.length ? 'Pretraga' : (cf ? escapeHtml(getFolder(cf).naziv) : 'Sve'))+' · '+n+' '+beleskaRec(n);
+  app.innerHTML = '<div class="topbar">'+backupReminderHtml()+
+    (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
+      '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
+    '<div class="home-head"'+(selSet?' style="display:none"':'')+'><button class="home-mark bel-back" onclick="closeBeleznica()" aria-label="Nazad na spisak">'+HOME_IC.back+'</button>'+
+    '<div class="home-tt"><div class="app-title serif">Beležnica</div><div class="home-count">'+countTx+'</div></div>'+
+    '<button class="icon-btn" onclick="openSettings()" title="Podešavanja">'+ic('⚙','gear')+'</button></div>'+
+    (searchOpen
+      ? '<div class="search-wrap home-search"><span class="sicon">'+ic('🔍','search')+'</span><textarea rows="1" wrap="off" class="one-line" id="searchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pretraži beležnicu..." oninput="setSearch(this.value)" autofocus>'+escapeHtml(searchQuery)+'</textarea><button class="search-x" onclick="toggleSearch()" aria-label="Zatvori pretragu">✕</button></div>'
+      : (selSet ? '' : '<div class="home-sq-row bel-sq">'+
+        '<button class="home-sq sq-main" onclick="openNote(null)"><span class="sq-box">'+HOME_IC.plus+'</span>Nova</button>'+
+        '<button class="home-sq" onclick="toggleSearch()"><span class="sq-box">'+HOME_IC.search+'</span>Pretraži</button>'+
+        '<button class="home-sq" onclick="newFolderPrompt(true)"><span class="sq-box">'+HOME_IC.folder+'</span>Fascikla</button>'+
+        '</div>')+foldChipsHtml())+
+    '</div>'+
+    '<div class="list-area">'+(n ? pool.map(card).join('') : '<div class="empty">'+(qWords.length ? 'Nema beleški koje odgovaraju pretrazi „'+escapeHtml(searchQuery)+'“.' :
+      cf ? 'Fascikla „'+escapeHtml(getFolder(cf).naziv)+'“ je prazna.<br>Dodirni „Nova“ za novu belešku.' : 'Beležnica je prazna.<br>Dodirni „Nova“ i odmah kucaj ili diktiraj.')+'</div>')+'</div>';
+  _swOpen = null;
+  if(!selSet) app.querySelectorAll('.list-area > .med-card').forEach(c=>swipeToDelete(c, c.id.slice(5)));
+  renderSelBar();
+  const fr = document.getElementById('foldRow'), on = fr && fr.querySelector('.fold-chip.on');
+  if(fr && on){ const l = on.offsetLeft; if(l - 14 < fr.scrollLeft || l + on.offsetWidth + 24 > fr.scrollLeft + fr.clientWidth) fr.scrollLeft = Math.max(0, l - 14); }
+  toTopSync();
+}
+/* --- otvorena beleška --- */
+let noteEd = null, noteCloseFn = null;
+function noteSnap(){ return { naziv: noteEd.naziv, tekst: noteEd.tekst, tels: noteEd.tels.slice(), folder: noteEd.folder }; }
+function noteKey(o){ o = o || noteEd; return JSON.stringify([String(o.naziv).trim(), String(o.tekst).replace(/\s+$/,''), o.tels, o.folder||'']); }
+function noteChanged(){ return !!noteEd && noteKey() !== noteEd.orig; }
+function openNote(id){
+  if(noteEd) return;
+  const arr = notesArr(), n = id ? arr.find(x=>x.id===id) : null;
+  if(id && !n) return;
+  let fdef = '';
+  if(!n){ const fid = settings.belFolder; if(fid && belFolderList().some(f=>f.id===fid)) fdef = fid; }
+  noteEd = { id: n ? n.id : null, naziv: n ? (n.naziv||'') : '', tekst: n ? (n.tekst||'') : '', tels: n ? (n.tels||[]).slice() : [],
+    folder: n ? (n.folder||'') : fdef, at: n ? (n.updatedAt||n.createdAt) : new Date().toISOString(), closing: false };
+  noteEd.orig = noteKey(); noteEd.h = { s:[noteSnap()], i:0 }; noteEd.t = null;
+  const b = document.createElement('div'); b.className = 'modal-backdrop note-bg'; b.id = 'noteBackdrop';
+  const TA = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+  b.innerHTML = '<div class="modal form-full note-ed">'+
+    '<div class="ff-head note-head"><span></span><button class="modal-close-x" onclick="noteClose(true)" aria-label="Zatvori">✕</button></div>'+
+    '<div class="ff-body note-body">'+
+      '<textarea rows="1" wrap="off" class="one-line note-title" id="nTitle" '+TA+' enterkeyhint="next" placeholder="Naslov">'+escapeHtml(noteEd.naziv)+'</textarea>'+
+      '<div class="note-meta" id="nMeta"></div><div class="note-fpick" id="nFoldPick" hidden></div>'+
+      '<div class="note-tels" id="nTels"></div>'+
+      '<div class="note-teladd" id="nTelAdd" hidden><textarea rows="1" wrap="off" class="one-line" id="nTelIn" '+TA+' inputmode="tel" enterkeyhint="done" placeholder="Broj telefona"></textarea><button type="button" class="note-teladd-ok" onmousedown="event.preventDefault()" onclick="noteTelAdd()">Dodaj</button></div>'+
+      '<textarea class="note-text" id="nBody" '+TA.replace('autocapitalize="off"','autocapitalize="sentences"')+' placeholder="Počni kucanje">'+escapeHtml(noteEd.tekst)+'</textarea>'+
+    '</div>'+
+    '<div class="modal-actions ff-foot cd-foot" id="nFoot"></div></div>';
+  document.body.appendChild(b);
+  document.body.style.overflow = 'hidden';
+  noteCloseFn = ()=>{ if(noteEd && !noteEd.closing){ noteEd.closing = true; noteSave(false); }
+    const x = document.getElementById('noteBackdrop'); if(x) x.remove(); document.body.style.overflow = ''; clearTimeout(noteEd && noteEd.t); noteEd = null; noteCloseFn = null; if(BEL) render(); };
+  pushOverlay(noteCloseFn);
+  const t = document.getElementById('nTitle'), bd = document.getElementById('nBody');
+  t.addEventListener('input', ()=>{ noteEd.naziv = t.value; noteInput(); });
+  bd.addEventListener('input', ()=>{ noteEd.tekst = bd.value; noteInput(); });
+  t.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); bd.focus(); } });
+  document.getElementById('nTelIn').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); noteTelAdd(); } });
+  b.addEventListener('focusin', noteFoot); b.addEventListener('focusout', ()=>setTimeout(noteFoot, 0));
+  noteMeta(); noteTelsRender(); noteFoot();
+  if(!n){ bd.focus(); }   /* nova beleška: kursor odmah u tekstu, tastatura iskače (isti dodir) */
+}
+function noteInput(){ noteMeta(); clearTimeout(noteEd.t); noteEd.t = setTimeout(notePush, 800); noteFoot(); }
+function notePush(){
+  if(!noteEd) return; clearTimeout(noteEd.t); noteEd.t = null;
+  const o = noteSnap(), h = noteEd.h;
+  if(noteKey(h.s[h.i]) === noteKey(o)) { noteFoot(); return; }
+  h.s = h.s.slice(0, h.i+1); h.s.push(o); h.i = h.s.length-1; if(h.s.length > 100){ h.s.shift(); h.i--; }
+  noteFoot();
+}
+/* ↶ ↷: korak = pauza u kucanju/diktatu 0,8 s ili jedna radnja (broj, fascikla). Dok Gboard radi kod ne menja tekst, pa
+   ↶/↷ prvo skloni tastaturu (kao Zakazivanje v36). */
+function noteUndo(d){
+  if(!noteEd) return;
+  notePush();
+  const h = noteEd.h, j = h.i + d; if(j < 0 || j >= h.s.length) return;
+  const a = document.activeElement; if(a && a.blur && a.closest && a.closest('#noteBackdrop')) a.blur();
+  h.i = j; const o = h.s[j];
+  noteEd.naziv = o.naziv; noteEd.tekst = o.tekst; noteEd.tels = o.tels.slice(); noteEd.folder = o.folder;
+  document.getElementById('nTitle').value = o.naziv; document.getElementById('nBody').value = o.tekst;
+  noteMeta(); noteTelsRender(); noteFoot();
+}
+function noteMeta(){
+  const m = document.getElementById('nMeta'); if(!m || !noteEd) return;
+  const len = (noteEd.naziv + noteEd.tekst).replace(/\s/g,'').length, fn = noteEd.folder ? belFolderName(noteEd.folder) : '';
+  m.innerHTML = '<span>'+escapeHtml(fmtNoteDate(noteEd.at, true))+'</span><span class="sep">|</span><span>'+len+' '+(len%10===1 && len%100!==11 ? 'znak' : 'znakova')+'</span><span class="sep">|</span>'+
+    '<button type="button" class="note-fchip" onmousedown="event.preventDefault()" onclick="noteFolderPick()">'+HOME_IC.folder+escapeHtml(fn || 'Bez fascikle')+'</button>';
+}
+function noteFolderPick(){
+  const el = document.getElementById('nFoldPick'); if(!el) return;
+  if(!el.hidden){ el.hidden = true; return; }
+  const fs = belFolderList();
+  el.innerHTML = [{id:'', naziv:'Bez fascikle'}].concat(fs).map(f=>'<button type="button" class="note-fopt'+((noteEd.folder||'')===f.id ? ' on' : '')+'" onmousedown="event.preventDefault()" onclick="noteSetFolder(\''+f.id+'\')">'+escapeHtml(f.naziv)+'</button>').join('')+
+    (fs.length ? '' : '<div class="fo-hint">Fascikle praviš na početnom ekranu Beležnice („Fascikla“).</div>');
+  el.hidden = false;
+}
+function noteSetFolder(id){ notePush(); noteEd.folder = id; notePush(); document.getElementById('nFoldPick').hidden = true; noteMeta(); noteFoot(); showNote(id ? 'Fascikla: „'+belFolderName(id)+'“' : 'Beleška je bez fascikle.'); }
+function noteTelsRender(){
+  const el = document.getElementById('nTels'); if(!el || !noteEd) return;
+  el.innerHTML = noteEd.tels.map((t,i)=>'<span class="note-telchip"><a href="tel:'+telHref(t)+'" aria-label="Pozovi">'+BEL_IC.tel+escapeHtml(t)+'</a><button type="button" class="note-telx" onmousedown="event.preventDefault()" onclick="noteTelRemove('+i+')" aria-label="Ukloni broj">✕</button></span>').join('');
+}
+function noteTelOpen(){
+  const el = document.getElementById('nTelAdd'), inp = document.getElementById('nTelIn'); if(!el) return;
+  el.hidden = false; inp.value = ''; inp.focus();
+}
+function noteTelAdd(){
+  const inp = document.getElementById('nTelIn'); if(!inp || !noteEd) return;
+  const v = inp.value.trim().replace(/\s+/g,' ');
+  if((v.match(/\d/g)||[]).length < 6){ showNote('Upiši ceo broj telefona (bar 6 cifara).', {warn:true}); inp.focus(); return; }
+  notePush(); noteEd.tels.push(v); notePush();
+  inp.value = ''; document.getElementById('nTelAdd').hidden = true; inp.blur();
+  noteTelsRender(); noteMeta(); noteFoot(); showNote('Broj dodat: '+v+' — dodir na broj poziva.');
+}
+function noteTelRemove(i){ if(!noteEd) return; notePush(); const t = noteEd.tels.splice(i,1)[0]; notePush(); noteTelsRender(); noteFoot(); showNote('Broj uklonjen: '+t+' — ↶ ga vraća.'); }
+function noteFoot(){
+  const f = document.getElementById('nFoot'); if(!f || !noteEd) return;
+  const a = document.activeElement, editing = !!(a && a.closest && a.closest('#noteBackdrop') && /^(TEXTAREA|INPUT)$/.test(a.tagName));
+  const h = noteEd.h, undoOk = h.i > 0 || !!noteEd.t, redoOk = !noteEd.t && h.i < h.s.length-1, ur = editing || h.s.length > 1 || !!noteEd.t;
+  const sq = (cls, on, ic, l, dis)=>'<button type="button" class="home-sq '+cls+(dis?' dim':'')+'" onmousedown="event.preventDefault()" onclick="'+on+'"><span class="sq-box">'+ic+'</span>'+l+'</button>';
+  f.innerHTML = (ur ? sq('n-undo', 'noteUndo(-1)', '<span class="ur-ic">↶</span>', 'Poništi', !undoOk)+sq('n-redo', 'noteUndo(1)', '<span class="ur-ic">↷</span>', 'Vrati', !redoOk)
+      : (noteEd.id ? sq('cd-delsq', 'noteDelete()', '🗑', 'Obriši') : '')+sq('', 'noteClose(false)', '✕', 'Otkaži'))+
+    sq('n-tel', 'noteTelOpen()', BEL_IC.tel, 'Telefon')+sq('cd-save', 'noteClose(true)', '✓', 'Sačuvaj', !noteChanged() && !!noteEd.id);
+}
+function noteSave(withNote){
+  if(!noteEd) return false;
+  notePush();
+  const naziv = String(noteEd.naziv).trim(), tekst = String(noteEd.tekst).replace(/\s+$/,''), tels = noteEd.tels.slice();
+  if(!noteChanged()) return true;
+  const arr = notesArr();
+  if(!naziv && !tekst.trim() && !tels.length){
+    if(!noteEd.id){ if(withNote !== false) showNote('Prazna beleška nije sačuvana.'); return true; }
+  }
+  const now = new Date().toISOString(), backup = JSON.stringify(arr);
+  let n = noteEd.id ? arr.find(x=>x.id===noteEd.id) : null;
+  if(n){ n.naziv = naziv; n.tekst = tekst; n.tels = tels; if(noteEd.folder) n.folder = noteEd.folder; else delete n.folder; n.updatedAt = now; }
+  else { n = { id: uid('b'), bel: 1, naziv: naziv, tekst: tekst, tels: tels, createdAt: now, updatedAt: now }; if(noteEd.folder) n.folder = noteEd.folder; arr.push(n); noteEd.id = n.id; }
+  if(!notesPersist(arr)){ if(BEL){ items = JSON.parse(backup); } showNote('Beleška NIJE sačuvana — nema mesta na telefonu.', {warn:true}); return false; }
+  noteEd.orig = noteKey();
+  showNote('Sačuvano: „'+noteTitle(n)+'“');
+  return true;
+}
+/* Sačuvaj, ✕ i korak nazad čuvaju; Otkaži (samo dok nema izmena) samo zatvara */
+function noteClose(save){
+  if(!noteEd) return;
+  if(save){ if(!noteSave(true)) return; }
+  noteEd.closing = true;
+  if(noteCloseFn) closeOverlay(noteCloseFn);
+}
+function noteDelete(){
+  if(!noteEd || !noteEd.id) return;
+  const id = noteEd.id, arr = notesArr(), n = arr.find(x=>x.id===id); if(!n) return;
+  showConfirm('Obrisati belešku „'+noteTitle(n)+'“? Ide u korpu, odakle može da se vrati.', ()=>{
+    if(!trashAdd(n)){ showBanner('Brisanje nije uspelo: na telefonu nema mesta za korpu. Isprazni korpu u Podešavanjima pa probaj ponovo.'); return; }
+    const rest = arr.filter(x=>x.id!==id);
+    if(BEL) items = rest;
+    notesPersist(rest);
+    noteEd.closing = true; if(noteCloseFn) closeOverlay(noteCloseFn);
+    showNote('Beleška je u korpi.');
+  }, 'Da, obriši');
+}
 function openBeleznica(){
   if(BEL) return;
   if(searchOpen && searchCloseFn){ closeOverlay(searchCloseFn); searchCloseFn = null; }
   exitSel(); closeHomeSheet();
-  spisakStash = items; items = loadArr('nab:beleske'); BEL = true;
+  spisakStash = items; folderStash = folders; BEL = true; items = notesLoad(); loadFolders();
   document.body.classList.add('bel');
-  belCloseFn = ()=>{ searchOpen = false; searchQuery = ''; items = spisakStash; spisakStash = null; BEL = false; belCloseFn = null;
+  belCloseFn = ()=>{ searchOpen = false; searchQuery = ''; items = spisakStash; folders = folderStash; spisakStash = null; folderStash = null; BEL = false; belCloseFn = null;
     document.body.classList.remove('bel'); selSet = null; render(); window.scrollTo(0,0); };
   pushOverlay(belCloseFn);
   render(); window.scrollTo(0,0);
@@ -2316,76 +2567,6 @@ function closeBeleznica(){
   if(searchOpen && searchCloseFn){ closeOverlay(searchCloseFn); searchCloseFn = null; }
   exitSel();
   if(belCloseFn) closeOverlay(belCloseFn);
-}
-const TEL_RE = /\+?\d[\d\s\/-]{5,}\d/;
-function belLocal(val){
-  const m = val.match(TEL_RE), tel = m ? m[0].trim() : '';
-  const n = (tel ? val.replace(m[0], ' ') : val).replace(/\s+/g, ' ').replace(/^[\s,.-]+|[\s,.-]+$/g, '').trim();
-  return { naziv: n ? n.charAt(0).toUpperCase()+n.slice(1) : tel, tel: tel, opis: '', grupa: tel ? 'Posetnici' : 'Informacije' };
-}
-function addZapisi(list){
-  const now = new Date().toISOString(), added = [], upd = [], backup = JSON.stringify(items);
-  let lastId = null, i = 0;
-  list.forEach(z=>{
-    const naziv = String(z.naziv||'').trim(); if(!naziv) return;
-    const tel = String(z.tel||'').trim(), opis = String(z.opis||'').trim(), gr = canonGrupa(String(z.grupa||'').trim() || 'Informacije');
-    const dup = items.find(it=>!it.kupljeno && foldAll(it.naziv)===foldAll(naziv));
-    if(dup){   /* isti zapis (npr. isti posetnik): dopuni, ne pravi duplikat */
-      if(tel) dup.tel = tel;
-      if(opis && !foldAll(dup.napomena||'').includes(foldAll(opis))) dup.napomena = dup.napomena ? dup.napomena+' · '+opis : opis;
-      if(gr && !dup.grupa) dup.grupa = gr;
-      dup.updatedAt = now; upd.push(naziv); lastId = dup.id; return;
-    }
-    const it = { id: uid('b'), bel: 1, naziv: naziv, kolicina: '', createdAt: new Date(Date.now()+(i++)).toISOString(), updatedAt: now };
-    if(tel) it.tel = tel; if(opis) it.napomena = opis; if(gr) it.grupa = gr;
-    items.push(it); added.push(naziv); lastId = it.id;
-  });
-  if(!persistItems()){ items = JSON.parse(backup); render(); return null; }
-  return { added, upd, lastId };
-}
-async function callGeminiBel(rawText){
-  const sys = 'Korisnik je izgovorio ili ukucao nešto za svoju beležnicu: "'+rawText+'". '+
-    'Prvo odluči šta hoće (polje "akcija"): "dodaj" = nov zapis (najčešće); "grupa" = traži da POSTOJEĆIM zapisima promeni grupu '+
-    '(npr. "Marka prebaci u zadatke", "šifru kapije stavi u informacije") — tada u "promene" vrati [{"naziv": TAČAN naziv postojećeg zapisa, "grupa": nova grupa}], a "zapisi" prazno; '+
-    '"razvrstaj" = traži da se zapisi razvrstaju po grupama — tada "zapisi" i "promene" prazni. Nikad ne dodaj zapise kad je akcija "grupa". '+
-    'Kod "dodaj" napravi zapise: obično JEDAN; više samo ako su rečene jasno odvojene stvari. Svaki zapis: '+
-    '{"grupa": "Zadaci" (nešto što treba uraditi), "Posetnici" (osoba ili firma sa kontaktom) ili "Informacije" (podatak za pamćenje: šifre, mere, brojevi…), ili postojeća grupa ako jasno odgovara; '+
-    '"naziv": kratko — za zadatak šta treba uraditi, za posetnik ime i/ili firma, za informaciju sama informacija; '+
-    '"telefon": broj telefona kako je rečen, samo cifre i razmaci (i + na početku); prazan string ako nema; '+
-    '"opis": sve ostalo što je rečeno (firma, adresa, rok, napomena); prazan string ako nema}. Ne izmišljaj ništa što nije rečeno. '+
-    'Uvek vrati ISKLJUČIVO JSON objekat {"akcija": ..., "zapisi": [...], "promene": [...]}. '+
-    'Postojeće grupe: '+JSON.stringify(allGroups().slice(0,40))+'. '+
-    'Postojeći zapisi: '+JSON.stringify(items.slice(0,200).map(i=>i.naziv+' ('+grupaOf(i)+')'))+'.';
-  const schema = { type:'object', properties:{ akcija:{ type:'string' },
-    zapisi:{ type:'array', items:{ type:'object', properties:{ grupa:{ type:'string' }, naziv:{ type:'string' }, telefon:{ type:'string' }, opis:{ type:'string' } }, required:['grupa','naziv','telefon','opis'] } },
-    promene:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','grupa'] } } }, required:['akcija','zapisi','promene'] };
-  const result = await geminiStructuredRequest(sys, [{ text: rawText }], schema, 900, 30000, 'Beležnica: '+rawText.slice(0,40));
-  const zapisi = (Array.isArray(result.zapisi) ? result.zapisi : []).map(z=>({ naziv: String(z.naziv||'').trim(), tel: String(z.telefon||'').trim(), opis: String(z.opis||'').trim(), grupa: String(z.grupa||'').trim() })).filter(z=>z.naziv);
-  const promene = (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: String(x.grupa||'').trim() })).filter(x=>x.naziv && x.grupa);
-  return { akcija: String(result.akcija||'dodaj').trim().toLowerCase(), zapisi, promene };
-}
-async function submitBel(val){
-  let r = null, err = null;
-  if(getApiKey()){ try{ r = await callGeminiBel(val); }catch(e){ err = e; } }
-  setQuickBusy(false);
-  if(r && r.akcija === 'razvrstaj'){ razvrstaj(); return; }
-  if(r && r.akcija === 'grupa'){ if(saveFailActive()) return; const res = applyGroupChanges(r.promene, items); render(); groupChangeNote(res); return; }
-  if(!r && GRUPA_CMD_RE.test(val)){
-    showNote(err ? 'AI nije uspeo ('+(err.message||err)+'). Grupa nije promenjena — probaj ponovo.' : 'Promena grupe glasom i Razvrstaj rade samo sa AI ključem (Podešavanja → AI obrada).', {warn:true}); return; }
-  let list = r && r.zapisi && r.zapisi.length ? r.zapisi : null, warn = '';
-  if(!list){
-    list = [belLocal(val)];
-    warn = err ? 'AI nije uspeo ('+(err.message||err)+'). Upisano kao jedan zapis — proveri.' : (getApiKey() ? 'AI nije prepoznao zapis. Upisano kao jedan zapis — proveri.' : '');
-  }
-  const res = addZapisi(list); if(!res) return;
-  render();
-  if(res.lastId) scrollAndHighlightItem(res.lastId);
-  if(saveFailActive()) return;
-  if(warn){ showNote(warn, {warn:true}); return; }
-  const parts = [];
-  if(res.added.length) parts.push('Upisano: '+res.added.join(', '));
-  if(res.upd.length) parts.push('Dopunjeno: '+res.upd.join(', '));
-  showNote(parts.join(' · '));
 }
 const GRUPA_CMD_RE = /^\s*razvrstaj\b|(^|\s)(prebaci|premesti|prestavi|stavi)(\s.*)?\s(u|pod)\s/i;
 
@@ -2546,7 +2727,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 7; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 8; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3223,7 +3404,7 @@ function renderTrashList(){
       const sel = trashSel.has(x.id);
       return '<div class="trash-item'+(sel?' sel':'')+'" data-id="'+escapeHtml(x.id)+'" onclick="trashToggle(this.dataset.id)">'+
         '<span class="trash-check">'+(sel?'✓':'')+'</span>'+
-        '<div class="trash-tx"><div class="trash-name">'+escapeHtml(it.naziv||'(bez naziva)')+'</div>'+
+        '<div class="trash-tx"><div class="trash-name">'+escapeHtml((it.bel ? noteTitle(it) : it.naziv)||'(bez naziva)')+(it.bel ? ' <small>(beležnica)</small>' : '')+'</div>'+
         '<div class="trash-sub">'+escapeHtml((it.kolicina ? it.kolicina+' · ' : '')+leftTx)+'</div></div></div>';
     }).join('');
   const rb = document.getElementById('trashRestoreBtn'), pb = document.getElementById('trashPurgeBtn');
@@ -3327,7 +3508,7 @@ function openHelpScreen(){
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
-    { t:'Beležnica', c:'Ikonica beležnice gore pored zupčanika otvara poseban odeljak (strelica ‹ ili korak nazad vraća na spisak). Izgovori ili ukucaj dole zadatak, posetnik (ime, firma, telefon) ili informaciju — AI ga svrsta u Zadaci, Posetnici ili Informacije. Zadatak ima kvačicu (urađeno ide dole, pod „Urađeno“); dodir na slušalicu kod posetnika poziva broj. Sortiraj, Zakači, pretraga, promena grupe glasom i korpa rade isto kao na spisku. Beležnica je u istoj rezervnoj kopiji.' },
+    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu. U belešci: naslov (nije obavezan), slobodan tekst, fascikla (dodir na nju), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
