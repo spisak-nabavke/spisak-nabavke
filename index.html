@@ -636,8 +636,6 @@ body.searching #entryBar{ display:none; }
 .group-header.kup-head::after{ display:none !important; }
 .home-head :is(.bel-open,.bel-new) svg, .note-tel svg, .note-pin svg, .note-fchip svg, .note-telchip svg, .n-tel svg{ display:block !important; }   /* v8: vidljivo u svim temama (Klasična krije svg u .icon-btn) */
 .home-head .bel-new{ border-radius:50%; color:var(--amber); }
-body.bel #entryBar{ display:none !important; }
-body.bel .list-area{ padding-bottom:30px; }
 .bel-sq{ justify-content:flex-start !important; gap:16px !important; }
 .note-card{ display:block !important; padding:14px 16px !important; cursor:pointer; position:relative; margin:0 0 10px !important; border-radius:16px !important; border:1px solid var(--line) !important; }
 .note-t{ font-size:calc(16.5px * var(--fs,1)); font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -689,6 +687,26 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .note-ed.n-typing .note-entry{ flex:1; border-top:none; }
 .note-ed.n-typing .note-entry .n-wrap{ flex:1; border-radius:14px; box-shadow:0 0 0 1.5px var(--focus-line, var(--green)); }
 .note-ed.n-typing .note-entry textarea{ height:auto; overflow-y:auto; }
+/* v10 */
+.sw-done{ position:absolute; z-index:0; width:96px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:var(--line); color:var(--text-dim); font-size:26px; transition:background .12s, color .12s; pointer-events:none; }
+.sw-done.go{ background:var(--green); color:#fff; }
+.list-area{ position:relative; }
+.note-card{ z-index:1; }
+.note-card.n-done{ opacity:.6; }
+.note-card.n-done .note-t{ text-decoration:line-through; }
+.nf-bg{ z-index:80 !important; }
+.nf-modal{ max-width:380px; width:92%; padding:18px 16px !important; border-radius:20px !important; max-height:80vh; display:flex; flex-direction:column; }
+.nf-modal h2{ margin:0 0 10px; }
+.nf-list{ overflow-y:auto; }
+.nf-row{ display:flex !important; align-items:center; gap:12px; }
+.nf-ok{ width:20px; color:var(--amber); font-weight:800; flex:none; }
+.nf-n{ flex:1; text-align:left; }
+.nf-row.on .nf-n{ font-weight:700; }
+.nf-c{ color:var(--text-dim); flex:none; }
+.nf-new{ justify-content:center !important; color:var(--green) !important; font-weight:700; margin-top:6px; }
+.nf-add{ display:flex; gap:8px; align-items:center; margin:8px 0 0; }
+.nf-add[hidden]{ display:none !important; }
+.nf-add textarea{ flex:1; min-width:0; padding:10px 12px !important; border-radius:12px; border:1px solid var(--line); background:var(--bg-elevated); color:var(--text); font-size:calc(16px * var(--fs,1)); }
 .bel-ic{ flex:none; width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:var(--amber); }
 .tel-btn{ flex:none; width:44px; height:44px; margin:-6px -6px -6px 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--green); text-decoration:none; }
 .tel-btn svg{ width:22px; height:22px; }
@@ -1657,8 +1675,13 @@ function swClose(anim){
   o.tile.classList.toggle('sw-anim', anim !== false); o.tile.style.transform = '';
   setTimeout(()=>{ o.del.remove(); o.tile.classList.remove('sw-anim'); }, anim === false ? 0 : 220);
 }
-function swipeToDelete(tile, id){
-  let x0 = 0, y0 = 0, on = false, dx = 0, track = false;
+function swipeToDelete(tile, id, onRight){
+  let x0 = 0, y0 = 0, on = false, dx = 0, track = false, dir = 0, doneEl = null;   /* v10: onRight = prevlačenje udesno (beležnica: urađeno) */
+  const mkDone = ()=>{
+    const d = document.createElement('div'); d.className = 'sw-done'; d.innerHTML = '✓';
+    d.style.top = tile.offsetTop + 'px'; d.style.height = tile.offsetHeight + 'px'; d.style.left = tile.offsetLeft + 'px';
+    tile.parentNode.appendChild(d); return d;
+  };
   const mkDel = ()=>{
     const d = document.createElement('button');
     d.type = 'button'; d.className = 'sw-del';
@@ -1670,12 +1693,23 @@ function swipeToDelete(tile, id){
     tile.parentNode.appendChild(d);
     return d;
   };
-  tile.addEventListener('pointerdown', (e)=>{ x0 = e.clientX; y0 = e.clientY; dx = 0; on = false; track = true; tile.dataset.suppressClick = ''; });   /* nov dodir: stara zabrana klika ne važi */
+  tile.addEventListener('pointerdown', (e)=>{ x0 = e.clientX; y0 = e.clientY; dx = 0; on = false; track = true; dir = 0; tile.dataset.suppressClick = ''; });   /* nov dodir: stara zabrana klika ne važi */
   tile.addEventListener('pointermove', (e)=>{
     if(!track) return;
     const mx = e.clientX - x0, my = e.clientY - y0;
     if(!on){
       if(Math.abs(mx) < 10 || Math.abs(mx) < Math.abs(my) * 1.5) return;
+      dir = (mx > 0 && !(tile._swBase < 0)) ? 1 : -1;
+      if(dir > 0 && !onRight) return;
+      if(dir > 0){ on = true; cancelCardLongPress(); swClose(); doneEl = mkDone(); try{ tile.setPointerCapture(e.pointerId); }catch(err){} tile.classList.remove('sw-anim'); }
+    }
+    if(dir > 0){
+      dx = Math.max(0, Math.min(SW_W * 1.25, mx));
+      tile.style.transform = 'translateX(' + dx + 'px)';
+      if(doneEl) doneEl.classList.toggle('go', dx > SW_W / 2);
+      return;
+    }
+    if(!on){
       on = true; cancelCardLongPress();
       if(_swOpen && _swOpen.tile !== tile) swClose();
       if(!_swOpen) _swOpen = {tile, del: mkDel()};
@@ -1691,10 +1725,11 @@ function swipeToDelete(tile, id){
     on = false; tile.dataset.suppressClick = '1';
     setTimeout(()=>{ tile.dataset.suppressClick = ''; }, 450);   /* ako posle prevlačenja ne dođe dodir */
     tile.classList.add('sw-anim');
+    if(dir > 0){ const go = dx > SW_W / 2; tile.style.transform = ''; const d = doneEl; doneEl = null; dir = 0; setTimeout(()=>{ if(d) d.remove(); if(go) onRight(id); }, 180); return; }
     if(dx < -SW_W / 2){ tile.style.transform = 'translateX(' + (-SW_W) + 'px)'; tile._swBase = -SW_W; }
     else swClose();
   });
-  tile.addEventListener('pointercancel', ()=>{ if(on){ on = false; track = false; swClose(); } else track = false; });
+    tile.addEventListener('pointercancel', ()=>{ if(doneEl){ doneEl.remove(); doneEl = null; tile.style.transform = ''; dir = 0; on = false; track = false; return; } if(on){ on = false; track = false; swClose(); } else track = false; });
   /* posle prevlačenja dodir ne otvara stvar; dodir na otvorenu karticu je samo zatvara */
   tile.addEventListener('click', (e)=>{
     if(tile.dataset.suppressClick === '1'){ e.stopImmediatePropagation(); e.preventDefault(); tile.dataset.suppressClick = ''; return; }
@@ -2226,6 +2261,7 @@ async function submitQuickText(){
   document.body.classList.add('mi-rest');   /* Troškovi v8: posle slanja polje se skupi u jedan red, tastatura ostaje za sledeći unos */
   inp.focus();
   setQuickBusy(true);
+  if(BEL){ await belQuickNote(val); return; }   /* v10: u beležnici ➤ pravi novu belešku */
   let r = null, err = null;
   if(getApiKey()){ try{ r = await callGeminiForStavke(val); }catch(e){ err = e; } }
   setQuickBusy(false);
@@ -2398,13 +2434,13 @@ function renderBel(){
   const press = (it)=>' oncontextmenu="return false" onclick="handleCardClick(\''+it.id+'\')" onpointerdown="startCardLongPress(\''+it.id+'\')" onpointerup="cancelCardLongPress()" onpointerleave="cancelCardLongPress()" onpointercancel="cancelCardLongPress()"';
   const card = (it)=>{
     const pv = notePreview(it), fn = (!cf || qWords.length) && it.folder ? belFolderName(it.folder) : '';
-    return '<div class="med-card note-card'+(selSet && selSet.has(it.id) ? ' is-sel' : '')+'" id="item-'+it.id+'" data-sid="'+it.id+'"'+press(it)+'>'+
+    return '<div class="med-card note-card'+(it.done ? ' n-done' : '')+(selSet && selSet.has(it.id) ? ' is-sel' : '')+'" id="item-'+it.id+'" data-sid="'+it.id+'"'+press(it)+'>'+
       '<div class="note-t">'+escapeHtml(noteTitle(it))+'</div>'+(pv ? '<div class="note-p">'+escapeHtml(pv)+'</div>' : '')+
       '<div class="note-m">'+((it.tels||[]).length ? '<span class="note-tel">'+BEL_IC.tel+escapeHtml(it.tels[0])+'</span> · ' : '')+escapeHtml(fmtNoteDate(it.updatedAt||it.createdAt))+
       (fn ? ' · <span class="note-f">'+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
       (selSet ? '<span class="sel-dot"></span>' : '')+'</div>';
   };
-  const n = pool.length;
+  const n = pool.length, doneN = pool.filter(it=>it.done).length;
   const countTx = (qWords.length ? 'Pretraga' : (cf ? escapeHtml(getFolder(cf).naziv) : 'Sve'))+' · '+n+' '+beleskaRec(n);
   app.innerHTML = '<div class="topbar">'+backupReminderHtml()+
     (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
@@ -2420,10 +2456,12 @@ function renderBel(){
         '<button class="home-sq" onclick="newFolderPrompt(true)"><span class="sq-box">'+HOME_IC.folder+'</span>Fascikla</button>'+
         '</div>')+foldChipsHtml())+
     '</div>'+
-    '<div class="list-area">'+(n ? pool.map(card).join('') : '<div class="empty">'+(qWords.length ? 'Nema beleški koje odgovaraju pretrazi „'+escapeHtml(searchQuery)+'“.' :
+    '<div class="list-area">'+(n ? pool.filter(it=>!it.done).map(card).join('') +
+      (doneN ? '<div class="group-header">Urađeno<span class="gh-n">('+doneN+')</span></div>'+pool.filter(it=>it.done).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))).map(card).join('') : '')
+      : '<div class="empty">'+(qWords.length ? 'Nema beleški koje odgovaraju pretrazi „'+escapeHtml(searchQuery)+'“.' :
       cf ? 'Fascikla „'+escapeHtml(getFolder(cf).naziv)+'“ je prazna.<br>Dodirni „Nova“ za novu belešku.' : 'Beležnica je prazna.<br>Dodirni „Nova“ i odmah kucaj ili diktiraj.')+'</div>')+'</div>';
   _swOpen = null;
-  if(!selSet) app.querySelectorAll('.list-area > .med-card').forEach(c=>swipeToDelete(c, c.id.slice(5)));
+  if(!selSet) app.querySelectorAll('.list-area > .med-card').forEach(c=>swipeToDelete(c, c.id.slice(5), belToggleDone));
   renderSelBar();
   const fr = document.getElementById('foldRow'), on = fr && fr.querySelector('.fold-chip.on');
   if(fr && on){ const l = on.offsetLeft; if(l - 14 < fr.scrollLeft || l + on.offsetWidth + 24 > fr.scrollLeft + fr.clientWidth) fr.scrollLeft = Math.max(0, l - 14); }
@@ -2530,6 +2568,70 @@ async function callGeminiNote(raw, ctx, needTitle){
   if(!tekst) return null;
   return { tekst, naslov: needTitle ? naslov.slice(0,60) : '' };
 }
+/* v10 (Zoran 16.12.): na početnom ekranu beležnice polje dole + ➤ odmah pravi NOVU belešku (AI sredi tekst i da naslov),
+   u otvorenoj fascikli; tastatura ostaje za sledeću. Bez ključa ili kad AI ne uspe: beleška kako je izgovorena. */
+async function belQuickNote(val){
+  let r = null, err = null;
+  if(getApiKey()){ try{ r = await callGeminiNote(val, '', true); }catch(e){ err = e; } }
+  setQuickBusy(false);
+  if(!BEL) return;
+  const now = new Date().toISOString(), cf = curFolder();
+  const n = { id: uid('b'), bel: 1, naziv: r ? r.naslov : '', tekst: r && r.tekst ? r.tekst : val, tels: [], createdAt: now, updatedAt: now };
+  if(cf) n.folder = cf;
+  items.push(n);
+  if(!persistItems()){ items = items.filter(x=>x!==n); render(); return; }
+  render(); scrollAndHighlightItem(n.id);
+  if(saveFailActive()) return;
+  if(err) showNote('AI nije uspeo ('+(err.message||err)+'). Beleška upisana kako je izgovorena.', {warn:true});
+  else showNote('Nova beleška: „'+noteTitle(n)+'“');
+}
+/* v10: prevlačenje udesno = urađeno (precrtano, dole pod „Urađeno“); ponovo udesno = vraća */
+function belToggleDone(id){
+  const n = items.find(x=>x.id===id); if(!n) return;
+  const old = [n.done, n.doneAt];
+  if(n.done){ delete n.done; delete n.doneAt; } else { n.done = true; n.doneAt = new Date().toISOString(); }
+  if(!persistItems()){ if(old[0]){ n.done = old[0]; n.doneAt = old[1]; } else { delete n.done; delete n.doneAt; } return; }
+  render();
+  showNote(n.done ? 'Urađeno: „'+noteTitle(n)+'“ — prevuci ponovo udesno da vratiš.' : 'Vraćeno: „'+noteTitle(n)+'“');
+}
+/* v10: fascikla iz beleške — iskačući prozor (sve fascikle sa brojem beleški, ✓ trenutna, „Nova fascikla“) */
+let nfCloseFn = null;
+function noteFolderPick(){
+  if(!noteEd || nfCloseFn) return;
+  const arr = notesArr(), fs = belFolderList(), cur = noteEd.folder || '';
+  const cnt = id=>arr.filter(x=>(x.folder||'')===id && (!noteEd.id || x.id!==noteEd.id)).length + (cur===id ? 1 : 0);
+  const row = (id, nm)=>'<button type="button" class="hs-row nf-row'+(cur===id?' on':'')+'" onclick="nfPick(\''+id+'\')"><span class="nf-ok">'+(cur===id?'✓':'')+'</span><span class="nf-n">'+escapeHtml(nm)+'</span><span class="nf-c">'+cnt(id)+'</span></button>';
+  const b = document.createElement('div'); b.className = 'modal-backdrop nf-bg'; b.id = 'nfBg';
+  b.innerHTML = '<div class="modal nf-modal"><h2 class="serif">Premesti u fasciklu</h2><div class="nf-list">'+
+    row('', 'Bez fascikle')+fs.slice().sort((a,c)=>a.naziv.localeCompare(c.naziv,'sr')).map(f=>row(f.id, f.naziv)).join('')+'</div>'+
+    '<button type="button" class="hs-row nf-new" onclick="nfNewOpen()">⊕ Nova fascikla</button>'+
+    '<div class="nf-add" id="nfAdd" hidden><textarea rows="1" wrap="off" class="one-line" id="nfName" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" placeholder="Ime nove fascikle"></textarea>'+
+      '<button type="button" class="note-teladd-ok" onmousedown="event.preventDefault()" onclick="nfNewSave()">Dodaj</button></div>'+
+    '<div class="modal-actions"><button type="button" class="cancel-btn" onclick="nfClose()">Otkaži</button></div></div>';
+  document.body.appendChild(b);
+  b.addEventListener('click', (e)=>{ if(e.target === b) nfClose(); });
+  document.getElementById('nfName').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); nfNewSave(); } });
+  nfCloseFn = ()=>{ b.remove(); nfCloseFn = null; };
+  pushOverlay(nfCloseFn);
+}
+function nfClose(){ if(nfCloseFn) closeOverlay(nfCloseFn); }
+function nfPick(id){ nfClose(); if(noteEd && (noteEd.folder||'') !== id) noteSetFolder(id); }
+function nfNewOpen(){ const a = document.getElementById('nfAdd'), i = document.getElementById('nfName'); if(!a) return; a.hidden = false; i.value = ''; i.focus(); }
+function nfNewSave(){
+  const i = document.getElementById('nfName'); if(!i || !noteEd) return;
+  const v = i.value.replace(/\s+/g,' ').trim();
+  if(!v){ showNote('Upiši ime fascikle.', {warn:true}); i.focus(); return; }
+  const fs = belFolderList(), same = fs.find(f=>foldAll(f.naziv)===foldAll(v));
+  let f = same;
+  if(!f){
+    f = { id: uid('f'), naziv: v };
+    if(BEL){ folders.push(f); if(!persistFolders()){ folders = folders.filter(x=>x!==f); return; } }
+    else { fs.push(f); if(!persistChecked('nab:belFolders', JSON.stringify(fs))) return; }
+  }
+  nfClose();
+  notePush(); noteEd.folder = f.id; notePush(); noteMeta(); noteFoot();
+  showNote(same ? 'Fascikla „'+f.naziv+'“ već postoji — beleška je u njoj.' : 'Napravljena fascikla „'+f.naziv+'“ — beleška je u njoj.');
+}
 function noteInput(){ noteMeta(); clearTimeout(noteEd.t); noteEd.t = setTimeout(notePush, 800); noteFoot(); }
 function notePush(){
   if(!noteEd) return; clearTimeout(noteEd.t); noteEd.t = null;
@@ -2556,7 +2658,7 @@ function noteMeta(){
   m.innerHTML = '<span>'+escapeHtml(fmtNoteDate(noteEd.at, true))+'</span><span class="sep">|</span><span>'+len+' '+(len%10===1 && len%100!==11 ? 'znak' : 'znakova')+'</span><span class="sep">|</span>'+
     '<button type="button" class="note-fchip" onmousedown="event.preventDefault()" onclick="noteFolderPick()">'+HOME_IC.folder+escapeHtml(fn || 'Bez fascikle')+'</button>';
 }
-function noteFolderPick(){
+function _unused_noteFolderPickOld(){
   const el = document.getElementById('nFoldPick'); if(!el) return;
   if(!el.hidden){ el.hidden = true; return; }
   const fs = belFolderList();
@@ -2804,7 +2906,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 9; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 10; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3585,7 +3687,7 @@ function openHelpScreen(){
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
-    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
+    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
