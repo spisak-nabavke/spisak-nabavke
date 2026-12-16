@@ -650,7 +650,9 @@ body.bel .list-area{ padding-bottom:30px; }
 .note-ed{ display:flex !important; flex-direction:column; }
 .note-head{ display:flex; justify-content:space-between; align-items:center; }
 .note-body{ flex:1; display:flex; flex-direction:column; padding:4px 20px 10px !important; overflow-y:auto; }
-textarea.note-title{ border:none !important; background:transparent !important; box-shadow:none !important; outline:none !important; padding:4px 0 !important; font-family:var(--font-title, inherit); font-size:calc(28px * var(--fs,1)) !important; font-weight:700; color:var(--text); width:100%; height:auto; line-height:1.25; }
+/* v9 (Zoran 16.12.): naslov gore u redu sa ✕ (iznad crte); visina = 1,45 reda da se slova ne seku */
+.note-head{ gap:10px; }
+textarea.note-title{ flex:1; min-width:0; border:none !important; background:transparent !important; box-shadow:none !important; outline:none !important; padding:0 !important; margin:0 !important; font-family:var(--font-title, inherit); font-size:calc(24px * var(--fs,1)) !important; font-weight:700; color:var(--text); width:auto; line-height:1.45 !important; height:1.45em !important; overflow:hidden !important; }
 .note-title::placeholder{ color:var(--text-dim); opacity:.55; }
 .note-meta{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:calc(13.5px * var(--fs,1)); color:var(--text-dim); margin:4px 0 10px; }
 .note-meta .sep{ opacity:.6; }
@@ -2431,9 +2433,9 @@ function openNote(id){
   const b = document.createElement('div'); b.className = 'modal-backdrop note-bg'; b.id = 'noteBackdrop';
   const TA = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
   b.innerHTML = '<div class="modal form-full note-ed">'+
-    '<div class="ff-head note-head"><span></span><button class="modal-close-x" onclick="noteClose(true)" aria-label="Zatvori">✕</button></div>'+
+    '<div class="ff-head note-head"><textarea rows="1" wrap="off" class="one-line note-title" id="nTitle" '+TA+' enterkeyhint="next" placeholder="Naslov">'+escapeHtml(noteEd.naziv)+'</textarea>'+
+      '<button class="modal-close-x" onclick="noteClose(true)" aria-label="Zatvori">✕</button></div>'+
     '<div class="ff-body note-body">'+
-      '<textarea rows="1" wrap="off" class="one-line note-title" id="nTitle" '+TA+' enterkeyhint="next" placeholder="Naslov">'+escapeHtml(noteEd.naziv)+'</textarea>'+
       '<div class="note-meta" id="nMeta"></div><div class="note-fpick" id="nFoldPick" hidden></div>'+
       '<div class="note-tels" id="nTels"></div>'+
       '<div class="note-teladd" id="nTelAdd" hidden><textarea rows="1" wrap="off" class="one-line" id="nTelIn" '+TA+' inputmode="tel" enterkeyhint="done" placeholder="Broj telefona"></textarea><button type="button" class="note-teladd-ok" onmousedown="event.preventDefault()" onclick="noteTelAdd()">Dodaj</button></div>'+
@@ -2727,7 +2729,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 8; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 9; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
