@@ -2446,7 +2446,7 @@ function renderBel(){
     return '<div class="med-card note-card'+(it.done ? ' n-done' : '')+(selSet && selSet.has(it.id) ? ' is-sel' : '')+'" id="item-'+it.id+'" data-sid="'+it.id+'"'+press(it)+'>'+
       '<div class="note-t">'+escapeHtml(noteTitle(it))+'</div>'+(pv ? '<div class="note-p">'+escapeHtml(pv)+'</div>' : '')+
       '<div class="note-m">'+((it.tels||[]).length ? '<span class="note-tel">'+BEL_IC.tel+escapeHtml(it.tels[0])+'</span> · ' : '')+escapeHtml(fmtNoteDate(it.updatedAt||it.createdAt))+
-      (fn ? ' · <span class="note-f">'+HOME_IC.folder+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
+      (fn ? ' · <span class="note-f">'+HI('<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',15)+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
       (selSet ? '<span class="sel-dot"></span>' : '')+'</div>';
   };
   const n = pool.length, doneN = pool.filter(it=>it.done).length;
