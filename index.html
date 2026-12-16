@@ -1689,7 +1689,8 @@ function openSortSheet(){
     (o[0]==='grupe' ? '<small>mlečni, voće i povrće, hemija…</small>' : o[0]==='rucno' ? '<small>drži ≡ i prevuci stavku</small>' : '')+'</span><span class="so-ok">'+(m===o[0]?'✓':'')+'</span></button>';
   openHomeSheet(sheetHead('Sortiraj')+'<div class="fo-hint">Važi za: '+(cf ? escapeHtml(getFolder(cf).naziv) : (folders.length ? 'Sve' : 'spisak'))+'</div>'+
     SORT_MODES.map(row).join('')+
-    ((cf || !folders.length) ? '<div style="height:10px"></div><button class="hs-row" onclick="openGroupOrder()"><span class="so-t">Redosled grupa<small>kako ih obilaziš u prodavnici</small></span><span class="so-ok"></span></button>' : ''));
+    ((cf || !folders.length) ? '<div style="height:10px"></div><button class="hs-row" onclick="openGroupOrder()"><span class="so-t">Redosled grupa<small>kako ih obilaziš u prodavnici</small></span><span class="so-ok"></span></button>' : '')+
+    '<button class="hs-row" onclick="razvrstaj()"'+(ostaloItems().length ? '' : ' disabled')+'><span class="so-t">Razvrstaj (AI)<small>AI odredi grupu stavkama iz „Ostalo“ ('+ostaloItems().length+')</small></span><span class="so-ok"></span></button>');
 }
 function setSortMode(m){
   const cf = curFolder(), k = sortKeyOf(cf), old = settings.sort;
@@ -2137,6 +2138,13 @@ async function submitQuickText(){
   let r = null, err = null;
   if(getApiKey()){ try{ r = await callGeminiForStavke(val); }catch(e){ err = e; } }
   setQuickBusy(false);
+  if(r && r.akcija === 'razvrstaj'){ inp.blur(); razvrstaj(); return; }
+  if(r && r.akcija === 'grupa'){
+    if(saveFailActive()) return;
+    const res = applyGroupChanges(r.promene, scopeItems()); render(); groupChangeNote(res); return;
+  }
+  if(!r && GRUPA_CMD_RE.test(val)){   /* komanda se nikad ne upisuje kao artikl */
+    showNote(err ? 'AI nije uspeo ('+(err.message||err)+'). Grupa nije promenjena — probaj ponovo.' : 'Promena grupe glasom i Razvrstaj rade samo sa AI ključem (Podešavanja → AI obrada). Bez ključa: dodirni stavku i izaberi grupu.', {warn:true}); return; }
   let list = r && r.stavke && r.stavke.length ? r.stavke : null, warn = '';
   if(!list){
     list = parseLocal(val);
@@ -2183,7 +2191,11 @@ function addStavke(list, fid){
 }
 async function callGeminiForStavke(rawText){
   const sys = 'Korisnik je izgovorio ili ukucao šta treba kupiti ili nabaviti (prodavnica, pijaca, vulkanizerski servis, auto delovi, gradilište…): "'+rawText+'". '+
-    'Razbij to na pojedinačne stavke za spisak nabavke. Vrati ISKLJUČIVO JSON objekat: {"fascikla": naziv spiska iz liste fascikli kojem stavke jasno pripadaju, TAČNO kako je zapisan; prazan string ako nijedan nije jasno rečen ili ne odgovara, '+
+    'Prvo odluči šta korisnik hoće (polje "akcija"): "dodaj" = nove stvari za kupovinu (najčešće); "grupa" = traži da POSTOJEĆIM stavkama promeni grupu '+
+    '(npr. "mleko i jogurt prebaci u mlečne", "jaja stavi u mlečne proizvode", "premesti sir u mlečno") — tada u "promene" vrati [{"naziv": TAČAN naziv postojeće stavke sa otvorenog spiska, "grupa": nova grupa}], a "stavke" prazno; '+
+    '"razvrstaj" = traži da se stavke razvrstaju po grupama (npr. "razvrstaj", "razvrstaj ostalo") — tada "stavke" i "promene" prazni. '+
+    'Kod "grupa": ako izgovorena grupa liči na postojeću, vrati TAČNO naziv postojeće grupe. Nikad ne dodaj stavke kad je akcija "grupa". '+
+    'Kod "dodaj" razbij to na pojedinačne stavke za spisak nabavke. Uvek vrati ISKLJUČIVO JSON objekat: {"akcija": "dodaj", "grupa" ili "razvrstaj", "promene": lista promena (samo kod "grupa", inače prazna), "fascikla": naziv spiska iz liste fascikli kojem stavke jasno pripadaju, TAČNO kako je zapisan; prazan string ako nijedan nije jasno rečen ili ne odgovara, '+
     '"stavke": [{"naziv": kratak naziv u nominativu, veliko početno slovo (npr. "Krompir", "Mleko", "Gume 205/55 R16", "Ventili"), '+
     '"kolicina": količina sa jedinicom kako je rečena, skraćeno (npr. "2 kg", "1 l", "4 kom", "3 pak"); prazan string ako nije rečena, '+
     '"napomena": dodatni rečeni detalji (marka, vrsta, "ako nema, uzmi…"); prazan string ako nema, '+
@@ -2191,13 +2203,63 @@ async function callGeminiForStavke(rawText){
     'Reči kao "kupi", "treba mi", "uzmi" nisu stavke. Ne izmišljaj ništa što nije rečeno. '+
     'Fascikle: '+JSON.stringify(folders.map(f=>f.naziv))+'. '+
     'Postojeće grupe: '+JSON.stringify(allGroups().slice(0,60))+'. '+
+    'Stavke na otvorenom spisku: '+JSON.stringify(scopeItems().slice(0,200).map(i=>i.naziv+' ('+grupaOf(i)+')'))+'. '+
     'Već na spiskovima: '+JSON.stringify(Array.from(new Set(items.map(i=>i.naziv))).slice(0,200))+' — ako je ista stvar, vrati TAČNO taj naziv.';
-  const schema = { type:'object', properties:{ fascikla:{ type:'string' }, stavke:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, kolicina:{ type:'string' }, napomena:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','kolicina','napomena'] } } }, required:['fascikla','stavke'] };
+  const schema = { type:'object', properties:{ fascikla:{ type:'string' }, stavke:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, kolicina:{ type:'string' }, napomena:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','kolicina','napomena'] } }, akcija:{ type:'string' }, promene:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','grupa'] } } }, required:['akcija','fascikla','stavke','promene'] };
   const result = await geminiStructuredRequest(sys, [{ text: rawText }], schema, 800, 30000, 'Glas/tekst: '+rawText.slice(0,40));
   const fn = String(result.fascikla||'').trim(), f = fn ? folders.find(x=>foldAll(x.naziv)===foldAll(fn)) : null;
   const stavke = (Array.isArray(result.stavke) ? result.stavke : []).map(s=>({ naziv: String(s.naziv||'').trim(), kolicina: String(s.kolicina||'').trim(), napomena: String(s.napomena||'').trim(), grupa: String(s.grupa||'').trim() })).filter(s=>s.naziv);
-  return { folder: f ? f.id : '', stavke: stavke };
+  const akcija = String(result.akcija||'dodaj').trim().toLowerCase();
+  const promene = (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: String(x.grupa||'').trim() })).filter(x=>x.naziv && x.grupa);
+  return { folder: f ? f.id : '', stavke: stavke, akcija: akcija, promene: promene };
 }
+/* ---------- v6: PROMENA GRUPE GLASOM I RAZVRSTAJ (Zoran 16.12.) ----------
+   Promena grupe NIKAD ne dodaje ni ne briše stavke: menja samo grupu postojećih na otvorenom spisku (ili svim, u „Sve“).
+   Bez prozora za potvrdu (Zoran) — samo obaveštenje šta je promenjeno i šta nije nađeno. */
+function canonGrupa(g){ const k = foldAll(g); if(k===foldAll(GRUPA_OSTALO)) return ''; const hit = allGroups().find(x=>foldAll(x)===k); return hit || g.charAt(0).toUpperCase()+g.slice(1); }
+function applyGroupChanges(promene, pool){
+  const changed = {}, notFound = [], backup = JSON.stringify(items), now = new Date().toISOString();
+  promene.forEach(pr=>{
+    const k = foldAll(pr.naziv), hits = pool.filter(it=>foldAll(it.naziv)===k);
+    if(!hits.length){ notFound.push(pr.naziv); return; }
+    const g = canonGrupa(pr.grupa), label = g || GRUPA_OSTALO;
+    hits.forEach(it=>{ if(g) it.grupa = g; else delete it.grupa; it.updatedAt = now; });
+    (changed[label] = changed[label] || []).push(displayNaziv(hits[0].naziv));
+  });
+  if(Object.keys(changed).length && !persistItems()){ items = JSON.parse(backup); render(); return null; }
+  return { changed, notFound };
+}
+function groupChangeNote(res, emptyMsg){
+  if(!res) return;
+  const parts = Object.keys(res.changed).map(g=>res.changed[g].join(', ')+' → '+g);
+  if(!parts.length){ showNote((emptyMsg || 'Grupa nije promenjena')+(res.notFound.length ? ' — nije nađeno na spisku: '+res.notFound.join(', ') : '')+'.', {warn:true}); return; }
+  showNote('Grupa promenjena: '+parts.join(' · ')+(res.notFound.length ? ' · nije nađeno: '+res.notFound.join(', ') : ''));
+}
+function ostaloItems(){ return scopeItems().filter(it=>!String(it.grupa||'').trim()); }
+async function razvrstaj(){
+  closeHomeSheet();
+  const pool = ostaloItems();
+  if(!pool.length){ showNote('U „Ostalo“ nema stavki za razvrstavanje.'); return; }
+  if(!getApiKey()){ showNote('Za Razvrstaj treba AI ključ (Podešavanja → AI obrada).', {warn:true}); return; }
+  if(quickBusy) return;
+  setQuickBusy(true);
+  let r = null, err = null;
+  try{ r = await callGeminiRazvrstaj(pool); }catch(e){ err = e; }
+  setQuickBusy(false);
+  if(err){ showNote('Razvrstaj nije uspeo ('+(err.message||err)+').', {warn:true}); return; }
+  const res = applyGroupChanges(r.filter(x=>foldAll(x.grupa)!==foldAll(GRUPA_OSTALO)), pool);
+  render(); groupChangeNote(res, 'AI nije našao grupe');
+}
+async function callGeminiRazvrstaj(pool){
+  const names = Array.from(new Set(pool.map(i=>i.naziv)));
+  const sys = 'Ovo su stavke sa spiska za kupovinu/nabavku bez grupe: '+JSON.stringify(names)+'. Za svaku odredi grupu za grupisanje na spisku: odeljak prodavnice ili vrsta robe, kratko i opšte '+
+    '(npr. "Voće i povrće", "Mlečni proizvodi", "Meso", "Hleb i peciva", "Hemija", "Pića", "Auto delovi"). Postojeće grupe: '+JSON.stringify(allGroups().slice(0,60))+' — ako neka odgovara, vrati TAČNO taj naziv. '+
+    'Vrati ISKLJUČIVO JSON objekat {"promene": [{"naziv": TAČAN naziv iz liste, "grupa": grupa}]}, za svaku stavku iz liste.';
+  const schema = { type:'object', properties:{ promene:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','grupa'] } } }, required:['promene'] };
+  const result = await geminiStructuredRequest(sys, [{ text: names.join(', ') }], schema, 3000, 45000, 'Razvrstaj: '+names.length);
+  return (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: String(x.grupa||'').trim() })).filter(x=>x.naziv && x.grupa);
+}
+const GRUPA_CMD_RE = /^\s*razvrstaj\b|(^|\s)(prebaci|premesti|prestavi|stavi)(\s.*)?\s(u|pod)\s/i;
 
 /* ---------- v2: iz Troškova v59 ---------- */
 /* Veličina fonta PO TEMI (Troškovi v58/v59): svaki font-size je calc(Npx * var(--fs,1)); uvećavaju se samo slova.
@@ -2356,7 +2418,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 5; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 6; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3121,7 +3183,7 @@ function openHelpScreen(){
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
     { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
     { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: „Sve“ i spiskovi. Dug pritisak na čip: Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima.' },
-    { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke: upiši je ili dodirni neku od postojećih. Bez grupe stavka ide u „Ostalo“.' },
+    { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
