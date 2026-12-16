@@ -688,6 +688,8 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .note-ed.n-typing .note-entry .n-wrap{ flex:1; border-radius:14px; box-shadow:0 0 0 1.5px var(--focus-line, var(--green)); }
 .note-ed.n-typing .note-entry textarea{ height:auto; overflow-y:auto; }
 /* v10 */
+.note-f{ display:inline-flex; align-items:center; gap:4px; color:var(--amber); font-weight:600; }
+.note-f svg{ display:block !important; width:15px; height:15px; }
 .sw-done{ position:absolute; z-index:0; width:96px; display:flex; align-items:center; justify-content:center; border-radius:16px; background:var(--line); color:var(--text-dim); font-size:26px; transition:background .12s, color .12s; pointer-events:none; }
 .sw-done.go{ background:var(--green); color:#fff; }
 .list-area{ position:relative; }
@@ -1972,7 +1974,7 @@ function render(){
     '</div>'+
     '<div class="list-area">'+listHtml+'</div>';
   _swOpen = null;
-  if(!selSet){ app.querySelectorAll('.list-area > .med-card').forEach(c=>swipeToDelete(c, c.id.slice(5))); wireManualDrag(); }
+  if(!selSet){ app.querySelectorAll('.list-area > .med-card').forEach(c=>swipeToDelete(c, c.id.slice(5), swipeKupljeno)); wireManualDrag(); }
   renderSelBar();
   const fr = document.getElementById('foldRow'), on = fr && fr.querySelector('.fold-chip.on');
   if(fr){
@@ -2019,6 +2021,13 @@ function confirmDeleteItem(id, swapFromFn){
 }
 
 /* ---------- KUPLJENO ---------- */
+/* v11 (Zoran 16.12.): na spisku prevlačenje udesno = kupljeno, ponovo udesno = vraća (kao urađeno u beležnici) */
+function swipeKupljeno(id){
+  const it = getItem(id); if(!it) return;
+  toggleKupljeno(id);
+  const n = getItem(id);
+  showNote(n && n.kupljeno ? 'Kupljeno: „'+displayNaziv(n.naziv)+'“ — prevuci ponovo udesno da vratiš.' : 'Vraćeno na spisak: „'+displayNaziv((n||it).naziv)+'“');
+}
 function toggleKupljeno(id){
   const it = getItem(id); if(!it) return;
   const old = { k: it.kupljeno, a: it.kupljenoAt };
@@ -2437,7 +2446,7 @@ function renderBel(){
     return '<div class="med-card note-card'+(it.done ? ' n-done' : '')+(selSet && selSet.has(it.id) ? ' is-sel' : '')+'" id="item-'+it.id+'" data-sid="'+it.id+'"'+press(it)+'>'+
       '<div class="note-t">'+escapeHtml(noteTitle(it))+'</div>'+(pv ? '<div class="note-p">'+escapeHtml(pv)+'</div>' : '')+
       '<div class="note-m">'+((it.tels||[]).length ? '<span class="note-tel">'+BEL_IC.tel+escapeHtml(it.tels[0])+'</span> · ' : '')+escapeHtml(fmtNoteDate(it.updatedAt||it.createdAt))+
-      (fn ? ' · <span class="note-f">'+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
+      (fn ? ' · <span class="note-f">'+HOME_IC.folder+escapeHtml(fn)+'</span>' : '')+(it.pinned ? '<span class="note-pin">'+SEL_IC.pin+'</span>' : '')+'</div>'+
       (selSet ? '<span class="sel-dot"></span>' : '')+'</div>';
   };
   const n = pool.length, doneN = pool.filter(it=>it.done).length;
@@ -2906,7 +2915,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 10; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 11; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3688,7 +3697,7 @@ function openHelpScreen(){
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
     { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
-    { t:'Brisanje i korpa', c:'Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
+    { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
   ];
