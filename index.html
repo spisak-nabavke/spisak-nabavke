@@ -671,6 +671,8 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 #nFoot .ur-ic{ font-size:26px; line-height:1; }
 #nFoot .home-sq.dim{ opacity:.35; }
 #nFoot .n-tel .sq-box{ color:var(--green); }
+#nFoot .n-share svg, #nFoot .n-tel svg{ display:block !important; }
+#nFoot{ gap:6px; } #nFoot .home-sq{ min-width:0; flex:1 1 0; }
 /* v9: polje za unos u belešci */
 .note-entry{ padding:8px 14px 12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; background:var(--bg-elevated, var(--bg)); }
 .note-entry .n-wrap{ display:flex; background:var(--bg-card); border:1px solid var(--line); border-radius:24px; padding:0 14px; min-height:46px; }
@@ -2540,9 +2542,10 @@ function noteSend(){
     ed.pending.splice(ed.pending.indexOf(job), 1);
     const clean = r && r.tekst ? r.tekst : raw;
     noteAppend(clean, r ? r.naslov : '');
+    const nt = r ? noteAddTels(r.telefoni) : [];
     if(!ed.pending.length){ const sb = document.getElementById('nSend'); if(sb) sb.classList.remove('busy'); }
     if(err) showNote('AI nije uspeo ('+(err.message||err)+'). Dopisano kako je izgovoreno.', {warn:true});
-    else showNote(r ? 'Dopisano u belešku (AI sredio).' : 'Dopisano u belešku.');
+    else showNote((r ? 'Dopisano u belešku (AI sredio).' : 'Dopisano u belešku.')+(nt.length ? ' Broj za poziv: '+nt.join(', ')+'.' : ''));
   });
 }
 async function callGeminiNote(raw, ctx, needTitle){
@@ -2553,12 +2556,14 @@ async function callGeminiNote(raw, ctx, needTitle){
     'NE menjaj smisao, NE dodaj ništa što nije rečeno, NE skraćuj sadržaj, NE prevodi, NE odgovaraj na tekst. '+
     (ctx ? 'Prethodni tekst beleške (samo za kontekst, ne vraćaj ga): "'+ctx+'". ' : '')+
     (needTitle ? 'Beleška nema naslov: u "naslov" vrati kratak naslov (1–4 reči, bez tačke) koji opisuje sadržaj. ' : 'U "naslov" vrati prazan string. ')+
-    'Vrati ISKLJUČIVO JSON {"tekst": sređeni deo, "naslov": ...}.';
-  const schema = { type:'object', properties:{ tekst:{ type:'string' }, naslov:{ type:'string' } }, required:['tekst','naslov'] };
+    'U "telefoni" vrati brojeve telefona koji su izgovoreni u ovom delu (cifre kako su rečene, npr. "063 123 4567"); samo prave brojeve telefona — NE cene, šifre, PIN-ove, datume, količine ni mere; prazna lista ako ih nema. '+
+    'Vrati ISKLJUČIVO JSON {"tekst": sređeni deo, "naslov": ..., "telefoni": [...]}.';
+  const schema = { type:'object', properties:{ tekst:{ type:'string' }, naslov:{ type:'string' }, telefoni:{ type:'array', items:{ type:'string' } } }, required:['tekst','naslov','telefoni'] };
   const res = await geminiStructuredRequest(sys, [{ text: raw }], schema, Math.min(4000, 200 + raw.length * 2), 30000, 'Beleška: '+raw.slice(0,40));
   const tekst = String(res.tekst||'').trim(), naslov = String(res.naslov||'').replace(/[.\s]+$/,'').trim();
   if(!tekst) return null;
-  return { tekst, naslov: needTitle ? naslov.slice(0,60) : '' };
+  const telefoni = (Array.isArray(res.telefoni) ? res.telefoni : []).map(telNorm).filter(telOk);
+  return { tekst, naslov: needTitle ? naslov.slice(0,60) : '', telefoni };
 }
 /* v10 (Zoran 16.12.): na početnom ekranu beležnice polje dole + ➤ odmah pravi NOVU belešku (AI sredi tekst i da naslov),
    u otvorenoj fascikli; tastatura ostaje za sledeću. Bez ključa ili kad AI ne uspe: beleška kako je izgovorena. */
@@ -2568,14 +2573,15 @@ async function belQuickNote(val){
   setQuickBusy(false);
   if(!BEL) return;
   const now = new Date().toISOString(), cf = curFolder();
-  const n = { id: uid('b'), bel: 1, naziv: r ? r.naslov : '', tekst: r && r.tekst ? r.tekst : val, tels: [], createdAt: now, updatedAt: now };
+  const tels = r ? Array.from(new Set((r.telefoni||[]).map(telNorm).filter(telOk))) : [];
+  const n = { id: uid('b'), bel: 1, naziv: r ? r.naslov : '', tekst: r && r.tekst ? r.tekst : val, tels: tels, createdAt: now, updatedAt: now };
   if(cf) n.folder = cf;
   items.push(n);
   if(!persistItems()){ items = items.filter(x=>x!==n); render(); return; }
   render(); scrollAndHighlightItem(n.id);
   if(saveFailActive()) return;
   if(err) showNote('AI nije uspeo ('+(err.message||err)+'). Beleška upisana kako je izgovorena.', {warn:true});
-  else showNote('Nova beleška: „'+noteTitle(n)+'“');
+  else showNote('Nova beleška: „'+noteTitle(n)+'“'+(tels.length ? ' · broj za poziv: '+tels.join(', ') : ''));
 }
 /* v10: prevlačenje udesno = urađeno (precrtano, dole pod „Urađeno“); ponovo udesno = vraća */
 function belToggleDone(id){
@@ -2623,6 +2629,30 @@ function nfNewSave(){
   nfClose();
   notePush(); noteEd.folder = f.id; notePush(); noteMeta(); noteFoot();
   showNote(same ? 'Fascikla „'+f.naziv+'“ već postoji — beleška je u njoj.' : 'Napravljena fascikla „'+f.naziv+'“ — beleška je u njoj.');
+}
+/* v12 (Zoran 16.12.): Podeli belešku (Viber, WhatsApp…) — naslov, tekst i brojevi kao običan tekst */
+function noteShareText(){
+  if(!noteEd) return '';
+  const nt = String(noteEd.naziv||'').trim(), tx = String(noteEd.tekst||'').trim();
+  return [nt, tx, noteEd.tels.length ? 'Tel: '+noteEd.tels.join(', ') : ''].filter(Boolean).join('\n\n');
+}
+function noteShare(){
+  const txt = noteShareText();
+  if(!txt){ showNote('Beleška je prazna — nema šta da se podeli.', {warn:true}); return; }
+  if(navigator.share){
+    navigator.share({ text: txt }).catch(err=>{ if(err && err.name==='AbortError') return; copyListText(txt); });
+  } else copyListText(txt);
+}
+/* v12: brojevi telefona iz izgovorenog teksta → dugme za poziv. AI ih izdvaja, a kod prima samo ono što liči na broj
+   (počinje sa 0 ili +, 6–15 cifara) — cene, šifre i datumi ne prolaze. */
+function telOk(t){ const d = String(t||'').replace(/[^\d+]/g,''); return /^(\+|0)\d{5,14}$/.test(d); }
+function telNorm(t){ return String(t||'').replace(/[^\d+\s\/-]/g,'').replace(/\s+/g,' ').trim(); }
+function noteAddTels(list){
+  if(!noteEd || !list || !list.length) return [];
+  const have = new Set(noteEd.tels.map(telHref)), added = [];
+  list.map(telNorm).filter(telOk).forEach(t=>{ const k = telHref(t); if(!have.has(k)){ have.add(k); noteEd.tels.push(t); added.push(t); } });
+  if(added.length){ noteTelsRender(); notePush(); noteMeta(); noteFoot(); }
+  return added;
 }
 function noteInput(){ noteMeta(); clearTimeout(noteEd.t); noteEd.t = setTimeout(notePush, 800); noteFoot(); }
 function notePush(){
@@ -2675,7 +2705,7 @@ function noteFoot(){
   const sq = (cls, on, ic, l, dis)=>'<button type="button" class="home-sq '+cls+(dis?' dim':'')+'" onmousedown="event.preventDefault()" onclick="'+on+'"><span class="sq-box">'+ic+'</span>'+l+'</button>';
   f.innerHTML = (ur ? sq('n-undo', 'noteUndo(-1)', '<span class="ur-ic">↶</span>', 'Poništi', !undoOk)+sq('n-redo', 'noteUndo(1)', '<span class="ur-ic">↷</span>', 'Vrati', !redoOk)
       : (noteEd.id ? sq('cd-delsq', 'noteDelete()', '🗑', 'Obriši') : '')+sq('', 'noteClose(false)', '✕', 'Otkaži'))+
-    sq('n-tel', 'noteTelOpen()', BEL_IC.tel, 'Telefon')+sq('cd-save', 'noteClose(true)', '✓', 'Sačuvaj', !noteChanged() && !!noteEd.id);
+    sq('n-tel', 'noteTelOpen()', BEL_IC.tel, 'Telefon')+sq('n-share', 'noteShare()', HOME_IC.share, 'Podeli')+sq('cd-save', 'noteClose(true)', '✓', 'Sačuvaj', !noteChanged() && !!noteEd.id);
 }
 function noteSave(withNote){
   if(!noteEd) return false;
@@ -3671,7 +3701,7 @@ function openHelpScreen(){
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
-    { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
+    { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
