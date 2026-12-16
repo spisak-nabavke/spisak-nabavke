@@ -631,6 +631,9 @@ body.searching #entryBar{ display:none; }
 .fo-h{ flex:none; width:44px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:calc(22px * var(--fs,1)); touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
 .fo-row.drag{ position:relative; z-index:2; box-shadow:0 8px 22px rgba(0,0,0,.45); border-radius:10px; }
 .fo-row.shift{ transition:transform .15s ease; }
+.group-header.kup-head{ display:flex; align-items:center; }
+.kup-del{ margin-left:auto; display:flex; align-items:center; gap:6px; padding:6px 12px; min-height:34px; border-radius:17px; border:1px solid var(--coral); background:transparent; color:var(--coral); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; letter-spacing:0; text-transform:none; cursor:pointer; flex:none; }
+.group-header.kup-head::after{ display:none !important; }
 .ord-h{ flex:none; width:40px; height:40px; margin:-6px -6px -6px 2px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:calc(22px * var(--fs,1)); touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; }
 .med-card.drag{ position:relative; z-index:3; box-shadow:0 8px 22px rgba(0,0,0,.45); }
 .med-card.shift{ transition:transform .15s ease; }
@@ -1678,6 +1681,7 @@ function viewSections(arr, orderFid, mode){
   }
   return secs;
 }
+const KUP_DEL_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>';
 function sortedKupljeno(arr){ return arr.filter(it=>it.kupljeno).sort((x,y)=> String(y.kupljenoAt||'').localeCompare(String(x.kupljenoAt||''))); }
 function openSortSheet(){
   const cf = curFolder(), m = sortMode(cf);
@@ -1799,7 +1803,9 @@ function render(){
         if(sc.drag && !selSet) h = h.replace('<div class="med-card buy-row', '<div data-sec="'+sid+'" class="med-card buy-row').replace(/<\/div>$/, '<span class="ord-h" aria-label="Prevuci">≡</span></div>');
         return h; }).join(''); }).join('');
     const b = sortedKupljeno(arr);
-    return out + (b.length ? (kupHead ? gh('Kupljeno', b.length) : '') + b.map(it=>row(it, false)).join('') : '');
+    /* v5 (Zoran 16.12.): „Obriši kupljeno“ odmah na naslovu „Kupljeno“ (potvrda → korpa; nekupljeno ostaje); u pretrazi ne */
+    const kh = kupHead ? (qWords.length ? gh('Kupljeno', b.length) : gh('Kupljeno', b.length).replace(/<\/div>$/, '<button type="button" class="kup-del" onclick="clearKupljeno()">'+KUP_DEL_IC+'Obriši kupljeno</button></div>').replace('class="group-header"', 'class="group-header kup-head"')) : '';
+    return out + (b.length ? kh + b.map(it=>row(it, false)).join('') : '');
   };
   let listHtml;
   if(!pool.length){
@@ -1904,7 +1910,7 @@ function openKupljenoSheet(){
   const s = scopeItems(), bought = s.filter(it=>it.kupljeno).length, left = s.length - bought;
   openHomeSheet(sheetHead('Kupljeno')+
     '<div class="hs-hint">Na '+scopeName()+': kupljeno '+bought+', za kupovinu '+left+'.</div>'+
-    '<button class="hs-row" onclick="clearKupljeno()"'+(bought?'':' disabled')+'><span>Očisti kupljeno ('+bought+')</span></button>'+
+    '<button class="hs-row" onclick="clearKupljeno()"'+(bought?'':' disabled')+'><span>Obriši kupljeno ('+bought+')</span></button>'+
     '<div class="hs-hint">Kupljene stavke idu u korpu. Ostaje samo ono što još treba kupiti.</div>'+
     '<button class="hs-row" onclick="unmarkAll()"'+(bought?'':' disabled')+'><span>Vrati sve na spisak</span></button>'+
     '<div class="hs-hint">Skida sve kvačice: za spisak koji se ponavlja (npr. pijaca svake nedelje).</div>'+
@@ -1913,14 +1919,14 @@ function openKupljenoSheet(){
 function clearKupljeno(){
   const its = scopeItems().filter(it=>it.kupljeno); if(!its.length) return;
   closeHomeSheet();
-  showConfirm('Očistiti kupljeno ('+its.length+') sa '+scopeName()+'? Ide u korpu, odakle može da se vrati.', ()=>{
+  showConfirm('Obrisati kupljeno ('+its.length+') sa '+scopeName()+'? Ide u korpu, odakle može da se vrati. Ono što nije kupljeno ostaje.', ()=>{
     const done = [];
     for(const it of its){ if(!trashAdd(it)){ showBanner('Na telefonu nema mesta za korpu. Isprazni korpu u Podešavanjima pa probaj ponovo.'); break; } done.push(it.id); }
     if(!done.length) return;
     items = items.filter(i=>!done.includes(i.id));
     persistItems(); render();
-    showBanner('Očišćeno: '+done.length+' '+stavkaRec(done.length)+' (u korpi).', 'info');
-  }, 'Da, očisti');
+    showBanner('Obrisano kupljeno: '+done.length+' '+stavkaRec(done.length)+' (u korpi).', 'info');
+  }, 'Da, obriši');
 }
 function setKupljenoAll(on, its){
   const old = its.map(it=>[it.kupljeno, it.kupljenoAt]), now = new Date().toISOString();
@@ -3113,7 +3119,7 @@ function openHelpScreen(){
   const sections = [
     { t:'Čemu služi', c:'Spiskovi za nabavku: prodavnica, pijaca, vulkanizerski servis, auto delovi ili bilo šta drugo. Svaki spisak je jedna fascikla.' },
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
-    { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Kvadrat „Kupljeno“ gore: Očisti kupljeno (ide u korpu), Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
+    { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
     { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: „Sve“ i spiskovi. Dug pritisak na čip: Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima.' },
     { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke: upiši je ili dodirni neku od postojećih. Bez grupe stavka ide u „Ostalo“.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
