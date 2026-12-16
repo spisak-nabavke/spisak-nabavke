@@ -676,6 +676,19 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 #nFoot .ur-ic{ font-size:26px; line-height:1; }
 #nFoot .home-sq.dim{ opacity:.35; }
 #nFoot .n-tel .sq-box{ color:var(--green); }
+/* v9: polje za unos u belešci */
+.note-entry{ padding:8px 14px 12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; background:var(--bg-elevated, var(--bg)); }
+.note-entry .n-wrap{ display:flex; background:var(--bg-card); border:1px solid var(--line); border-radius:24px; padding:0 14px; min-height:46px; }
+.note-entry textarea{ flex:1; min-width:0; border:none !important; background:transparent !important; box-shadow:none !important; outline:none !important; resize:none; font:inherit; font-size:calc(16px * var(--fs,1)); color:var(--text); padding:12px 2px !important; line-height:1.45; height:46px; overflow:hidden; }
+.note-entry textarea::placeholder{ color:var(--text-dim); }
+.n-send{ width:100%; height:46px; border-radius:999px; border:none; background:linear-gradient(150deg, var(--green), var(--green-deep)); color:var(--on-accent); font-size:calc(19px * var(--fs,1)); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 3px 10px rgba(40,64,47,0.3); }
+.n-send.busy{ opacity:.6; animation:nPulse 1s ease-in-out infinite; }
+@keyframes nPulse{ 50%{ opacity:.35; } }
+.note-ed.n-in #nFoot{ display:none !important; }
+.note-ed.n-typing .note-body{ display:none !important; }
+.note-ed.n-typing .note-entry{ flex:1; border-top:none; }
+.note-ed.n-typing .note-entry .n-wrap{ flex:1; border-radius:14px; box-shadow:0 0 0 1.5px var(--focus-line, var(--green)); }
+.note-ed.n-typing .note-entry textarea{ height:auto; overflow-y:auto; }
 .bel-ic{ flex:none; width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:var(--amber); }
 .tel-btn{ flex:none; width:44px; height:44px; margin:-6px -6px -6px 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--green); text-decoration:none; }
 .tel-btn svg{ width:22px; height:22px; }
@@ -2441,10 +2454,12 @@ function openNote(id){
       '<div class="note-teladd" id="nTelAdd" hidden><textarea rows="1" wrap="off" class="one-line" id="nTelIn" '+TA+' inputmode="tel" enterkeyhint="done" placeholder="Broj telefona"></textarea><button type="button" class="note-teladd-ok" onmousedown="event.preventDefault()" onclick="noteTelAdd()">Dodaj</button></div>'+
       '<textarea class="note-text" id="nBody" '+TA.replace('autocapitalize="off"','autocapitalize="sentences"')+' placeholder="Počni kucanje">'+escapeHtml(noteEd.tekst)+'</textarea>'+
     '</div>'+
-    '<div class="modal-actions ff-foot cd-foot" id="nFoot"></div></div>';
+    '<div class="modal-actions ff-foot cd-foot" id="nFoot"></div>'+
+    '<div class="note-entry" id="nEntry"><div class="n-wrap"><textarea id="nIn" rows="1" enterkeyhint="send" '+TA.replace('autocapitalize="off"','autocapitalize="sentences"')+' placeholder="ukucaj ili koristi mikrofon na tastaturi..."></textarea></div>'+
+      '<button type="button" class="n-send" id="nSend" onmousedown="event.preventDefault()" onclick="noteSend()" aria-label="Dopiši u belešku">➤</button></div></div>';
   document.body.appendChild(b);
   document.body.style.overflow = 'hidden';
-  noteCloseFn = ()=>{ if(noteEd && !noteEd.closing){ noteEd.closing = true; noteSave(false); }
+  noteCloseFn = ()=>{ if(noteEd && !noteEd.closing){ noteEd.closing = true; noteFlushPending(); noteSave(false); }
     const x = document.getElementById('noteBackdrop'); if(x) x.remove(); document.body.style.overflow = ''; clearTimeout(noteEd && noteEd.t); noteEd = null; noteCloseFn = null; if(BEL) render(); };
   pushOverlay(noteCloseFn);
   const t = document.getElementById('nTitle'), bd = document.getElementById('nBody');
@@ -2453,8 +2468,67 @@ function openNote(id){
   t.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); bd.focus(); } });
   document.getElementById('nTelIn').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); noteTelAdd(); } });
   b.addEventListener('focusin', noteFoot); b.addEventListener('focusout', ()=>setTimeout(noteFoot, 0));
+  const ni = document.getElementById('nIn'), ed = b.querySelector('.note-ed');
+  /* v9: dok kucaš/diktiraš u polju dole, ono se raširi preko beleške i ikonica; posle ➤ se skupi, tastatura ostaje (kao spisak) */
+  ni.addEventListener('focus', ()=>{ ed.classList.add('n-in'); if(ni.value.trim()) ed.classList.add('n-typing'); });
+  ni.addEventListener('blur', ()=>{ ed.classList.remove('n-in','n-typing'); });
+  ni.addEventListener('input', ()=>{ ed.classList.toggle('n-typing', !!ni.value.trim()); });
+  ni.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); noteSend(); } });
   noteMeta(); noteTelsRender(); noteFoot();
-  if(!n){ bd.focus(); }   /* nova beleška: kursor odmah u tekstu, tastatura iskače (isti dodir) */
+  if(!n){ ni.focus(); }   /* nova beleška: kursor odmah u polju za unos dole, tastatura iskače (isti dodir) */
+}
+/* v9 (Zoran 16.12.): unos u belešku kroz polje dole + ➤, kao svuda u aplikacijama. AI izbaci poštapalice, ispravi pogrešno
+   prepoznate reči, interpunkciju i brojeve, pa sređen tekst DOPIŠE na kraj beleške (bez naslova → AI predloži naslov).
+   Bez ključa ili kad AI ne uspe: dopiše se kako je izgovoreno. ↶ vraća poslednji dopisani deo. Redom (red čekanja), a ako se
+   beleška zatvori dok AI radi, nesređen tekst se ipak dopiše i sačuva (noteFlushPending). */
+function noteAppend(txt, title){
+  if(!noteEd) return;
+  notePush();
+  const cur = String(noteEd.tekst||'').replace(/\s+$/,'');
+  noteEd.tekst = cur ? cur + (/\n$/.test(noteEd.tekst) ? '' : ' ') + txt : txt;
+  if(title && !String(noteEd.naziv).trim()){ noteEd.naziv = title; const t = document.getElementById('nTitle'); if(t) t.value = title; }
+  const bd = document.getElementById('nBody'); if(bd){ bd.value = noteEd.tekst; bd.scrollTop = bd.scrollHeight; }
+  notePush(); noteMeta(); noteFoot();
+}
+function noteFlushPending(){
+  if(!noteEd || !noteEd.pending || !noteEd.pending.length) return;
+  const p = noteEd.pending.splice(0); p.forEach(r=>noteAppend(r.txt, ''));
+}
+function noteSend(){
+  const ni = document.getElementById('nIn'); if(!ni || !noteEd) return;
+  const raw = ni.value.replace(/\s+/g,' ').trim(); if(!raw) return;
+  ni.value = '';
+  const edEl = document.querySelector('#noteBackdrop .note-ed'); if(edEl) edEl.classList.remove('n-typing');
+  const ed = noteEd, job = { txt: raw };
+  ed.pending = ed.pending || []; ed.pending.push(job);
+  const send = document.getElementById('nSend'); if(send) send.classList.add('busy');
+  const ctx = String(ed.tekst||'').slice(-600), needTitle = !String(ed.naziv).trim();
+  ed.q = (ed.q || Promise.resolve()).then(async ()=>{
+    let r = null, err = null;
+    if(getApiKey()){ try{ r = await callGeminiNote(raw, ctx, needTitle); }catch(e){ err = e; } }
+    if(noteEd !== ed || !ed.pending.includes(job)) return;   /* beleška zatvorena: tekst je već dopisan nesređen */
+    ed.pending.splice(ed.pending.indexOf(job), 1);
+    const clean = r && r.tekst ? r.tekst : raw;
+    noteAppend(clean, r ? r.naslov : '');
+    if(!ed.pending.length){ const sb = document.getElementById('nSend'); if(sb) sb.classList.remove('busy'); }
+    if(err) showNote('AI nije uspeo ('+(err.message||err)+'). Dopisano kako je izgovoreno.', {warn:true});
+    else showNote(r ? 'Dopisano u belešku (AI sredio).' : 'Dopisano u belešku.');
+  });
+}
+async function callGeminiNote(raw, ctx, needTitle){
+  const sys = 'Korisnik diktira beleške na srpskom (latinica) preko Gboard diktiranja. Ovo je novi izgovoreni deo: "'+raw+'". '+
+    'Sredi SAMO taj deo: izbaci poštapalice i prazne reči (ovaj, znači, kao, ono, bre, mislim, je l\', hmm, eee) i slučajno ponovljene reči; '+
+    'ispravi reči koje je diktiranje očigledno pogrešno prepoznalo (prema smislu i prethodnom tekstu); stavi interpunkciju i velika slova; '+
+    'brojeve, datume, sate, cene i mere piši ciframa (npr. "desetog decembra" → "10. decembra", "pola dva" ostaje). '+
+    'NE menjaj smisao, NE dodaj ništa što nije rečeno, NE skraćuj sadržaj, NE prevodi, NE odgovaraj na tekst. '+
+    (ctx ? 'Prethodni tekst beleške (samo za kontekst, ne vraćaj ga): "'+ctx+'". ' : '')+
+    (needTitle ? 'Beleška nema naslov: u "naslov" vrati kratak naslov (1–4 reči, bez tačke) koji opisuje sadržaj. ' : 'U "naslov" vrati prazan string. ')+
+    'Vrati ISKLJUČIVO JSON {"tekst": sređeni deo, "naslov": ...}.';
+  const schema = { type:'object', properties:{ tekst:{ type:'string' }, naslov:{ type:'string' } }, required:['tekst','naslov'] };
+  const res = await geminiStructuredRequest(sys, [{ text: raw }], schema, Math.min(4000, 200 + raw.length * 2), 30000, 'Beleška: '+raw.slice(0,40));
+  const tekst = String(res.tekst||'').trim(), naslov = String(res.naslov||'').replace(/[.\s]+$/,'').trim();
+  if(!tekst) return null;
+  return { tekst, naslov: needTitle ? naslov.slice(0,60) : '' };
 }
 function noteInput(){ noteMeta(); clearTimeout(noteEd.t); noteEd.t = setTimeout(notePush, 800); noteFoot(); }
 function notePush(){
@@ -2538,6 +2612,7 @@ function noteSave(withNote){
 /* Sačuvaj, ✕ i korak nazad čuvaju; Otkaži (samo dok nema izmena) samo zatvara */
 function noteClose(save){
   if(!noteEd) return;
+  noteFlushPending();
   if(save){ if(!noteSave(true)) return; }
   noteEd.closing = true;
   if(noteCloseFn) closeOverlay(noteCloseFn);
@@ -3510,7 +3585,7 @@ function openHelpScreen(){
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
-    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu. U belešci: naslov (nije obavezan), slobodan tekst, fascikla (dodir na nju), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
+    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
