@@ -3696,7 +3696,7 @@ function openHelpScreen(){
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
-    { t:'Beležnica', c:'Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
+    { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
@@ -3807,6 +3807,14 @@ loadItems(); loadFolders();
 buildEntryBar();
 render();
 trashPurgeExpired();
+/* v11 (Zoran 16.12.): prečica aplikacije „Nova beleška“ (manifest shortcuts, ?nova=1) — odmah prazna beleška, kursor u polju.
+   Adresa se odmah vraća na običnu, da osvežavanje ne otvori novu belešku ponovo. */
+try{
+  if(new URLSearchParams(location.search).has('nova')){
+    history.replaceState(null, '', location.pathname);
+    openNote(null);
+  }
+}catch(e){}
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
