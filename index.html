@@ -114,6 +114,8 @@
   .home-tt .app-title{ flex:none; line-height:1.15; }
   .home-count{ font-size:calc(12px * var(--fs,1)); font-weight:700; color:var(--text-dim); letter-spacing:0.2px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .home-mark{ flex:none; width:20px; height:20px; color:var(--amber); display:flex; }
+  /* v13: naslov (Spisak nabavke / Beležnica) i podnaslov ne mogu da se označe dugim pritiskom (nema ni Google trake „Dodirnite da vidite rezultate”) */
+  .home-head, .home-head *, .sel-head, .sel-head *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .home-mark svg, .home-sq svg, .home-sheet svg, .exp-row svg{ display:block; }
   .home-head .icon-btn{ border-radius:50%; }
   .home-sq-row{ display:flex; justify-content:space-between; gap:4px; margin:0 0 12px; }
