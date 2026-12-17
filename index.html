@@ -846,9 +846,15 @@ body.selecting .list-area{ padding-bottom:110px; }
 #confirmBackdrop{ z-index:80; }
 .ai-srch-err{ color:var(--coral); font-size:calc(13px * var(--fs,1)); margin:8px 2px; }
 /* ================= SPISAK NABAVKE v1: stavka spiska (kvačica · naziv · količina) ================= */
-.med-card.buy-row{ gap:12px; padding:10px 13px 10px 10px; }
+.med-card.buy-row{ gap:10px; padding:3px 12px 3px 9px; } /* v14: pločica ~50% niža */
 .buy-chk{ flex:none; width:34px; height:34px; border-radius:50%; border:2px solid var(--line); background:transparent; color:var(--on-accent); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; font-size:0; }
 .buy-chk svg{ width:20px; height:20px; display:block; }
+/* v14: kružić na spisku manji (22px), a polje za dodir ostaje veće (nevidljivi okvir oko kružića) */
+.buy-row .buy-chk{ position:relative; width:22px; height:22px; }
+.buy-row .buy-chk::before{ content:''; position:absolute; inset:-9px; }
+.buy-row .buy-chk svg{ width:14px; height:14px; }
+.buy-row .ord-h{ height:28px; margin:-2px -6px -2px 2px; }
+.buy-row .sel-dot{ width:22px; height:22px; }
 .buy-row.kupljeno .buy-chk{ background:var(--green-deep); border-color:var(--green-deep); }
 [data-theme="ponoc"] .buy-row.kupljeno .buy-chk{ background:var(--g-grad); border-color:transparent; box-shadow:var(--g-shine); }
 .buy-row .med-name{ white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
@@ -2922,7 +2928,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 13; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 14; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
