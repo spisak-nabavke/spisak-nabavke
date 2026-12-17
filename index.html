@@ -21,7 +21,9 @@
   if(s && s.topCol) document.documentElement.classList.add('top-col');   /* v16: sklopljen gornji deo (prekidač ˄/˅ u naslovu) */
   var rs = s && s.rowSize; if(rs && typeof rs==='object'){ var pv=+rs.pv, ck=+rs.chk;   /* v15: visina pločica i kružić */
     if(pv>=0 && pv<=16) document.documentElement.style.setProperty('--row-pv', pv+'px');
-    if(ck>=16 && ck<=36) document.documentElement.style.setProperty('--chk', ck+'px'); }
+    if(ck>=16 && ck<=36) document.documentElement.style.setProperty('--chk', ck+'px');
+    var gg = rs.grp; if(gg!=null && +gg>=0 && +gg<=20) document.documentElement.style.setProperty('--grp-gap', (+gg)+'px');
+    var gf = +rs.gfs; if(gf>=80 && gf<=160 && gf!==100) document.documentElement.style.setProperty('--grp-fs', String(gf/100)); }
 }catch(e){} })();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -83,12 +85,12 @@
   .err-row .err-msg{ font-size:calc(15px * var(--fs,1)); color:var(--text); margin-top:3px; line-height:1.35; overflow-wrap:anywhere; }
   .set-title{ margin:0; padding:0; flex:1; min-width:0; font-size:calc(20px * var(--fs,1)); font-weight:600; color:var(--green-deep); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .set-body{ padding:16px 14px; max-width:560px; margin:0 auto; box-sizing:border-box; }
-  .set-tile{ display:flex; align-items:center; gap:14px; width:100%; padding:18px 16px; margin:0 0 12px; background:var(--bg-card); border:1px solid var(--line); border-radius:16px; cursor:pointer; text-align:left; font-family:inherit; color:var(--text); box-sizing:border-box; }
+  .set-tile{ display:flex; align-items:center; gap:12px; width:100%; padding:9px 14px; margin:0 0 7px; background:var(--bg-card); border:1px solid var(--line); border-radius:16px; cursor:pointer; text-align:left; font-family:inherit; color:var(--text); box-sizing:border-box; }
   .set-tile:active{ background:var(--bg-elevated); }
-  .set-tile .tile-icon{ font-size:calc(26px * var(--fs,1)); flex:none; width:36px; text-align:center; line-height:1; }
+  .set-tile .tile-icon{ font-size:calc(21px * var(--fs,1)); flex:none; width:28px; text-align:center; line-height:1; }
   .set-tile .tile-text{ flex:1; min-width:0; }
-  .set-tile .tile-title{ display:block; font-size:calc(16px * var(--fs,1)); font-weight:700; color:var(--text); }
-  .set-tile .tile-sub{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .set-tile .tile-title{ display:block; font-size:calc(15.5px * var(--fs,1)); font-weight:700; line-height:1.25; color:var(--text); }
+  .set-tile .tile-sub{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .set-tile .tile-chev{ color:var(--text-dim); font-size:calc(22px * var(--fs,1)); flex:none; line-height:1; }
 
   /* ---- Lista tema ---- */
@@ -162,7 +164,7 @@
     padding:0 0 0 12px; font-family:inherit; font-size:calc(13px * var(--fs,1)); font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .sw-del svg{ width:24px; height:24px; }
   .section-label{ font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--text-dim); letter-spacing:0.2px; padding:4px 2px 6px; }
-  .group-header{ background:none; color:var(--group-text); font-size:calc(11px * var(--fs,1)); font-weight:700; letter-spacing:0.4px; text-transform:uppercase; padding:0 4px; border-radius:0; margin:9px 0 3px; line-height:1.3; }   /* v17: samo tekst između pločica, bez polja (Zoran 17.12.) */
+  .group-header{ background:none; color:var(--group-text); font-size:calc(11px * var(--fs,1)); font-weight:700; letter-spacing:0.4px; text-transform:uppercase; padding:0 4px; border-radius:0; margin:calc(var(--grp-gap,9px) / var(--grp-fs,1)) 0 calc(var(--grp-gap,9px) / 3 / var(--grp-fs,1)); line-height:1.3; zoom:var(--grp-fs,1); }   /* v17: samo tekst između pločica, bez polja (Zoran 17.12.) */
   .med-card{ display:flex; align-items:center; gap:12px; background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; margin-bottom:9px; cursor:pointer; box-shadow:var(--shadow-card); }
   .card-added{ animation:cardFlash 1.8s ease; }
   @keyframes cardFlash{ 0%{ background:var(--amber-pale); } 100%{ background:var(--bg-card); } }
@@ -367,7 +369,7 @@
 /* natpisi: kao natpisi grupa u Troškovima (serifni, zlatni, sa linijom) */
 :is([data-theme="banka"],[data-theme="crna"]) :is(.group-header,.section-label,.detail-field-label){ background:none; color:var(--group-text); font-family:"TR Serif",serif; font-size:calc(15px * var(--fs,1)); font-weight:600; letter-spacing:0; text-transform:none; border-radius:0; display:flex; align-items:center; gap:10px; }
 :is([data-theme="banka"],[data-theme="crna"]) :is(.group-header,.section-label)::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--group-line),transparent); }
-:is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .group-header{ padding:0 4px 4px; margin:4px 0 0; }
+:is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .group-header{ padding:0 4px 4px; margin:calc(var(--grp-gap,4px) / var(--grp-fs,1)) 0 0; }
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .section-label{ padding:10px 4px 7px; }
 /* lista: jedan blok po grupi, redovi razdvojeni tankom linijom (kao tabela u Troškovima) */
 :is([data-theme="banka"],[data-theme="crna"],[data-theme="koza"]) .med-card{ border-radius:0; margin:0; border:1px solid var(--row-edge); border-top:none; border-bottom:1px solid var(--row-line); box-shadow:none; background:var(--row-bg); padding:12px 14px; }
@@ -522,7 +524,7 @@ html[data-theme="ponoc"]{
 /* natpisi grupa i sekcija */
 [data-theme="ponoc"] .section-label, [data-theme="ponoc"] .group-header{ background:none; color:var(--accent); font-family:var(--font-title); font-size:calc(15px * var(--fs,1)); font-weight:600; letter-spacing:.4px; text-transform:none; border-radius:0; }
 [data-theme="ponoc"] .section-label{ padding:10px 6px 5px; }
-[data-theme="ponoc"] .group-header{ padding:0 6px 4px; margin:4px 0 0; }
+[data-theme="ponoc"] .group-header{ padding:0 6px 4px; margin:calc(var(--grp-gap,4px) / var(--grp-fs,1)) 0 0; }
 /* kartice stvari: lista je jedan blok sa crnim prorezom od 2 px */
 [data-theme="ponoc"] .med-card{ background:var(--card-shine), var(--bg-card); border:1px solid var(--line); border-radius:0; margin-bottom:2px; }
 [data-theme="ponoc"] .list-area > .med-card:first-child, [data-theme="ponoc"] .group-header + .med-card{ border-top-left-radius:14px; border-top-right-radius:14px; }
@@ -642,6 +644,7 @@ body.searching #entryBar{ display:none; }
 .fo-row.drag{ position:relative; z-index:2; box-shadow:0 8px 22px rgba(0,0,0,.45); border-radius:10px; }
 .fo-row.shift{ transition:transform .15s ease; }
 .group-header.kup-head{ display:flex; align-items:center; }
+.group-header.kup-head .kup-del{ zoom:calc(1 / var(--grp-fs,1)); }   /* v18: dugme ne raste sa klizačem naziva grupe */
 .kup-del{ margin-left:auto; display:flex; align-items:center; gap:6px; padding:6px 12px; min-height:34px; border-radius:17px; border:1px solid var(--coral); background:transparent; color:var(--coral); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; letter-spacing:0; text-transform:none; cursor:pointer; flex:none; }
 .group-header.kup-head::after{ display:none !important; }
 .home-head :is(.bel-open,.bel-new) svg, .note-tel svg, .note-pin svg, .note-fchip svg, .note-telchip svg, .n-tel svg{ display:block !important; }   /* v8: vidljivo u svim temama (Klasična krije svg u .icon-btn) */
@@ -1373,7 +1376,6 @@ function loadSettings(){
   const saved = lsGet('nab:settings');
   if(saved && saved.value){ try{ settings = Object.assign(settings, JSON.parse(saved.value)); }catch(e){} }
   if(!validTheme(settings.theme)) settings.theme = 'ponoc';
-  if(settings.start) settings.folder = settings.start;   /* v17: početna fascikla (ako je obrisana, curFolder() je ionako odbaci) */
 }
 function getApiKey(){ const k=lsGet('nab:apiKey'); return (k && k.value) ? k.value : ''; }
 function setApiKey(v){ return persistChecked('nab:apiKey', v); }
@@ -1523,7 +1525,7 @@ function poolAll(){ return orphanMode() ? items.filter(it=>!it.folder || !getFol
 function hasOrphans(){ return items.some(it=>!it.folder || !getFolder(it.folder)); }
 function fixHiddenSve(){ if(!sveHidden() || curFolder() || hasOrphans()) return; settings[fSet()] = startFolder() || folders[0].id; persistSettings(); }
 function toggleStartFolder(id){ const k = startKey(), on = settings[k] === id; settings[k] = on ? '' : id; persistSettings(); closeHomeSheet(); render();
-  showNote(on ? 'Više nema početne fascikle' : '„'+getFolder(id).naziv+'“ je početna fascikla'); }
+  showNote(on ? 'Fascikla je otkačena' : '„'+getFolder(id).naziv+'“ je zakačena na prvo mesto'); }
 const SEL_IC = {
   x: HI('<path d="M6 6l12 12M18 6L6 18"/>',24),
   all: HI('<path d="M4 6.5l1.8 1.8L9 5M4 12.5l1.8 1.8L9 11M4 18.5l1.8 1.8L9 17M12 7h8M12 13h8M12 19h8"/>',24),
@@ -1538,10 +1540,13 @@ function foldChipsHtml(){
   const sveChip = !folders.length || !sveHidden() ? '<button class="fold-chip fc-sve'+(cur?'':' on')+'" onclick="setFolder(\'\')">Sve</button>'
     : (hasOrphans() ? '<button class="fold-chip fc-sve'+(cur?'':' on')+'" onclick="setFolder(\'\')">Bez fascikle</button>' : '');
   if(!folders.length) return '<div class="fold-bar">'+sveChip+'</div>';
-  return '<div class="fold-bar">'+
-    (folders.length ? '<div class="fold-row" id="foldRow">'+
-    folders.map(f=>'<button class="fold-chip'+(cur===f.id?' on':'')+'" onclick="foldChipTap(\''+f.id+'\')" onpointerdown="foldPressStart(\''+f.id+'\')" onpointerup="foldPressEnd()" onpointerleave="foldPressEnd()" onpointercancel="foldPressEnd()" oncontextmenu="return false">'+(f.id===st ? PIN : '')+escapeHtml(f.naziv)+'</button>').join('')+sveChip+
-    '</div>' : '')+'</div>';
+  /* v18 (kao u Gde sam ostavio: prvi čip stoji levo, ostali se listaju): na prvom mestu je zakačena fascikla 📌, a bez nje „Sve“
+     (ili prva fascikla, ako je „Sve“ sakriveno). „Sve“ tada ide na kraj reda. */
+  const chip = (f)=>'<button class="fold-chip'+(cur===f.id?' on':'')+'" onclick="foldChipTap(\''+f.id+'\')" onpointerdown="foldPressStart(\''+f.id+'\')" onpointerup="foldPressEnd()" onpointerleave="foldPressEnd()" onpointercancel="foldPressEnd()" oncontextmenu="return false">'+(f.id===st ? PIN : '')+escapeHtml(f.naziv)+'</button>';
+  const fixedId = st || (sveHidden() ? folders[0].id : '');
+  const rest = folders.filter(f=>f.id!==fixedId).map(chip).join('')+(fixedId ? sveChip : '');
+  return '<div class="fold-bar">'+(fixedId ? chip(getFolder(fixedId)) : sveChip)+
+    (rest ? '<div class="fold-row" id="foldRow">'+rest+'</div>' : '')+'</div>';
 }
 let foldTimer = null, foldFired = false, foldScroll = 0;
 /* posle dugog pritiska stiže i „click“ kad se prst podigne — pao bi na tek otvoren meni (pozadinu) i zatvorio ga */
@@ -1557,7 +1562,7 @@ function foldChipTap(id){ if(foldFired){ foldFired = false; return; } setFolder(
 function openFolderMenu(id){
   const f = getFolder(id); if(!f) return;
   openHomeSheet(sheetHead(escapeHtml(f.naziv))+
-    '<button class="hs-row" onclick="toggleStartFolder(\''+id+'\')"><span class="so-t">'+(startFolder()===id ? 'Ukloni kao početnu' : 'Postavi kao početnu')+'<small class="hs-small">'+(startFolder()===id ? 'aplikacija će se otvarati gde si poslednji put stao' : 'aplikacija se uvek otvara na ovoj fascikli')+'</small></span></button>'+
+    '<button class="hs-row" onclick="toggleStartFolder(\''+id+'\')"><span class="so-t">'+(startFolder()===id ? 'Otkači sa prvog mesta' : '📌 Zakači na prvo mesto')+'<small class="hs-small">'+(startFolder()===id ? 'na prvo mesto se vraća „Sve“' : 'stoji levo dok listaš ostale, da uvek brzo pređeš u nju')+'</small></span></button>'+
     '<button class="hs-row" onclick="closeHomeSheet(); renameFolderPrompt(\''+id+'\')"><span>Preimenuj</span></button>'+
     (folders.length > 1 ? '<button class="hs-row" onclick="openFolderOrder()"><span>Promeni redosled</span></button>' : '')+
     '<button class="hs-row" style="color:var(--coral)" onclick="closeHomeSheet(); deleteFolder(\''+id+'\')"><span>Obriši fasciklu</span></button>');
@@ -2829,7 +2834,6 @@ function openBeleznica(){
   if(searchOpen && searchCloseFn){ closeOverlay(searchCloseFn); searchCloseFn = null; }
   exitSel(); closeHomeSheet();
   spisakStash = items; folderStash = folders; BEL = true; items = notesLoad(); loadFolders();
-  if(startFolder()) settings.belFolder = startFolder();   /* v17: početna fascikla beležnice */
   document.body.classList.add('bel');
   belCloseFn = ()=>{ searchOpen = false; searchQuery = ''; items = spisakStash; folders = folderStash; spisakStash = null; folderStash = null; BEL = false; belCloseFn = null;
     document.body.classList.remove('bel'); selSet = null; render(); window.scrollTo(0,0); };
@@ -2863,28 +2867,38 @@ function fontOptionsHtml(){
 }
 /* v15: veličina stavki na spisku (Zoran 17.12.): visina pločice (razmak gore/dole) i kružić za štikliranje.
    Čuva se u settings.rowSize = {pv, chk}, važi za sve teme, ide i u rezervnu kopiju. Klizač menja odmah (pregled ispod i spisak). */
-const ROW_DEF = { pv:3, chk:22 }, ROW_LIM = { pv:[0,16], chk:[16,36] };
+/* v18: grp = razmak iznad naziva grupe (0–20 px); dok ga ne pomeriš, svaka tema ima svoj (Klasična 9, ostale 4). */
+const ROW_DEF = { pv:3, chk:22, gfs:100 }, ROW_LIM = { pv:[0,16], chk:[16,36], grp:[0,20], gfs:[80,160] };   /* gfs = veličina naziva grupe u % (v18) */
+function grpThemeDef(){ return getTheme()==='klasicna' ? 9 : 4; }
 function getRowSize(){ const o = (settings.rowSize && typeof settings.rowSize==='object') ? settings.rowSize : {};
   const f = (k)=>{ const n = Math.round(+o[k]); return (n>=ROW_LIM[k][0] && n<=ROW_LIM[k][1]) ? n : ROW_DEF[k]; };
-  return { pv:f('pv'), chk:f('chk') }; }
-function applyRowSize(r){ const st = document.documentElement.style; st.setProperty('--row-pv', r.pv+'px'); st.setProperty('--chk', r.chk+'px'); }
-function rowSizeSub(){ const r = getRowSize(); return (r.pv===ROW_DEF.pv && r.chk===ROW_DEF.chk) ? 'početna' : 'visina '+r.pv+' · kružić '+r.chk; }
+  const g = (o.grp!=null && +o.grp>=0 && +o.grp<=20) ? Math.round(+o.grp) : null;
+  return { pv:f('pv'), chk:f('chk'), grp:g, gfs:Math.round(f('gfs')/5)*5 }; }
+function applyRowSize(r){ const st = document.documentElement.style; st.setProperty('--row-pv', r.pv+'px'); st.setProperty('--chk', r.chk+'px');
+  if(r.grp==null) st.removeProperty('--grp-gap'); else st.setProperty('--grp-gap', r.grp+'px');
+  if(r.gfs===100) st.removeProperty('--grp-fs'); else st.setProperty('--grp-fs', String(r.gfs/100)); }
+function rowSizeSub(){ const r = getRowSize(); return (r.pv===ROW_DEF.pv && r.chk===ROW_DEF.chk && r.grp==null && r.gfs===100) ? 'početna' : 'visina '+r.pv+' · kružić '+r.chk+(r.grp==null?'':' · razmak grupe '+r.grp)+(r.gfs===100?'':' · grupa '+r.gfs+' %'); }
 function rowSizeBodyHtml(){
   const r = getRowSize();
   const sl = (k, lbl, val, unit)=>'<div class="rs-row"><div class="rs-lbl">'+lbl+'<b id="rsVal_'+k+'">'+val+unit+'</b></div>'+
-    '<input type="range" class="rs-range" id="rs_'+k+'" min="'+ROW_LIM[k][0]+'" max="'+ROW_LIM[k][1]+'" step="1" value="'+val+'" oninput="rowSizeInput()" onchange="rowSizeSave()"></div>';
+    '<input type="range" class="rs-range" id="rs_'+k+'" min="'+ROW_LIM[k][0]+'" max="'+ROW_LIM[k][1]+'" step="'+(k==='gfs'?5:1)+'" value="'+val+'" oninput="rowSizeInput()" onchange="rowSizeSave()"></div>';
   const ex = (naziv, kup, qty)=>'<div class="med-card buy-row'+(kup?' kupljeno':'')+'"><span class="buy-chk">'+(kup?CHK_SVG:'')+'</span><div class="med-info"><div class="med-name">'+naziv+'</div></div>'+(qty?'<span class="buy-qty">'+qty+'</span>':'')+'</div>';
-  return '<div class="rs-box">'+sl('pv','Visina pločice', r.pv, ' px')+sl('chk','Kružić za štikliranje', r.chk, ' px')+'</div>'+
-    '<div class="rs-prev-lbl">Ovako izgleda</div><div class="rs-prev list-area">'+ex('Mleko', false, '2 l')+ex('Biber u zrnu', false, '')+ex('Hleb', true, '')+'</div>'+
+  const gh = (t, n)=>'<div class="group-header">'+t+'<span class="gh-n">('+n+')</span></div>';
+  return '<div class="rs-box">'+sl('pv','Visina pločice', r.pv, ' px')+sl('chk','Kružić za štikliranje', r.chk, ' px')+sl('grp','Razmak iznad naziva grupe', r.grp==null ? grpThemeDef() : r.grp, ' px')+sl('gfs','Veličina naziva grupe', r.gfs, ' %')+'</div>'+
+    '<div class="rs-prev-lbl">Ovako izgleda</div><div class="rs-prev list-area">'+gh('Mlečni proizvodi',2)+ex('Mleko', false, '2 l')+ex('Jogurt', false, '')+gh('Začini',1)+ex('Biber u zrnu', false, '')+'</div>'+
     '<button type="button" class="rs-reset" onclick="rowSizeReset()">Vrati na početno</button>'+
-    '<div class="field-hint" style="margin:0 4px 14px;">Pomeri klizač i odmah vidiš promenu. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju. Kružić se može dodirnuti i malo pored njega.</div>';
+    '<div class="field-hint" style="margin:0 4px 14px;">Pomeri klizač i odmah vidiš promenu. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju. Kružić se može dodirnuti i malo pored njega. Naziv grupe ima svoj klizač, a raste i sa Veličinom fonta.</div>';
 }
-function rowSizeRead(){ const g = (k)=>{ const e = document.getElementById('rs_'+k); return e ? Math.round(+e.value) : getRowSize()[k]; }; return { pv:g('pv'), chk:g('chk') }; }
+function rowSizeRead(){ const old = getRowSize(), g = (k)=>{ const e = document.getElementById('rs_'+k); return e ? Math.round(+e.value) : old[k]; };
+  const ge = document.getElementById('rs_grp'), grp = ge ? ((old.grp==null && +ge.value===grpThemeDef()) ? null : Math.round(+ge.value)) : old.grp;
+  return { pv:g('pv'), chk:g('chk'), grp, gfs:g('gfs') }; }
 function rowSizeInput(){ const r = rowSizeRead(); applyRowSize(r);
-  ['pv','chk'].forEach(k=>{ const v = document.getElementById('rsVal_'+k); if(v) v.textContent = r[k]+' px'; }); }
-function rowSizeSave(){ const r = rowSizeRead(); const old = getRowSize(); if(r.pv===old.pv && r.chk===old.chk) return;
+  ['pv','chk'].forEach(k=>{ const v = document.getElementById('rsVal_'+k); if(v) v.textContent = r[k]+' px'; });
+  const v = document.getElementById('rsVal_grp'); if(v) v.textContent = (r.grp==null ? grpThemeDef() : r.grp)+' px';
+  const w = document.getElementById('rsVal_gfs'); if(w) w.textContent = r.gfs+' %'; }
+function rowSizeSave(){ const r = rowSizeRead(); const old = getRowSize(); if(r.pv===old.pv && r.chk===old.chk && r.grp===old.grp && r.gfs===old.gfs) return;
   settings.rowSize = r; persistSettings(); applyRowSize(r); showNote('Veličina stavki sačuvana'); }
-function rowSizeReset(){ settings.rowSize = { pv:ROW_DEF.pv, chk:ROW_DEF.chk }; persistSettings(); applyRowSize(getRowSize());
+function rowSizeReset(){ settings.rowSize = { pv:ROW_DEF.pv, chk:ROW_DEF.chk, grp:null, gfs:100 }; persistSettings(); applyRowSize(getRowSize());
   const bd = document.getElementById('setBody'); if(bd) bd.innerHTML = rowSizeBodyHtml(); showNote('Vraćeno na početnu veličinu'); }
 
 function fontSliderHtml(){
@@ -2938,7 +2952,7 @@ function topSizeBodyHtml(){
     '<button type="button" class="tp-opt'+(t.hide==='sq'?' on':'')+'" onclick="topHidePick(\'sq\')"><span>Samo kvadrate<small>spiskovi (Sve, lidl…) ostaju vidljivi</small></span><span class="tp-r"></span></button>'+
     '<button type="button" class="tp-opt'+(t.hide==='all'?' on':'')+'" onclick="topHidePick(\'all\')"><span>Kvadrate i spiskove<small>spisak biraš dodirom na red ispod naslova ▾</small></span><span class="tp-r"></span></button></div>'+
     '<div class="rs-box"><button type="button" class="rs-tgl'+(settings.hideSve?'':' on')+'" id="sveTgl" onclick="toggleSveChip()" style="padding-bottom:4px">Čip „Sve“ (svi spiskovi zajedno)<span class="rs-sw"></span></button>'+
-    '<div class="field-hint" style="margin:0 0 12px;">Stoji na kraju reda sa spiskovima. Kad je isključen, a ima stavki bez spiska, umesto njega je „Bez fascikle“. Početnu fasciklu 📌 biraš dugim pritiskom na njen čip.</div></div>'+
+    '<div class="field-hint" style="margin:0 0 12px;">Kad nijedna fascikla nije zakačena, „Sve“ je prvo; inače je na kraju reda. Kad je isključen, a ima stavki bez spiska, umesto njega je „Bez fascikle“. Fasciklu zakačiš 📌 dugim pritiskom na njen čip.</div></div>'+
     '<div class="rs-prev-lbl">Ovako izgleda</div><div class="tp-prev" id="tpPrev">'+topPrevHtml()+'</div>'+
     '<div class="field-hint" style="margin:0 4px 10px;" id="tpInfo"></div>'+
     '<button type="button" class="rs-reset" onclick="topSizeReset()">Vrati na početno</button>'+
@@ -3101,7 +3115,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 17; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 18; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3885,7 +3899,7 @@ function openHelpScreen(){
     { t:'Čemu služi', c:'Spiskovi za nabavku: prodavnica, pijaca, vulkanizerski servis, auto delovi ili bilo šta drugo. Svaki spisak je jedna fascikla.' },
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
     { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
-    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: spiskovi, a na kraju „Sve“. Dug pritisak na čip: Postavi kao početnu 📌 (aplikacija se uvek otvara na njoj), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Gornji deo ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
+    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: prvi stoji levo (zakačena fascikla 📌 ili „Sve“), ostali se listaju prstom. Dug pritisak na čip: Zakači na prvo mesto 📌 (stoji levo, da uvek brzo pređeš u nju; aplikacija se i dalje otvara na spisku koji si poslednji gledao), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Gornji deo ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
     { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
