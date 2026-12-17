@@ -18,7 +18,8 @@
     if(tz>=60 && tz<100) document.documentElement.style.setProperty('--top-z', String(tz/100));
     if(tp.labels===false) document.documentElement.classList.add('no-sq-lbl');
     if(tp.hide==='all') document.documentElement.classList.add('top-hide-all'); }
-  if(s && s.topCol) document.documentElement.classList.add('top-col');   /* v16: sklopljen gornji deo (prekidač ˄/˅ u naslovu) */
+  if(s && s.topCol) document.documentElement.classList.add('top-col');
+  if(s && s.sendSide) document.documentElement.classList.add('send-side');   /* v19: dugme ➤ pored polja dok se ne piše */   /* v16: sklopljen gornji deo (prekidač ˄/˅ u naslovu) */
   var rs = s && s.rowSize; if(rs && typeof rs==='object'){ var pv=+rs.pv, ck=+rs.chk;   /* v15: visina pločica i kružić */
     if(pv>=0 && pv<=16) document.documentElement.style.setProperty('--row-pv', pv+'px');
     if(ck>=16 && ck<=36) document.documentElement.style.setProperty('--chk', ck+'px');
@@ -628,6 +629,12 @@ input::selection, textarea::selection{ background:color-mix(in srgb, var(--frame
 .entry-input-wrap textarea{ flex:1; min-width:0; width:100%; border:none; background:transparent; padding:9px 6px; font-size:calc(14.5px * var(--fs,1)); line-height:20px; color:var(--text); font-family:inherit; resize:none; outline:none; max-height:100px; overflow-y:auto; }
 .entry-input-wrap textarea::placeholder{ color:var(--text-dim); font-size:calc(13.5px * var(--fs,1)); }
 body.has-entry .list-area{ padding-bottom:150px; }
+/* v19 (Zoran 17.12.): Raspored ekrana → „Dugme ➤ pored polja“: zatvoreno polje i ➤ u jednom redu; čim se dodirne polje
+   (fokus), traka je ista kao do sada (polje se raširi, široko dugme ispod). */
+html.send-side #entryBar:not(:focus-within){ flex-direction:row; align-items:center; gap:8px; }
+html.send-side #entryBar:not(:focus-within) .entry-row-input{ flex:1; min-width:0; }
+html.send-side #entryBar:not(:focus-within) .entry-row-actions .send-btn{ flex:none; width:46px; height:46px; border-radius:50%; }
+html.send-side body.has-entry .list-area{ padding-bottom:90px; }
 body.searching #entryBar{ display:none; }
 /* v6 (Zoran 17.11.): fascikle (čipovi gore) i označavanje više stvari (dugi pritisak) kao u Beleškama */
 .fold-bar{ display:flex; align-items:center; gap:8px; margin:0 0 12px; }
@@ -2920,6 +2927,9 @@ const TOP_DEF = { z:100, labels:true, hide:'sq' };
 function getTopSize(){ const o = (settings.topSize && typeof settings.topSize==='object') ? settings.topSize : {};
   let z = Math.round(+o.z); if(!(z>=60 && z<=100)) z = TOP_DEF.z; z = Math.round(z/5)*5;
   return { z, labels: o.labels!==false, hide: o.hide==='all' ? 'all' : 'sq' }; }
+function toggleSendSide(){ settings.sendSide = !settings.sendSide; persistSettings(); document.documentElement.classList.toggle('send-side', !!settings.sendSide);
+  const b = document.getElementById('sendSideTgl'); if(b) b.classList.toggle('on', !!settings.sendSide); toTopSync();
+  showNote(settings.sendSide ? 'Dugme ➤ je pored polja' : 'Dugme ➤ je ispod polja'); }
 function applyTopSize(t){ const d = document.documentElement;
   if(t.z<100) d.style.setProperty('--top-z', String(t.z/100)); else d.style.removeProperty('--top-z');
   d.classList.toggle('no-sq-lbl', !t.labels); d.classList.toggle('top-hide-all', t.hide==='all'); }
@@ -2945,7 +2955,7 @@ function topPrevHtml(){ const tb = document.querySelector('#app .topbar'); if(!t
   return c.outerHTML; }
 function topSizeBodyHtml(){
   const t = getTopSize();
-  return '<div class="rs-box"><div class="rs-row"><div class="rs-lbl">Veličina gornjeg dela<b id="tpVal">'+t.z+' %</b></div>'+
+  return '<div class="rs-prev-lbl">Gornji deo</div><div class="rs-box"><div class="rs-row"><div class="rs-lbl">Veličina gornjeg dela<b id="tpVal">'+t.z+' %</b></div>'+
     '<input type="range" class="rs-range" id="tpRange" min="60" max="100" step="5" value="'+t.z+'" oninput="topSizeInput()" onchange="topSizeSave()"></div>'+
     '<button type="button" class="rs-tgl'+(t.labels?' on':'')+'" id="tpLbl" onclick="topLabelsToggle()">Natpisi ispod kvadrata (Dodaj, Pretraži…)<span class="rs-sw"></span></button>'+
     '<div class="tp-sub-lbl">Strelica ˄ pored naslova sakriva:</div>'+
@@ -2956,7 +2966,9 @@ function topSizeBodyHtml(){
     '<div class="rs-prev-lbl">Ovako izgleda</div><div class="tp-prev" id="tpPrev">'+topPrevHtml()+'</div>'+
     '<div class="field-hint" style="margin:0 4px 10px;" id="tpInfo"></div>'+
     '<button type="button" class="rs-reset" onclick="topSizeReset()">Vrati na početno</button>'+
-    '<div class="field-hint" style="margin:0 4px 14px;">Gornji deo (naslov, kvadrati i spiskovi) stoji na mestu dok listaš. Što je manji, više stavki staje na ekran. Strelica ˄ pored naslova ga sklapa i otvara kad zatreba. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju.</div>';
+    '<div class="field-hint" style="margin:0 4px 14px;">Gornji deo (naslov, kvadrati i spiskovi) stoji na mestu dok listaš. Što je manji, više stavki staje na ekran. Strelica ˄ pored naslova ga sklapa i otvara kad zatreba. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju.</div>'+
+    '<div class="rs-prev-lbl">Donji deo</div><div class="rs-box"><button type="button" class="rs-tgl'+(settings.sendSide?' on':'')+'" id="sendSideTgl" onclick="toggleSendSide()" style="padding-bottom:4px">Dugme ➤ pored polja za unos<span class="rs-sw"></span></button>'+
+    '<div class="field-hint" style="margin:0 0 12px;">Polje i ➤ staju u jedan red, pa spisak dobija više mesta. Kad dodirneš polje, sve je kao do sada: polje se raširi, a široko dugme ➤ je ispod.</div></div>';
 }
 function topInfoUpd(){ const i = document.getElementById('tpInfo'), tb = document.querySelector('#app .topbar'); if(!i || !tb) return;
   i.textContent = 'Gornji deo sada zauzima '+Math.round(tb.getBoundingClientRect().height)+' od '+window.innerHeight+' tačaka visine ekrana.'; }
@@ -3115,7 +3127,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 18; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 19; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3646,7 +3658,7 @@ function renderSettingsTiles(){
     settingsTile('🎨','Tema', themeName(getTheme()),'openSettingsSub(\'theme\')')+
     settingsTile('🔠','Veličina fonta', fontScaleName(getFontScale()),'openSettingsSub(\'font\')')+
     settingsTile('↕️','Veličina stavki', rowSizeSub(),'openSettingsSub(\'rows\')')+
-    settingsTile('📐','Gornji deo ekrana', topSizeSub(),'openSettingsSub(\'top\')')+
+    settingsTile('📐','Raspored ekrana', topSizeSub()+(settings.sendSide?' · ➤ pored polja':''),'openSettingsSub(\'top\')')+
     settingsTile('💾','Rezervna kopija', last ? 'Poslednja: '+lastBackupDisplay() : 'Još nije napravljena','openSettingsSub(\'backup\')')+
     settingsTile('✨','AI obrada', aiTileSub(),'openSettingsSub(\'apikey\')')+
     settingsTile('🗑','Korpa', trashTileSub(),'openTrashScreen()'));
@@ -3693,7 +3705,7 @@ function openSettingsSub(key){
     body='<div id="fontOptList">'+fontSliderHtml()+'</div>'+
       '<div class="field-hint" style="margin:6px 4px 14px;">Pomeri klizač i odmah vidiš promenu na celom ekranu; čuva se kad ga pustiš. Pamti se posebno za svaku temu (teme imaju različitu osnovnu veličinu slova). Ide i u rezervnu kopiju.</div>';
   } else if(key==='top'){
-    title='Gornji deo ekrana';
+    title='Raspored ekrana';
     body=topSizeBodyHtml();
   } else if(key==='rows'){
     title='Veličina stavki';
@@ -3899,7 +3911,7 @@ function openHelpScreen(){
     { t:'Čemu služi', c:'Spiskovi za nabavku: prodavnica, pijaca, vulkanizerski servis, auto delovi ili bilo šta drugo. Svaki spisak je jedna fascikla.' },
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
     { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
-    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: prvi stoji levo (zakačena fascikla 📌 ili „Sve“), ostali se listaju prstom. Dug pritisak na čip: Zakači na prvo mesto 📌 (stoji levo, da uvek brzo pređeš u nju; aplikacija se i dalje otvara na spisku koji si poslednji gledao), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Gornji deo ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
+    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: prvi stoji levo (zakačena fascikla 📌 ili „Sve“), ostali se listaju prstom. Dug pritisak na čip: Zakači na prvo mesto 📌 (stoji levo, da uvek brzo pređeš u nju; aplikacija se i dalje otvara na spisku koji si poslednji gledao), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Raspored ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
     { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
@@ -3907,6 +3919,7 @@ function openHelpScreen(){
     { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
+    { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, dugme ➤ pored polja). Svuda pregled uživo i „Vrati na početno“.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
   ];
 
