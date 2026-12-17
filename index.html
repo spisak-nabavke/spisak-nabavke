@@ -14,6 +14,11 @@
   var t = (s && s.theme) || 'ponoc';
   if(t && BAR[t]){ document.documentElement.setAttribute('data-theme', t); document.getElementById('metaThemeColor').setAttribute('content', BAR[t]); }
   var z = s && s.fontScale && parseFloat(s.fontScale[t]); if(z>1 && z<=1.25) document.documentElement.style.setProperty('--fs', String(z));   /* veličina fonta po temi */
+  var tp = s && s.topSize; if(tp && typeof tp==='object'){ var tz=+tp.z;   /* v16: veličina gornjeg (zamrznutog) dela */
+    if(tz>=60 && tz<100) document.documentElement.style.setProperty('--top-z', String(tz/100));
+    if(tp.labels===false) document.documentElement.classList.add('no-sq-lbl');
+    if(tp.hide==='all') document.documentElement.classList.add('top-hide-all'); }
+  if(s && s.topCol) document.documentElement.classList.add('top-col');   /* v16: sklopljen gornji deo (prekidač ˄/˅ u naslovu) */
   var rs = s && s.rowSize; if(rs && typeof rs==='object'){ var pv=+rs.pv, ck=+rs.chk;   /* v15: visina pločica i kružić */
     if(pv>=0 && pv<=16) document.documentElement.style.setProperty('--row-pv', pv+'px');
     if(ck>=16 && ck<=36) document.documentElement.style.setProperty('--chk', ck+'px'); }
@@ -866,7 +871,37 @@ body.selecting .list-area{ padding-bottom:110px; }
 .rs-range{ width:100%; height:32px; margin:0; accent-color:var(--green-deep); touch-action:pan-y; }
 [data-theme="ponoc"] .rs-range{ accent-color:#5fbf86; }
 .rs-prev-lbl{ font-size:calc(12px * var(--fs,1)); font-weight:700; color:var(--text-dim); margin:4px 4px 6px; text-transform:uppercase; letter-spacing:.4px; }
-.rs-prev.list-area{ padding:0 !important; }   /* bez uvlačenja: poravnato sa okvirom klizača */
+.rs-prev.list-area{ padding:0 !important; }
+/* v16: gornji (zamrznuti) deo — umanjenje (zoom smanjuje i zauzeto mesto) i natpisi ispod kvadrata */
+.topbar > :is(.home-head,.home-sq-row,.fold-bar,.sel-head,.search-wrap){ zoom:var(--top-z,1); }
+.no-sq-lbl .topbar .home-sq-row .home-sq{ font-size:0; gap:0; }
+/* v16: prekidač ˄/˅ u naslovu sklapa kvadrate (i spiskove, ako je tako izabrano); naslov malo manji da stane */
+.home-head .app-title{ zoom:calc(1 / var(--fs,1)); }   /* naslov ne raste sa fontom (na 125 % se u Banci/Crnoj skraćivao) */
+.home-head .top-tgl{ width:28px !important; height:28px !important; margin:0 -2px 0 -4px; border-radius:50%; color:var(--amber); background:transparent !important; border:1.5px solid var(--amber-line, var(--line)) !important; box-shadow:none !important; }
+.home-head .top-tgl svg{ display:block !important; transition:transform .2s; }
+.top-col .home-head .top-tgl svg{ transform:rotate(180deg); }
+.top-col .topbar > .home-sq-row{ display:none; }
+.top-col.top-hide-all .topbar > .fold-bar{ display:none; }
+.home-count.hc-pick{ cursor:pointer; display:inline-flex; align-items:center; gap:3px; max-width:100%; }
+.home-count.hc-pick svg{ flex:none; display:block; opacity:.8; }
+.home-count.hc-pick span{ overflow:hidden; text-overflow:ellipsis; }
+.ls-n{ margin-left:auto; color:var(--text-dim); font-size:calc(13px * var(--fs,1)); font-weight:600; }
+.tp-opt{ display:flex; align-items:center; gap:12px; width:100%; padding:10px 2px; background:none; border:none; border-top:1px solid var(--line); font-family:inherit; color:var(--text); font-size:calc(14px * var(--fs,1)); font-weight:600; text-align:left; cursor:pointer; }
+.tp-opt small{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); font-weight:500; margin-top:2px; }
+.tp-opt .tp-r{ flex:none; width:22px; height:22px; border-radius:50%; border:2px solid var(--line); margin-left:auto; display:flex; align-items:center; justify-content:center; }
+.tp-opt.on .tp-r{ border-color:var(--green-deep); }
+.tp-opt.on .tp-r::after{ content:''; width:12px; height:12px; border-radius:50%; background:var(--green-deep); }
+[data-theme="ponoc"] .tp-opt.on .tp-r{ border-color:#5fbf86; } [data-theme="ponoc"] .tp-opt.on .tp-r::after{ background:#5fbf86; }
+.tp-sub-lbl{ font-size:calc(13px * var(--fs,1)); font-weight:700; color:var(--text-dim); margin:2px 0 4px; }
+.tp-prev{ border:1px dashed var(--line); border-radius:14px; overflow:hidden; pointer-events:none; margin-bottom:10px; }
+.tp-prev .topbar{ position:static !important; padding:10px 12px 2px !important; }
+.tp-prev .backup-rem, .tp-prev [class*="backup"]{ display:none !important; }
+.rs-tgl{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:4px 0 12px; background:none; border:none; font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; color:var(--text); cursor:pointer; text-align:left; }
+.rs-sw{ flex:none; width:46px; height:28px; border-radius:14px; background:var(--line); position:relative; transition:background .15s; }
+.rs-sw::after{ content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .15s; }
+.rs-tgl.on .rs-sw{ background:var(--green-deep); }
+[data-theme="ponoc"] .rs-tgl.on .rs-sw{ background:#5fbf86; }
+.rs-tgl.on .rs-sw::after{ left:21px; }   /* bez uvlačenja: poravnato sa okvirom klizača */
 .rs-prev .med-card{ cursor:default; }
 .rs-reset{ display:block; margin:4px auto 14px; padding:9px 18px; border-radius:20px; border:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; cursor:pointer; }
 .buy-row.kupljeno .buy-chk{ background:var(--green-deep); border-color:var(--green-deep); }
@@ -1969,8 +2004,8 @@ function render(){
     backupReminderHtml()+
     (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
       '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
-    '<div class="home-head"'+(selSet?' style="display:none"':'')+'><span class="home-mark">'+HOME_IC.mark+'</span>'+
-    '<div class="home-tt"><div class="app-title serif">Spisak nabavke</div><div class="home-count">'+countTx+'</div></div>'+
+    '<div class="home-head"'+(selSet?' style="display:none"':'')+'>'+topTglHtml()+
+    '<div class="home-tt"><div class="app-title serif">Spisak nabavke</div>'+homeCountHtml(countTx)+'</div>'+
     '<button class="icon-btn bel-new" onclick="openNote(null)" title="Nova beleška" aria-label="Nova beleška">'+BEL_IC.pen+'</button>'+
     '<button class="icon-btn bel-open" onclick="openBeleznica()" title="Beležnica" aria-label="Beležnica">'+BEL_IC.book+'</button>'+
     '<button class="icon-btn" onclick="openSettings()" title="Podešavanja">'+ic('⚙','gear')+'</button>'+
@@ -2462,7 +2497,7 @@ function renderBel(){
     (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
       '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
     '<div class="home-head"'+(selSet?' style="display:none"':'')+'><button class="home-mark bel-back" onclick="closeBeleznica()" aria-label="Nazad na spisak">'+HOME_IC.back+'</button>'+
-    '<div class="home-tt"><div class="app-title serif">Beležnica</div><div class="home-count">'+countTx+'</div></div>'+
+    '<div class="home-tt"><div class="app-title serif">Beležnica</div>'+homeCountHtml(countTx)+'</div>'+topTglHtml()+
     '<button class="icon-btn" onclick="openSettings()" title="Podešavanja">'+ic('⚙','gear')+'</button></div>'+
     (searchOpen
       ? '<div class="search-wrap home-search"><span class="sicon">'+ic('🔍','search')+'</span><textarea rows="1" wrap="off" class="one-line" id="searchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pretraži beležnicu..." oninput="setSearch(this.value)" autofocus>'+escapeHtml(searchQuery)+'</textarea><button class="search-x" onclick="toggleSearch()" aria-label="Zatvori pretragu">✕</button></div>'
@@ -2842,6 +2877,59 @@ function fontSliderInput(){ const e = document.getElementById('fsRange'); if(!e)
 function fontSliderSave(){ const e = document.getElementById('fsRange'); if(!e) return; const z = fsNorm(+e.value/100);
   if(z==null || z===getFontScale()) return; setFontScale(z); showNote('Veličina slova sačuvana: '+Math.round(z*100)+' %'); }
 function fontSliderReset(){ setFontScale(1); const l = document.getElementById('fontOptList'); if(l) l.innerHTML = fontSliderHtml(); showNote('Vraćeno na 100 %'); }
+/* v16: veličina gornjeg, zamrznutog dela (Zoran 17.12.: više mesta za spisak). settings.topSize = {z:60–100, labels:true/false}.
+   Umanjuje se zoom-om (smanjuje i stvarno zauzeto mesto, ne samo izgled). Pregled je kopija trenutnog gornjeg dela. */
+const TOP_DEF = { z:100, labels:true, hide:'sq' };
+function getTopSize(){ const o = (settings.topSize && typeof settings.topSize==='object') ? settings.topSize : {};
+  let z = Math.round(+o.z); if(!(z>=60 && z<=100)) z = TOP_DEF.z; z = Math.round(z/5)*5;
+  return { z, labels: o.labels!==false, hide: o.hide==='all' ? 'all' : 'sq' }; }
+function applyTopSize(t){ const d = document.documentElement;
+  if(t.z<100) d.style.setProperty('--top-z', String(t.z/100)); else d.style.removeProperty('--top-z');
+  d.classList.toggle('no-sq-lbl', !t.labels); d.classList.toggle('top-hide-all', t.hide==='all'); }
+/* prekidač u naslovu: sklopi/otvori; stanje se pamti (settings.topCol) */
+const TGL_IC = HI('<path d="M6 15l6-6 6 6"/>',18), PICK_IC = HI('<path d="M7 10l5 5 5-5"/>',14);
+function topTglHtml(){ const c = !!settings.topCol;
+  return '<button class="icon-btn top-tgl" onclick="toggleTopCollapse()" title="'+(c?'Prikaži dugmad':'Sakrij dugmad')+'" aria-label="'+(c?'Prikaži dugmad':'Sakrij dugmad')+'">'+TGL_IC+'</button>'; }
+function toggleTopCollapse(){ settings.topCol = !settings.topCol; persistSettings(); document.documentElement.classList.toggle('top-col', !!settings.topCol); render(); }
+/* kad su spiskovi sakriveni: dodir na podnaslov (npr. „lidl · za kupovinu 3 ▾“) otvara izbor spiska */
+function homeCountHtml(tx){ return '<div class="home-count hc-pick" onclick="openListSheet()"><span>'+tx+'</span>'+PICK_IC+'</div>'; }
+function openListSheet(){
+  const cur = curFolder(), BELx = (typeof BEL!=='undefined' && BEL);
+  const cnt = (id)=> id ? items.filter(it=>it.folder===id && !it.kupljeno && !it.done).length : items.filter(it=>!it.kupljeno && !it.done).length;
+  const row = (id, naziv)=>'<button class="hs-row" onclick="closeHomeSheet(); setFolder(\''+id+'\')"><span class="so-t">'+escapeHtml(naziv)+'</span><span class="ls-n">'+cnt(id)+'</span><span class="so-ok">'+(cur===id?'✓':'')+'</span></button>';
+  openHomeSheet(sheetHead(BELx ? 'Izaberi fasciklu' : 'Izaberi spisak')+row('', 'Sve')+folders.map(f=>row(f.id, f.naziv)).join(''));
+}
+function topSizeSub(){ const t = getTopSize(); return (t.z===100 && t.labels) ? 'početna' : t.z+' %'+(t.labels?'':' · bez natpisa'); }
+function topPrevHtml(){ const tb = document.querySelector('#app .topbar'); if(!tb) return '';
+  const c = tb.cloneNode(true); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.querySelectorAll('[onclick],[oninput],[onpointerdown]').forEach(e=>{ e.removeAttribute('onclick'); e.removeAttribute('oninput'); e.removeAttribute('onpointerdown'); });
+  return c.outerHTML; }
+function topSizeBodyHtml(){
+  const t = getTopSize();
+  return '<div class="rs-box"><div class="rs-row"><div class="rs-lbl">Veličina gornjeg dela<b id="tpVal">'+t.z+' %</b></div>'+
+    '<input type="range" class="rs-range" id="tpRange" min="60" max="100" step="5" value="'+t.z+'" oninput="topSizeInput()" onchange="topSizeSave()"></div>'+
+    '<button type="button" class="rs-tgl'+(t.labels?' on':'')+'" id="tpLbl" onclick="topLabelsToggle()">Natpisi ispod kvadrata (Dodaj, Pretraži…)<span class="rs-sw"></span></button>'+
+    '<div class="tp-sub-lbl">Strelica ˄ pored naslova sakriva:</div>'+
+    '<button type="button" class="tp-opt'+(t.hide==='sq'?' on':'')+'" onclick="topHidePick(\'sq\')"><span>Samo kvadrate<small>spiskovi (Sve, lidl…) ostaju vidljivi</small></span><span class="tp-r"></span></button>'+
+    '<button type="button" class="tp-opt'+(t.hide==='all'?' on':'')+'" onclick="topHidePick(\'all\')"><span>Kvadrate i spiskove<small>spisak biraš dodirom na red ispod naslova ▾</small></span><span class="tp-r"></span></button></div>'+
+    '<div class="rs-prev-lbl">Ovako izgleda</div><div class="tp-prev" id="tpPrev">'+topPrevHtml()+'</div>'+
+    '<div class="field-hint" style="margin:0 4px 10px;" id="tpInfo"></div>'+
+    '<button type="button" class="rs-reset" onclick="topSizeReset()">Vrati na početno</button>'+
+    '<div class="field-hint" style="margin:0 4px 14px;">Gornji deo (naslov, kvadrati i spiskovi) stoji na mestu dok listaš. Što je manji, više stavki staje na ekran. Strelica ˄ pored naslova ga sklapa i otvara kad zatreba. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju.</div>';
+}
+function topInfoUpd(){ const i = document.getElementById('tpInfo'), tb = document.querySelector('#app .topbar'); if(!i || !tb) return;
+  i.textContent = 'Gornji deo sada zauzima '+Math.round(tb.getBoundingClientRect().height)+' od '+window.innerHeight+' tačaka visine ekrana.'; }
+function topSizeRead(){ const e = document.getElementById('tpRange'), l = document.getElementById('tpLbl'); const t = getTopSize();
+  return { z: e ? Math.round(+e.value) : t.z, labels: l ? l.classList.contains('on') : t.labels, hide: t.hide }; }
+function topHidePick(h){ const t = getTopSize(); if(t.hide===h) return; t.hide = h; settings.topSize = t; persistSettings(); applyTopSize(t);
+  const bd = document.getElementById('setBody'); if(bd){ bd.innerHTML = topSizeBodyHtml(); topInfoUpd(); } showNote(h==='all' ? 'Strelica sakriva kvadrate i spiskove' : 'Strelica sakriva samo kvadrate'); }
+function topSizeInput(){ const t = topSizeRead(); applyTopSize(t); const v = document.getElementById('tpVal'); if(v) v.textContent = t.z+' %'; topInfoUpd(); }
+function topSizeSave(){ const t = topSizeRead(), o = getTopSize(); if(t.z===o.z && t.labels===o.labels) return;
+  settings.topSize = t; persistSettings(); applyTopSize(t); topInfoUpd(); showNote('Veličina gornjeg dela sačuvana'); }
+function topLabelsToggle(){ const l = document.getElementById('tpLbl'); if(!l) return; l.classList.toggle('on'); topSizeInput(); topSizeSave(); }
+function topSizeReset(){ settings.topSize = { z:TOP_DEF.z, labels:true, hide:'sq' }; persistSettings(); applyTopSize(getTopSize());
+  const bd = document.getElementById('setBody'); if(bd){ bd.innerHTML = topSizeBodyHtml(); topInfoUpd(); } showNote('Vraćeno na početno'); }
+
 function pickFontScale(z){ setFontScale(z); const l = document.getElementById('fontOptList'); if(l) l.innerHTML = fontOptionsHtml(); }
 
 /* Strelica na vrh (Troškovi v43): posle trećine ekrana skrolovanja; stoji iznad donje trake; dok se kuca je nema. */
@@ -2984,7 +3072,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 15; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 16; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3515,6 +3603,7 @@ function renderSettingsTiles(){
     settingsTile('🎨','Tema', themeName(getTheme()),'openSettingsSub(\'theme\')')+
     settingsTile('🔠','Veličina fonta', fontScaleName(getFontScale()),'openSettingsSub(\'font\')')+
     settingsTile('↕️','Veličina stavki', rowSizeSub(),'openSettingsSub(\'rows\')')+
+    settingsTile('📐','Gornji deo ekrana', topSizeSub(),'openSettingsSub(\'top\')')+
     settingsTile('💾','Rezervna kopija', last ? 'Poslednja: '+lastBackupDisplay() : 'Još nije napravljena','openSettingsSub(\'backup\')')+
     settingsTile('✨','AI obrada', aiTileSub(),'openSettingsSub(\'apikey\')')+
     settingsTile('🗑','Korpa', trashTileSub(),'openTrashScreen()'));
@@ -3560,6 +3649,9 @@ function openSettingsSub(key){
     title='Veličina fonta';
     body='<div id="fontOptList">'+fontSliderHtml()+'</div>'+
       '<div class="field-hint" style="margin:6px 4px 14px;">Pomeri klizač i odmah vidiš promenu na celom ekranu; čuva se kad ga pustiš. Pamti se posebno za svaku temu (teme imaju različitu osnovnu veličinu slova). Ide i u rezervnu kopiju.</div>';
+  } else if(key==='top'){
+    title='Gornji deo ekrana';
+    body=topSizeBodyHtml();
   } else if(key==='rows'){
     title='Veličina stavki';
     body=rowSizeBodyHtml();
@@ -3596,7 +3688,7 @@ function openSettingsSub(key){
       '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 3 s ne počne da odgovara, istovremeno kreće i 3.8 Flash — važi onaj koji prvi završi. 3.8 Flash se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
       aiDnevnikHtml();
   } else return;
-  setSettingsView(title, body);
+  setSettingsView(title, body); if(key==='top') topInfoUpd();
   if(key==='backup') wireDaysField('backupIntervalInput', getBackupIntervalDays,
     (n)=>{ setBackupIntervalDays(n); render(); },
     (n)=>'Sačuvano: podsetnik na svakih '+n+' '+daniRec(n));
