@@ -162,7 +162,7 @@
     padding:0 0 0 12px; font-family:inherit; font-size:calc(13px * var(--fs,1)); font-weight:600; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .sw-del svg{ width:24px; height:24px; }
   .section-label{ font-size:calc(11px * var(--fs,1)); font-weight:700; color:var(--text-dim); letter-spacing:0.2px; padding:4px 2px 6px; }
-  .group-header{ background:var(--group-bg); color:var(--group-text); font-size:calc(10.5px * var(--fs,1)); font-weight:700; letter-spacing:0.3px; text-transform:uppercase; padding:6px 11px; border-radius:8px; margin:8px 0 7px; }
+  .group-header{ background:none; color:var(--group-text); font-size:calc(11px * var(--fs,1)); font-weight:700; letter-spacing:0.4px; text-transform:uppercase; padding:0 4px; border-radius:0; margin:9px 0 3px; line-height:1.3; }   /* v17: samo tekst između pločica, bez polja (Zoran 17.12.) */
   .med-card{ display:flex; align-items:center; gap:12px; background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; margin-bottom:9px; cursor:pointer; box-shadow:var(--shadow-card); }
   .card-added{ animation:cardFlash 1.8s ease; }
   @keyframes cardFlash{ 0%{ background:var(--amber-pale); } 100%{ background:var(--bg-card); } }
@@ -885,6 +885,10 @@ body.selecting .list-area{ padding-bottom:110px; }
 .home-count.hc-pick{ cursor:pointer; display:inline-flex; align-items:center; gap:3px; max-width:100%; }
 .home-count.hc-pick svg{ flex:none; display:block; opacity:.8; }
 .home-count.hc-pick span{ overflow:hidden; text-overflow:ellipsis; }
+.fold-chip .fc-pin{ display:inline-flex; vertical-align:-2px; margin-right:4px; color:var(--amber); }
+.fold-chip.on .fc-pin{ color:inherit; }
+.fold-chip.fc-sve{ opacity:.85; }
+.hs-small{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); font-weight:500; margin-top:2px; }
 .ls-n{ margin-left:auto; color:var(--text-dim); font-size:calc(13px * var(--fs,1)); font-weight:600; }
 .tp-opt{ display:flex; align-items:center; gap:12px; width:100%; padding:10px 2px; background:none; border:none; border-top:1px solid var(--line); font-family:inherit; color:var(--text); font-size:calc(14px * var(--fs,1)); font-weight:600; text-align:left; cursor:pointer; }
 .tp-opt small{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); font-weight:500; margin-top:2px; }
@@ -1369,6 +1373,7 @@ function loadSettings(){
   const saved = lsGet('nab:settings');
   if(saved && saved.value){ try{ settings = Object.assign(settings, JSON.parse(saved.value)); }catch(e){} }
   if(!validTheme(settings.theme)) settings.theme = 'ponoc';
+  if(settings.start) settings.folder = settings.start;   /* v17: početna fascikla (ako je obrisana, curFolder() je ionako odbaci) */
 }
 function getApiKey(){ const k=lsGet('nab:apiKey'); return (k && k.value) ? k.value : ''; }
 function setApiKey(v){ return persistChecked('nab:apiKey', v); }
@@ -1508,6 +1513,17 @@ function persistFolders(){ return persistChecked(fKey(), JSON.stringify(folders)
 function getFolder(id){ return folders.find(f=>f.id===id); }
 function curFolder(){ const id = settings[fSet()], f = id && getFolder(id); return f ? f.id : ''; }
 function setFolder(id){ settings[fSet()] = id || ''; persistSettings(); exitSel(); render(); window.scrollTo(0,0); }
+/* v17 (Zoran 17.12.): početna fascikla 📌 (uvek se otvara na njoj) i „Sve“ na kraju reda, može da se sakrije u Podešavanjima.
+   Kad je „Sve“ sakriveno, umesto njega je „Bez fascikle“ (samo stavke bez spiska), da ništa ne ostane nedostupno. */
+function startKey(){ return BEL ? 'belStart' : 'start'; }
+function startFolder(){ const id = settings[startKey()], f = id && getFolder(id); return f ? f.id : ''; }
+function sveHidden(){ return !!settings.hideSve && folders.length > 0; }
+function orphanMode(){ return sveHidden() && !curFolder(); }
+function poolAll(){ return orphanMode() ? items.filter(it=>!it.folder || !getFolder(it.folder)) : items; }
+function hasOrphans(){ return items.some(it=>!it.folder || !getFolder(it.folder)); }
+function fixHiddenSve(){ if(!sveHidden() || curFolder() || hasOrphans()) return; settings[fSet()] = startFolder() || folders[0].id; persistSettings(); }
+function toggleStartFolder(id){ const k = startKey(), on = settings[k] === id; settings[k] = on ? '' : id; persistSettings(); closeHomeSheet(); render();
+  showNote(on ? 'Više nema početne fascikle' : '„'+getFolder(id).naziv+'“ je početna fascikla'); }
 const SEL_IC = {
   x: HI('<path d="M6 6l12 12M18 6L6 18"/>',24),
   all: HI('<path d="M4 6.5l1.8 1.8L9 5M4 12.5l1.8 1.8L9 11M4 18.5l1.8 1.8L9 17M12 7h8M12 13h8M12 19h8"/>',24),
@@ -1518,9 +1534,13 @@ const SEL_IC = {
 };
 function foldChipsHtml(){
   const cur = curFolder();
-  return '<div class="fold-bar"><button class="fold-chip'+(cur?'':' on')+'" onclick="setFolder(\'\')">Sve</button>'+
+  const st = startFolder(), PIN = '<span class="fc-pin">'+HI('<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/>',13)+'</span>';
+  const sveChip = !folders.length || !sveHidden() ? '<button class="fold-chip fc-sve'+(cur?'':' on')+'" onclick="setFolder(\'\')">Sve</button>'
+    : (hasOrphans() ? '<button class="fold-chip fc-sve'+(cur?'':' on')+'" onclick="setFolder(\'\')">Bez fascikle</button>' : '');
+  if(!folders.length) return '<div class="fold-bar">'+sveChip+'</div>';
+  return '<div class="fold-bar">'+
     (folders.length ? '<div class="fold-row" id="foldRow">'+
-    folders.map(f=>'<button class="fold-chip'+(cur===f.id?' on':'')+'" onclick="foldChipTap(\''+f.id+'\')" onpointerdown="foldPressStart(\''+f.id+'\')" onpointerup="foldPressEnd()" onpointerleave="foldPressEnd()" onpointercancel="foldPressEnd()" oncontextmenu="return false">'+escapeHtml(f.naziv)+'</button>').join('')+
+    folders.map(f=>'<button class="fold-chip'+(cur===f.id?' on':'')+'" onclick="foldChipTap(\''+f.id+'\')" onpointerdown="foldPressStart(\''+f.id+'\')" onpointerup="foldPressEnd()" onpointerleave="foldPressEnd()" onpointercancel="foldPressEnd()" oncontextmenu="return false">'+(f.id===st ? PIN : '')+escapeHtml(f.naziv)+'</button>').join('')+sveChip+
     '</div>' : '')+'</div>';
 }
 let foldTimer = null, foldFired = false, foldScroll = 0;
@@ -1537,6 +1557,7 @@ function foldChipTap(id){ if(foldFired){ foldFired = false; return; } setFolder(
 function openFolderMenu(id){
   const f = getFolder(id); if(!f) return;
   openHomeSheet(sheetHead(escapeHtml(f.naziv))+
+    '<button class="hs-row" onclick="toggleStartFolder(\''+id+'\')"><span class="so-t">'+(startFolder()===id ? 'Ukloni kao početnu' : 'Postavi kao početnu')+'<small class="hs-small">'+(startFolder()===id ? 'aplikacija će se otvarati gde si poslednji put stao' : 'aplikacija se uvek otvara na ovoj fascikli')+'</small></span></button>'+
     '<button class="hs-row" onclick="closeHomeSheet(); renameFolderPrompt(\''+id+'\')"><span>Preimenuj</span></button>'+
     (folders.length > 1 ? '<button class="hs-row" onclick="openFolderOrder()"><span>Promeni redosled</span></button>' : '')+
     '<button class="hs-row" style="color:var(--coral)" onclick="closeHomeSheet(); deleteFolder(\''+id+'\')"><span>Obriši fasciklu</span></button>');
@@ -1857,7 +1878,7 @@ function openSortSheet(){
     (o[0]==='grupe' ? '<small>mlečni, voće i povrće, hemija…</small>' : o[0]==='rucno' ? '<small>drži ≡ i prevuci stavku</small>' : '')+'</span><span class="so-ok">'+(m===o[0]?'✓':'')+'</span></button>';
   openHomeSheet(sheetHead('Sortiraj')+'<div class="fo-hint">Važi za: '+(cf ? escapeHtml(getFolder(cf).naziv) : (folders.length ? 'Sve' : 'spisak'))+'</div>'+
     SORT_MODES.map(row).join('')+
-    ((cf || !folders.length) ? '<div style="height:10px"></div><button class="hs-row" onclick="openGroupOrder()"><span class="so-t">Redosled grupa<small>kako ih obilaziš u prodavnici</small></span><span class="so-ok"></span></button>' : '')+
+    ((cf || !folders.length || orphanMode()) ? '<div style="height:10px"></div><button class="hs-row" onclick="openGroupOrder()"><span class="so-t">Redosled grupa<small>kako ih obilaziš u prodavnici</small></span><span class="so-ok"></span></button>' : '')+
     '<button class="hs-row" onclick="razvrstaj()"'+(ostaloItems().length ? '' : ' disabled')+'><span class="so-t">Razvrstaj (AI)<small>AI odredi grupu stavkama iz „Ostalo“ ('+ostaloItems().length+')</small></span><span class="so-ok"></span></button>');
 }
 function setSortMode(m){
@@ -1867,7 +1888,7 @@ function setSortMode(m){
   closeHomeSheet(); render(); window.scrollTo(0,0);
   if(m==='rucno') showNote('Drži ≡ i prevuci stavku.');
 }
-function groupOrderList(){ const cf = curFolder(); return groupOrder(cf, cf ? items.filter(it=>it.folder===cf) : items); }
+function groupOrderList(){ const cf = curFolder(); return groupOrder(cf, cf ? items.filter(it=>it.folder===cf) : poolAll()); }
 function openGroupOrder(){
   const gs = groupOrderList();
   openHomeSheet('<div class="hs-head"><button class="hs-back" onclick="openSortSheet()" aria-label="Nazad">'+HOME_IC.back+'</button><span class="hs-title serif">Redosled grupa</span></div>'+
@@ -1946,8 +1967,8 @@ function render(){
   if(BEL){ renderBel(); return; }   /* v8: beležnica ima svoj ekran (kartice beleški) */
   const app = document.getElementById('app');
   const qWords = foldAll(searchQuery).split(' ').filter(Boolean);
-  const cf = curFolder();
-  const pool = qWords.length ? items.filter(it=>searchHit(it, qWords)) : (cf ? items.filter(it=>it.folder===cf) : items);
+  fixHiddenSve(); const cf = curFolder();
+  const pool = qWords.length ? items.filter(it=>searchHit(it, qWords)) : (cf ? items.filter(it=>it.folder===cf) : poolAll());
   const sel = (it)=> selSet ? (selSet.has(it.id) ? ' is-sel' : '') : '';
   const dot = selSet ? '<span class="sel-dot"></span>' : '';
   document.body.classList.toggle('searching', !!searchOpen);
@@ -1987,8 +2008,8 @@ function render(){
     listHtml = block(pool, true, true);
   } else if(cf){
     listHtml = sorted(pool, cf, true, false);
-  } else if(!folders.length){
-    listHtml = sorted(pool, '', true, false);
+  } else if(!folders.length || orphanMode()){
+    listHtml = sorted(pool, '', true, false);   /* v17: „Bez fascikle“ se prikazuje kao jedan spisak */
   } else {
     /* „Sve“: grupe po spiskovima (redosled fascikli), na kraju stavke bez fascikle; kupljeno ide na dno svake grupe */
     const groups = folders.map(f=>({ title:f.naziv, fid:f.id, arr: pool.filter(it=>it.folder===f.id) }))
@@ -1997,8 +2018,8 @@ function render(){
     listHtml = groups.map(g=>(g.title ? gh(g.title, nekupljeno(g.arr).length) : '')+sorted(g.arr, g.fid||'', false, true)).join('');
   }
   const left = nekupljeno(pool).length, bought = pool.length - left;
-  const countTx = (cf && !qWords.length ? escapeHtml(getFolder(cf).naziv)+' · ' : (qWords.length ? 'Pretraga · ' : 'Svi spiskovi · '))+
-    'za kupovinu '+left+(bought ? ', kupljeno '+bought : '')+(qWords.length || (!cf && folders.length) ? '' : ' · '+sortLabel(mode));
+  const countTx = (cf && !qWords.length ? escapeHtml(getFolder(cf).naziv)+' · ' : (qWords.length ? 'Pretraga · ' : (orphanMode() ? 'Bez fascikle · ' : 'Svi spiskovi · ')))+
+    'za kupovinu '+left+(bought ? ', kupljeno '+bought : '')+(qWords.length || (!cf && folders.length && !orphanMode()) ? '' : ' · '+sortLabel(mode));
   app.innerHTML =
     '<div class="topbar">'+
     backupReminderHtml()+
@@ -2084,8 +2105,8 @@ function toggleKupljeno(id){
   if(!persistItems()){ if(old.k){ it.kupljeno = true; it.kupljenoAt = old.a; } else { delete it.kupljeno; delete it.kupljenoAt; } return; }
   render();
 }
-function scopeItems(){ const cf = curFolder(); return cf ? items.filter(it=>it.folder===cf) : items; }
-function scopeName(){ const cf = curFolder(); return cf ? '„'+getFolder(cf).naziv+'“' : 'svim spiskovima'; }
+function scopeItems(){ const cf = curFolder(); return cf ? items.filter(it=>it.folder===cf) : poolAll(); }
+function scopeName(){ const cf = curFolder(); return cf ? '„'+getFolder(cf).naziv+'“' : (orphanMode() ? 'stavkama bez fascikle' : 'svim spiskovima'); }
 function openKupljenoSheet(){
   const s = scopeItems(), bought = s.filter(it=>it.kupljeno).length, left = s.length - bought;
   openHomeSheet(sheetHead('Kupljeno')+
@@ -2141,6 +2162,7 @@ function listText(){
   const part = (title, arr, ofid)=>{ const secs = viewSections(arr, ofid, mode); if(!secs.length) return '';
     return (title ? title+'\n' : '')+secs.map(sc=>(sc.title && !sc.pin && !sc.plain ? sc.title+':\n' : '')+sc.arr.map(line).join('\n')).join('\n'); };
   if(cf) return part(getFolder(cf).naziv, items.filter(it=>it.folder===cf), cf);
+  if(orphanMode()) return part('Bez fascikle', poolAll(), '');
   return folders.map(f=>part(f.naziv, items.filter(it=>it.folder===f.id), f.id))
     .concat([part(folders.length ? 'Bez fascikle' : '', items.filter(it=>!it.folder || !getFolder(it.folder)), '')])
     .filter(Boolean).join('\n\n');
@@ -2478,8 +2500,8 @@ function belFolderList(){ return BEL ? folders : loadArr('nab:belFolders'); }
 function belFolderName(id){ const f = belFolderList().find(x=>x.id===id); return f ? f.naziv : ''; }
 function renderBel(){
   const app = document.getElementById('app');
-  const qWords = foldAll(searchQuery).split(' ').filter(Boolean), cf = curFolder();
-  const pool = (qWords.length ? items.filter(it=>searchHit(it, qWords)) : (cf ? items.filter(it=>it.folder===cf) : items))
+  fixHiddenSve(); const qWords = foldAll(searchQuery).split(' ').filter(Boolean), cf = curFolder();
+  const pool = (qWords.length ? items.filter(it=>searchHit(it, qWords)) : (cf ? items.filter(it=>it.folder===cf) : poolAll()))
     .slice().sort((a,b)=>(!!b.pinned - !!a.pinned) || String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   document.body.classList.toggle('searching', !!searchOpen);
   const press = (it)=>' oncontextmenu="return false" onclick="handleCardClick(\''+it.id+'\')" onpointerdown="startCardLongPress(\''+it.id+'\')" onpointerup="cancelCardLongPress()" onpointerleave="cancelCardLongPress()" onpointercancel="cancelCardLongPress()"';
@@ -2492,7 +2514,7 @@ function renderBel(){
       (selSet ? '<span class="sel-dot"></span>' : '')+'</div>';
   };
   const n = pool.length, doneN = pool.filter(it=>it.done).length;
-  const countTx = (qWords.length ? 'Pretraga' : (cf ? escapeHtml(getFolder(cf).naziv) : 'Sve'))+' · '+n+' '+beleskaRec(n);
+  const countTx = (qWords.length ? 'Pretraga' : (cf ? escapeHtml(getFolder(cf).naziv) : (orphanMode() ? 'Bez fascikle' : 'Sve')))+' · '+n+' '+beleskaRec(n);
   app.innerHTML = '<div class="topbar">'+backupReminderHtml()+
     (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
       '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
@@ -2807,6 +2829,7 @@ function openBeleznica(){
   if(searchOpen && searchCloseFn){ closeOverlay(searchCloseFn); searchCloseFn = null; }
   exitSel(); closeHomeSheet();
   spisakStash = items; folderStash = folders; BEL = true; items = notesLoad(); loadFolders();
+  if(startFolder()) settings.belFolder = startFolder();   /* v17: početna fascikla beležnice */
   document.body.classList.add('bel');
   belCloseFn = ()=>{ searchOpen = false; searchQuery = ''; items = spisakStash; folders = folderStash; spisakStash = null; folderStash = null; BEL = false; belCloseFn = null;
     document.body.classList.remove('bel'); selSet = null; render(); window.scrollTo(0,0); };
@@ -2895,9 +2918,11 @@ function toggleTopCollapse(){ settings.topCol = !settings.topCol; persistSetting
 function homeCountHtml(tx){ return '<div class="home-count hc-pick" onclick="openListSheet()"><span>'+tx+'</span>'+PICK_IC+'</div>'; }
 function openListSheet(){
   const cur = curFolder(), BELx = (typeof BEL!=='undefined' && BEL);
-  const cnt = (id)=> id ? items.filter(it=>it.folder===id && !it.kupljeno && !it.done).length : items.filter(it=>!it.kupljeno && !it.done).length;
+  const cnt = (id)=> id ? items.filter(it=>it.folder===id && !it.kupljeno && !it.done).length : poolAll().filter(it=>!it.kupljeno && !it.done).length;
   const row = (id, naziv)=>'<button class="hs-row" onclick="closeHomeSheet(); setFolder(\''+id+'\')"><span class="so-t">'+escapeHtml(naziv)+'</span><span class="ls-n">'+cnt(id)+'</span><span class="so-ok">'+(cur===id?'✓':'')+'</span></button>';
-  openHomeSheet(sheetHead(BELx ? 'Izaberi fasciklu' : 'Izaberi spisak')+row('', 'Sve')+folders.map(f=>row(f.id, f.naziv)).join(''));
+  const st = startFolder(), rowP = (f)=>row(f.id, (f.id===st ? '📌 ' : '')+f.naziv);
+  const all = !folders.length || !sveHidden() ? row('', 'Sve') : (hasOrphans() ? row('', 'Bez fascikle') : '');
+  openHomeSheet(sheetHead(BELx ? 'Izaberi fasciklu' : 'Izaberi spisak')+folders.map(rowP).join('')+all);
 }
 function topSizeSub(){ const t = getTopSize(); return (t.z===100 && t.labels) ? 'početna' : t.z+' %'+(t.labels?'':' · bez natpisa'); }
 function topPrevHtml(){ const tb = document.querySelector('#app .topbar'); if(!tb) return '';
@@ -2912,6 +2937,8 @@ function topSizeBodyHtml(){
     '<div class="tp-sub-lbl">Strelica ˄ pored naslova sakriva:</div>'+
     '<button type="button" class="tp-opt'+(t.hide==='sq'?' on':'')+'" onclick="topHidePick(\'sq\')"><span>Samo kvadrate<small>spiskovi (Sve, lidl…) ostaju vidljivi</small></span><span class="tp-r"></span></button>'+
     '<button type="button" class="tp-opt'+(t.hide==='all'?' on':'')+'" onclick="topHidePick(\'all\')"><span>Kvadrate i spiskove<small>spisak biraš dodirom na red ispod naslova ▾</small></span><span class="tp-r"></span></button></div>'+
+    '<div class="rs-box"><button type="button" class="rs-tgl'+(settings.hideSve?'':' on')+'" id="sveTgl" onclick="toggleSveChip()" style="padding-bottom:4px">Čip „Sve“ (svi spiskovi zajedno)<span class="rs-sw"></span></button>'+
+    '<div class="field-hint" style="margin:0 0 12px;">Stoji na kraju reda sa spiskovima. Kad je isključen, a ima stavki bez spiska, umesto njega je „Bez fascikle“. Početnu fasciklu 📌 biraš dugim pritiskom na njen čip.</div></div>'+
     '<div class="rs-prev-lbl">Ovako izgleda</div><div class="tp-prev" id="tpPrev">'+topPrevHtml()+'</div>'+
     '<div class="field-hint" style="margin:0 4px 10px;" id="tpInfo"></div>'+
     '<button type="button" class="rs-reset" onclick="topSizeReset()">Vrati na početno</button>'+
@@ -2921,6 +2948,8 @@ function topInfoUpd(){ const i = document.getElementById('tpInfo'), tb = documen
   i.textContent = 'Gornji deo sada zauzima '+Math.round(tb.getBoundingClientRect().height)+' od '+window.innerHeight+' tačaka visine ekrana.'; }
 function topSizeRead(){ const e = document.getElementById('tpRange'), l = document.getElementById('tpLbl'); const t = getTopSize();
   return { z: e ? Math.round(+e.value) : t.z, labels: l ? l.classList.contains('on') : t.labels, hide: t.hide }; }
+function toggleSveChip(){ settings.hideSve = !settings.hideSve; persistSettings(); const b = document.getElementById('sveTgl'); if(b) b.classList.toggle('on', !settings.hideSve);
+  render(); const pv = document.getElementById('tpPrev'); if(pv) pv.innerHTML = topPrevHtml(); topInfoUpd(); showNote(settings.hideSve ? 'Čip „Sve“ je sakriven' : 'Čip „Sve“ je vraćen'); }
 function topHidePick(h){ const t = getTopSize(); if(t.hide===h) return; t.hide = h; settings.topSize = t; persistSettings(); applyTopSize(t);
   const bd = document.getElementById('setBody'); if(bd){ bd.innerHTML = topSizeBodyHtml(); topInfoUpd(); } showNote(h==='all' ? 'Strelica sakriva kvadrate i spiskove' : 'Strelica sakriva samo kvadrate'); }
 function topSizeInput(){ const t = topSizeRead(); applyTopSize(t); const v = document.getElementById('tpVal'); if(v) v.textContent = t.z+' %'; topInfoUpd(); }
@@ -3072,7 +3101,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 16; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 17; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3856,7 +3885,7 @@ function openHelpScreen(){
     { t:'Čemu služi', c:'Spiskovi za nabavku: prodavnica, pijaca, vulkanizerski servis, auto delovi ili bilo šta drugo. Svaki spisak je jedna fascikla.' },
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
     { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
-    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: „Sve“ i spiskovi. Dug pritisak na čip: Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima.' },
+    { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: spiskovi, a na kraju „Sve“. Dug pritisak na čip: Postavi kao početnu 📌 (aplikacija se uvek otvara na njoj), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Gornji deo ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
     { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Ručno: drži ≡ desno na stavci i prevuci je. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
     { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
