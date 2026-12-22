@@ -629,21 +629,21 @@ input::selection, textarea::selection{ background:color-mix(in srgb, var(--frame
 .entry-input-wrap textarea{ flex:1; min-width:0; width:100%; border:none; background:transparent; padding:9px 6px; font-size:calc(14.5px * var(--fs,1)); line-height:20px; color:var(--text); font-family:inherit; resize:none; outline:none; max-height:100px; overflow-y:auto; }
 .entry-input-wrap textarea::placeholder{ color:var(--text-dim); font-size:calc(13.5px * var(--fs,1)); }
 body.has-entry .list-area{ padding-bottom:150px; }
-/* v19 (Zoran 17.12.): Raspored ekrana → Unos dole „Kompaktno“: zatvoreno = samo zeleno dugme „Dodaj stavke“ (jedan red);
-   dodir → tastatura i jedan red: polje (raste sa tekstom do 5 redova, bez širenja do zaglavlja) + okruglo ➤ desno. */
+/* v19 (Zoran 17.–22.12.): Raspored ekrana → Unos dole „Kompaktno“: zatvoreno = samo zeleno dugme „Ukucaj ili izgovori“;
+   dodir → tastatura, polje gore + široko zeleno ➤ ispod (kao u Zakazivanju); polje raste u visinu dok kucaš (lomi redove,
+   ne beži bočno), najviše 6 redova, pa se pomera unutar polja. */
 .entry-pill{ display:none; }
-html.entry-kompakt #entryBar{ flex-direction:row; align-items:flex-end; gap:8px; }
+html.entry-kompakt #entryBar{ flex-direction:column; align-items:stretch; }
 html.entry-kompakt #entryBar:not(.mi-on) .entry-row{ display:none; }
-html.entry-kompakt #entryBar:not(.mi-on) .entry-pill{ display:flex; flex:1; height:46px; border-radius:999px; border:none; align-items:center; justify-content:center; gap:8px; background:linear-gradient(150deg, var(--green), var(--green-deep)); color:var(--on-accent); font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:700; cursor:pointer; }
+html.entry-kompakt #entryBar:not(.mi-on) .entry-pill{ display:flex; flex:none; width:100%; height:46px; border-radius:999px; border:none; align-items:center; justify-content:center; gap:8px; background:linear-gradient(150deg, var(--green), var(--green-deep)); color:var(--on-accent); font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:700; cursor:pointer; }
 html.entry-kompakt .entry-pill svg{ display:block; }
 [data-theme="ponoc"] html.entry-kompakt .entry-pill, html.entry-kompakt[data-theme="ponoc"] .entry-pill{ background:var(--g-grad); }
 html.entry-kompakt[data-theme="banka"] .entry-pill{ background:linear-gradient(140deg,#16365F,#0E2747); color:#E8CE92; }
 html.entry-kompakt[data-theme="crna"] .entry-pill{ background:linear-gradient(160deg,#E4CD98,#B8995C); color:#1B1B1E; }
 html.entry-kompakt[data-theme="koza"] .entry-pill{ background:var(--green-deep); color:#EAD6A2; }
-html.entry-kompakt #entryBar .entry-row-input{ flex:1; min-width:0; height:auto; }
+html.entry-kompakt #entryBar .entry-row-input{ flex:none; min-width:0; height:auto; }
 html.entry-kompakt #entryBar .entry-row-input .entry-input-wrap{ position:relative; height:auto !important; min-height:46px; border-radius:23px !important; box-shadow:none !important; transition:none; }
-html.entry-kompakt #entryBar .entry-row-input textarea{ white-space:pre-wrap !important; overflow-y:auto !important; max-height:calc(5 * 20px + 18px); height:38px; }
-html.entry-kompakt #entryBar .entry-row-actions .send-btn{ flex:none; width:46px; height:46px; border-radius:50%; }
+html.entry-kompakt #entryBar .entry-row-input textarea{ white-space:pre-wrap !important; overflow-wrap:anywhere; overflow-x:hidden !important; overflow-y:auto !important; max-height:calc(6 * 20px + 18px); height:38px; }
 html.entry-kompakt body.has-entry .list-area{ padding-bottom:90px; }
 body.searching #entryBar{ display:none; }
 /* v6 (Zoran 17.11.): fascikle (čipovi gore) i označavanje više stvari (dugi pritisak) kao u Beleškama */
@@ -2947,7 +2947,7 @@ function setEntryMode(m){ if((settings.entryMode||'klasicno')===m) return; setti
 function entryPillTap(){ const bar = document.getElementById('entryBar'), inp = document.getElementById('manualInput'); if(!bar || !inp) return;
   bar.classList.add('mi-on'); inp.focus(); entryAutoH(); }
 function entryAutoH(){ if(!entryKompakt()) return; const inp = document.getElementById('manualInput'); if(!inp) return;
-  inp.style.height = '38px'; inp.style.height = Math.min(inp.scrollHeight, 118)+'px'; }
+  inp.style.height = '38px'; inp.style.height = Math.min(inp.scrollHeight, 138)+'px'; }
 document.addEventListener('input', (e)=>{ if(e.target && e.target.id==='manualInput') entryAutoH(); });
 document.addEventListener('focusout', (e)=>{ if(!e.target || e.target.id!=='manualInput' || !entryKompakt()) return;
   setTimeout(()=>{ const inp = document.getElementById('manualInput'), bar = document.getElementById('entryBar');
@@ -2991,7 +2991,7 @@ function topSizeBodyHtml(){
     '<div class="field-hint" style="margin:0 4px 14px;">Gornji deo (naslov, kvadrati i spiskovi) stoji na mestu dok listaš. Što je manji, više stavki staje na ekran. Strelica ˄ pored naslova ga sklapa i otvara kad zatreba. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju.</div>'+
     '<div class="rs-prev-lbl">Donji deo (unos)</div><div class="rs-box">'+
     '<button type="button" class="tp-opt'+(entryKompakt()?'':' on')+'" style="border-top:none" onclick="setEntryMode(\'klasicno\')"><span>Kao do sada<small>polje i široko dugme ➤ ispod; dok pišeš, polje se raširi</small></span><span class="tp-r"></span></button>'+
-    '<button type="button" class="tp-opt'+(entryKompakt()?' on':'')+'" onclick="setEntryMode(\'kompakt\')"><span>Kompaktno<small>samo dugme „Ukucaj ili izgovori“; dodir → jedan red: polje + ➤, spisak ostaje vidljiv</small></span><span class="tp-r"></span></button></div>';
+    '<button type="button" class="tp-opt'+(entryKompakt()?' on':'')+'" onclick="setEntryMode(\'kompakt\')"><span>Kompaktno<small>samo dugme „Ukucaj ili izgovori“; dodir → polje raste sa tekstom, ➤ ispod, spisak ostaje vidljiv</small></span><span class="tp-r"></span></button></div>';
 }
 function topInfoUpd(){ const i = document.getElementById('tpInfo'), tb = document.querySelector('#app .topbar'); if(!i || !tb) return;
   i.textContent = 'Gornji deo sada zauzima '+Math.round(tb.getBoundingClientRect().height)+' od '+window.innerHeight+' tačaka visine ekrana.'; }
