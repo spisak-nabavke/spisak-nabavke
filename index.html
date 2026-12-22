@@ -19,7 +19,7 @@
     if(tp.labels===false) document.documentElement.classList.add('no-sq-lbl');
     if(tp.hide==='all') document.documentElement.classList.add('top-hide-all'); }
   if(s && s.topCol) document.documentElement.classList.add('top-col');
-  if(s && s.entryMode==='kompakt') document.documentElement.classList.add('entry-kompakt');   /* v19: kompaktan unos dole */
+  if(!s || s.entryMode!=='klasicno') document.documentElement.classList.add('entry-kompakt');   /* v19: kompaktan unos dole; v20: podrazumevano (Zoran 22.12.) */
   var rs = s && s.rowSize; if(rs && typeof rs==='object'){ var pv=+rs.pv, ck=+rs.chk;   /* v15: visina pločica i kružić */
     if(pv>=0 && pv<=16) document.documentElement.style.setProperty('--row-pv', pv+'px');
     if(ck>=16 && ck<=36) document.documentElement.style.setProperty('--chk', ck+'px');
@@ -645,6 +645,7 @@ html.entry-kompakt #entryBar .entry-row-input{ flex:none; min-width:0; height:au
 html.entry-kompakt #entryBar .entry-row-input .entry-input-wrap{ position:relative; height:auto !important; min-height:46px; border-radius:23px !important; box-shadow:none !important; transition:none; }
 html.entry-kompakt #entryBar .entry-row-input textarea{ white-space:pre-wrap !important; overflow-wrap:anywhere; overflow-x:hidden !important; overflow-y:auto !important; max-height:calc(6 * 20px + 18px); height:38px; }
 html.entry-kompakt body.has-entry .list-area{ padding-bottom:90px; }
+html.entry-kompakt body.has-entry:has(#entryBar.mi-on) .list-area{ padding-bottom:240px; }
 body.searching #entryBar{ display:none; }
 /* v6 (Zoran 17.11.): fascikle (čipovi gore) i označavanje više stvari (dugi pritisak) kao u Beleškama */
 .fold-bar{ display:flex; align-items:center; gap:8px; margin:0 0 12px; }
@@ -1329,6 +1330,9 @@ function applyBackup(backup, safetyMsg){
     if(!validTheme(settings.theme)) settings.theme = prevTheme;
     persistSettings();
     applyTheme(getTheme());
+    /* v20: i ostala podešavanja izgleda važe odmah posle uvoza, ne tek posle ponovnog otvaranja */
+    applyRowSize(getRowSize()); applyTopSize(getTopSize());
+    document.documentElement.classList.toggle('top-col', !!settings.topCol); document.documentElement.classList.toggle('entry-kompakt', entryKompakt());
   }
   const bi = parseInt(backup.backupIntervalDays);
   if(bi > 0) setBackupIntervalDays(bi);
@@ -2356,7 +2360,7 @@ async function submitQuickText(){
   const val = inp ? inp.value.trim() : '';
   if(!val){ miCollapseKeepKeyboard(); return; }   /* Troškovi v30: prazno polje se skupi, tastatura ostaje */
   if(quickBusy) return;
-  inp.value = '';
+  inp.value = ''; entryAutoH();
   document.body.classList.add('mi-rest');   /* Troškovi v8: posle slanja polje se skupi u jedan red, tastatura ostaje za sledeći unos */
   inp.focus();
   setQuickBusy(true);
@@ -2939,11 +2943,12 @@ function getTopSize(){ const o = (settings.topSize && typeof settings.topSize===
   let z = Math.round(+o.z); if(!(z>=60 && z<=100)) z = TOP_DEF.z; z = Math.round(z/5)*5;
   return { z, labels: o.labels!==false, hide: o.hide==='all' ? 'all' : 'sq' }; }
 /* v19: unos dole — 'klasicno' (kao do sada) ili 'kompakt' */
-function entryKompakt(){ return settings.entryMode==='kompakt'; }
-function setEntryMode(m){ if((settings.entryMode||'klasicno')===m) return; settings.entryMode = m; persistSettings();
-  document.documentElement.classList.toggle('entry-kompakt', m==='kompakt'); const bar = document.getElementById('entryBar'); if(bar) bar.classList.remove('mi-on');
+function entryKompakt(){ return settings.entryMode!=='klasicno'; }
+function setEntryMode(m){ if((settings.entryMode||'kompakt')===m) return; settings.entryMode = m; persistSettings();
+  document.documentElement.classList.toggle('entry-kompakt', m==='kompakt'); const bar = document.getElementById('entryBar'), inp = document.getElementById('manualInput');
+  if(bar && inp){ inp.style.height = ''; bar.classList.toggle('mi-on', m==='kompakt' && !!inp.value.trim()); entryAutoH(); }
   const bd = document.getElementById('setBody'); if(bd){ bd.innerHTML = topSizeBodyHtml(); topInfoUpd(); } toTopSync();
-  showNote(m==='kompakt' ? 'Unos dole: kompaktno' : 'Unos dole: kao do sada'); }
+  showNote(m==='kompakt' ? 'Unos dole: kompaktno' : 'Unos dole: klasično'); }
 function entryPillTap(){ const bar = document.getElementById('entryBar'), inp = document.getElementById('manualInput'); if(!bar || !inp) return;
   bar.classList.add('mi-on'); inp.focus(); entryAutoH(); }
 function entryAutoH(){ if(!entryKompakt()) return; const inp = document.getElementById('manualInput'); if(!inp) return;
@@ -2990,7 +2995,7 @@ function topSizeBodyHtml(){
     '<button type="button" class="rs-reset" onclick="topSizeReset()">Vrati na početno</button>'+
     '<div class="field-hint" style="margin:0 4px 14px;">Gornji deo (naslov, kvadrati i spiskovi) stoji na mestu dok listaš. Što je manji, više stavki staje na ekran. Strelica ˄ pored naslova ga sklapa i otvara kad zatreba. Čuva se kad pustiš klizač; važi za sve teme i ide u rezervnu kopiju.</div>'+
     '<div class="rs-prev-lbl">Donji deo (unos)</div><div class="rs-box">'+
-    '<button type="button" class="tp-opt'+(entryKompakt()?'':' on')+'" style="border-top:none" onclick="setEntryMode(\'klasicno\')"><span>Kao do sada<small>polje i široko dugme ➤ ispod; dok pišeš, polje se raširi</small></span><span class="tp-r"></span></button>'+
+    '<button type="button" class="tp-opt'+(entryKompakt()?'':' on')+'" style="border-top:none" onclick="setEntryMode(\'klasicno\')"><span>Klasično<small>polje i široko dugme ➤ ispod; dok pišeš, polje se raširi preko spiska</small></span><span class="tp-r"></span></button>'+
     '<button type="button" class="tp-opt'+(entryKompakt()?' on':'')+'" onclick="setEntryMode(\'kompakt\')"><span>Kompaktno<small>samo dugme „Ukucaj ili izgovori“; dodir → polje raste sa tekstom, ➤ ispod, spisak ostaje vidljiv</small></span><span class="tp-r"></span></button></div>';
 }
 function topInfoUpd(){ const i = document.getElementById('tpInfo'), tb = document.querySelector('#app .topbar'); if(!i || !tb) return;
@@ -3098,7 +3103,7 @@ let miBaseH = 0, miKbOpen = false, miTapWasOpen = false, miEmptyBsAt = 0;
 function miCollapseKeepKeyboard(){
   const inp = document.getElementById('manualInput');
   if(!inp || document.activeElement!==inp) return;
-  inp.value = '';
+  inp.value = ''; entryAutoH();
   document.body.classList.add('mi-rest');
 }
 function miEmptyBackspace(){
@@ -3150,7 +3155,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 19; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 20; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
   const log = [], t0 = Date.now();
@@ -3942,7 +3947,7 @@ function openHelpScreen(){
     { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
-    { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kao do sada / Kompaktno). Svuda pregled uživo i „Vrati na početno“.' },
+    { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
   ];
 
