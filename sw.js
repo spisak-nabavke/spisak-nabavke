@@ -4,7 +4,7 @@
    - Link sa ?v=N (posle objave): uvek prvo mreža → odmah najnovija verzija (i ona postaje sačuvana kopija).
    - Nema sačuvane kopije → mreža; nema mreže → sačuvana kopija.
    Nova verzija sw.js (novi CACHE_NAME) pri instalaciji uzima sveže fajlove mimo HTTP keša (cache:'reload'). */
-const CACHE_NAME = 'nab-cache-v20';
+const CACHE_NAME = 'nab-cache-v21';
 const PREFIKS = 'nab-cache-';   // activate briše samo keš ove aplikacije
 const FILES_TO_CACHE = [
   './',
@@ -47,6 +47,18 @@ function saMreze(req, kljuc) {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  // Podeli → Spisak nabavke (v21): slike se odlože u keš 'nab-primljeno', stranica ih preuzme
+  if (req.method === 'POST' && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.endsWith('/podeli')) {
+    event.respondWith((async () => {
+      try {
+        const fd = await req.formData(), c = await caches.open('nab-primljeno'), t = Date.now();
+        let i = 0;
+        for (const f of fd.getAll('slike')) if (f && f.size) await c.put('./primljeno-' + t + '-' + String(i++).padStart(3, '0'), new Response(f, { headers: { 'Content-Type': f.type || 'image/jpeg' } }));
+      } catch (e) {}
+      return Response.redirect('./index.html?podeljeno=1', 303);
+    })());
+    return;
+  }
   // samo GET zahtevi ka samoj aplikaciji; sve ostalo (npr. Gemini API) ide direktno, bez service workera
   if (req.method !== 'GET') return;
   const url = new URL(req.url);

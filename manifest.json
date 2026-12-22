@@ -36,5 +36,22 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./podeli",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "naslov",
+      "text": "tekst",
+      "files": [
+        {
+          "name": "slike",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }
