@@ -756,7 +756,7 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .fo-hint{ font-size:calc(13px * var(--fs,1)); color:var(--text-dim); margin:2px 4px 8px; }
 .fold-row::-webkit-scrollbar{ display:none; }
 .fold-chip{ flex:none; height:38px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text); font-size:calc(14.5px * var(--fs,1)); font-weight:600; font-family:inherit; cursor:pointer; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-.fold-chip.on{ background:var(--green-deep); border-color:var(--green-deep); color:var(--on-accent); font-weight:700; }   /* v8: izabrana = puna boja kao „Dodaj“ */
+.fold-chip.on, .fold-chip.fc-kao{ background:var(--green-deep); border-color:var(--green-deep); color:var(--on-accent); font-weight:700; }   /* v8: izabrana = puna boja kao „Dodaj“ */
 /* v8: dug pritisak na stvar ne označava tekst (Chrome-ov meni Kopiraj/Prevedi) */
 .list-area .med-card, .list-area .grid-card, .fold-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 .fold-chip.add{ color:var(--text-dim); font-size:calc(20px * var(--fs,1)); font-weight:400; padding:0 14px; }
@@ -973,7 +973,8 @@ body.selecting .list-area{ padding-bottom:110px; }
 .pic-ex{ display:flex; align-items:center; justify-content:center; color:var(--amber); background:var(--bg-elevated); }
 .kupljeno .buy-pic{ opacity:.5; }
 .buy-pic ~ .med-info .med-sub{ white-space:normal; overflow:visible; }   /* cena i rok akcije celi */
-.fold-chip.fc-slike{ flex:none; display:inline-flex; align-items:center; gap:5px; color:var(--amber); padding-left:12px; padding-right:12px; } .fc-slike svg{ width:19px; height:19px; display:block; }
+/* v27 (Zoran 26.12.): dugme Slike izgleda isto kao zakačena fascikla pored njega — boja, slova, veličina; `fc-kao` = zakačena je otvorena */
+.fold-chip.fc-slike{ flex:none; display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:calc(70px * var(--fs,1)); padding:0 12px; } .fc-slike svg{ width:19px; height:19px; display:block; color:var(--amber); } .fc-kao.fc-slike svg{ color:inherit; }
 .al-screen{ position:fixed; inset:0; z-index:46; background:var(--bg); color:var(--text); display:flex; flex-direction:column; }
 .al-head{ flex:none; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px; border-bottom:1px solid var(--line); } .al-head .hs-title{ flex:1; } .al-n{ color:var(--text-dim); font-size:calc(14px * var(--fs,1)); }
 .al-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px; }
@@ -2381,7 +2382,7 @@ function slikeBiraj(kamera, then){
 }
 /* album */
 let alFn = null, alPick = null, vwFn = null, vwIds = [], vwI = 0;
-function slikeChipHtml(){ return BEL ? '' : '<button class="fold-chip fc-slike" id="slikeChip" onclick="openAlbum()" aria-label="Slike">'+HOME_IC.gallery+(slikeRed().length ? '<span>'+slikeRed().length+'</span>' : '')+(pfCfg && pfCfg.nema ? '<i class="fc-dot"></i>' : '')+'</button>'; }
+function slikeChipHtml(){ const z = startFolder(), kao = !!z && curFolder()===(z.id||z); return BEL ? '' : '<button class="fold-chip fc-slike'+(kao ? ' fc-kao' : '')+'" id="slikeChip" onclick="openAlbum()" aria-label="Slike">'+HOME_IC.gallery+(slikeRed().length ? '<span>'+slikeRed().length+'</span>' : '')+(pfCfg && pfCfg.nema ? '<i class="fc-dot"></i>' : '')+'</button>'; }
 function openAlbum(pick){
   alPick = typeof pick === 'function' ? pick : null; if(alFn){ renderAlbum(); return; }
   const el = document.createElement('div'); el.className = 'al-screen'; el.id = 'alScreen'; document.body.appendChild(el); document.body.style.overflow = 'hidden';
