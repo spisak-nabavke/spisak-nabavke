@@ -996,13 +996,20 @@ body.selecting .list-area{ padding-bottom:110px; }
 .vw-screen .vw-img{ position:absolute; inset:0; } .vw-screen .vw-top, .vw-screen .vw-bot{ position:absolute; left:0; right:0; z-index:2; transition:opacity .2s; } .vw-screen .vw-top{ top:0; background:linear-gradient(to bottom, rgba(0,0,0,.7), transparent); } .vw-screen .vw-bot{ bottom:0; }
 .vw-screen.puno .vw-top, .vw-screen.puno .vw-bot{ opacity:0; pointer-events:none; }
 .al-pf{ flex:none; color:var(--text-dim) !important; } .al-pf.on{ color:var(--amber) !important; border-color:var(--amber) !important; } .al-pf svg{ display:block !important; }
-.al-rz, .al-warn{ flex:none; display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 12px 0; min-height:46px; padding:8px 16px; border-radius:14px; font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; cursor:pointer; }
-.al-rz{ border:none; background:var(--green-deep); color:var(--on-accent); } .al-rz b{ min-width:24px; padding:2px 7px; border-radius:12px; background:rgba(255,255,255,.2); font-size:13px; } .al-warn{ border:1px solid var(--amber); background:none; color:var(--text); font-weight:500; }
+.al-warn{ flex:none; display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 12px 0; min-height:46px; padding:8px 16px; border-radius:14px; font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; cursor:pointer; }
+.al-warn{ border:1px solid var(--amber); background:none; color:var(--text); font-weight:500; }
 .fold-chip .fc-dot{ width:8px; height:8px; border-radius:50%; background:#d3342b; }
 .rz-nz{ display:flex; gap:8px; align-items:center; margin:12px 0 10px; } .rz-nz textarea{ flex:1; min-width:0; height:46px !important; border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .rz-ai{ flex:none; height:46px; padding:0 14px; border-radius:12px; border:1px solid var(--amber); background:none; color:var(--text); font-family:inherit; font-size:15px; font-weight:600; }
 .rz-sg{ display:flex; gap:4px; padding:4px; margin:0 0 10px; border-radius:14px; background:var(--bg-elevated); } .rz-sg button{ flex:1; min-width:0; min-height:42px; padding:6px 8px; border:0; border-radius:11px; background:none; color:var(--text-dim); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; cursor:pointer; } .rz-sg button.on{ background:var(--green-deep); color:var(--on-accent); } .rz-sg button:disabled{ opacity:.45; } .rz-sg b{ font-weight:700; opacity:.8; margin-left:3px; }
 .rz-l{ font-size:calc(12.5px * var(--fs,1)); color:var(--text-dim); margin:2px 2px 8px; }
 .rz-g{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .rz-a{ min-height:58px; min-width:0; padding:6px 10px; border-radius:14px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; text-align:left; cursor:pointer; } .rz-a span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .rz-a.cur{ border:2px solid var(--green-deep); } .rz-a.new{ border-style:dashed; border-color:var(--amber); color:var(--amber); } .rz-del{ color:#c0392b; }
+/* v27: ikonica Razvrstaj sa brojem, izbor više slika */
+.al-head .icon-btn{ position:relative; } .al-rz.ima{ background:var(--green-deep) !important; color:var(--on-accent) !important; border-color:var(--green-deep) !important; } .al-rz b{ position:absolute; top:-7px; right:-7px; min-width:20px; height:20px; padding:0 5px; box-sizing:border-box; border-radius:10px; background:#d3342b; color:#fff; font-size:12px; line-height:20px; text-align:center; font-weight:700; }
+.al-it{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } .al-it.is-sel{ outline:3px solid var(--green-deep); outline-offset:-3px; } .al-it .sel-dot{ position:absolute; top:6px; right:6px; margin:0; background:var(--bg-card); } .al-it.is-sel .sel-dot{ background:var(--green-deep); border-color:var(--green-deep); }
+.al-sp{ position:absolute; top:6px; left:6px; max-width:calc(100% - 44px); box-sizing:border-box; padding:3px 8px; border-radius:9px; background:var(--green-deep); color:var(--on-accent); font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.al-sh{ flex:none; margin:0; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px; border-bottom:1px solid var(--line); } .al-sh .icon-btn{ flex:none; } .al-sh .icon-btn svg{ display:block !important; } .al-sh .sel-title{ font-size:calc(17.5px * var(--fs,1)); overflow:hidden; text-overflow:ellipsis; } .al-sh .sel-all{ padding:0 11px 0 9px; gap:5px; font-size:calc(13px * var(--fs,1)); }
+.al-sf{ flex:none; display:grid; grid-template-columns:repeat(2,1fr); border-top:1px solid var(--line); padding:8px 6px calc(10px + env(safe-area-inset-bottom)); } .al-sf button{ border:none; background:none; color:var(--text); font-family:inherit; font-size:calc(13.5px * var(--fs,1)); font-weight:600; display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 2px; cursor:pointer; } .al-sf svg{ width:26px; height:26px; } .al-sf .del{ color:var(--coral); } .al-sf button:disabled{ opacity:.35; }
+.al-vr{ flex:none; position:relative; height:0; } .al-vr .rz-fl{ top:auto; bottom:10px; } .trash-pic{ flex:none; width:44px; height:44px; border-radius:8px; object-fit:cover; background:#fff; }
 /* v26: Razvrstaj kao Arhiva */
 .rz-b{ padding:0 14px 12px; } .rz-b .rz-sg{ margin:8px 0; }
 .rz-ph{ position:relative; height:42vh; margin:0 -14px; overflow:hidden; background:var(--bg-elevated); touch-action:pan-y; user-select:none; -webkit-user-select:none; } .rz-ph img{ width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; } .rz-ph.puna img{ object-fit:cover; }
@@ -2318,7 +2325,7 @@ function copyListText(txt){
    Album je mesto gde slike STOJE; stavka samo pokazuje na sliku (`it.slika` = id), pa se slika i dalje lista u albumu.
    IndexedDB 'nabSlike' / 'slike' {id, naziv, ts, th: umanjena data:URL, txt: Blob sa tekstom cele data:URL}. Pri pokretanju se učitaju
    svi zapisi, ali `txt` je Blob (telefon ga drži na disku) — u memoriji su samo umanjene slike, a kopija se pravi bez čekanja.
-   Brisanje slike (potvrda) skida je sa pločica; brisanje stavke briše i sliku (v22, `slikeCisti`). */
+   Brisanje slike (potvrda → korpa, v27) skida je sa pločica; brisanje stavke briše i sliku (v22, `slikeCisti`). */
 const SLIKE = new Map();
 const PIC_MAX = 1600, PIC_Q = 0.85, PIC_TH = 360;   /* PIC_TH = KRAĆA strana umanjene slike (v23): visok snimak ekrana je ranije bio širok ~110 px i mutan na pločici */
 let slikeSpremne = null;
@@ -2378,22 +2385,80 @@ function slikeChipHtml(){ return BEL ? '' : '<button class="fold-chip fc-slike" 
 function openAlbum(pick){
   alPick = typeof pick === 'function' ? pick : null; if(alFn){ renderAlbum(); return; }
   const el = document.createElement('div'); el.className = 'al-screen'; el.id = 'alScreen'; document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  alFn = ()=>{ const x = document.getElementById('alScreen'); if(x) x.remove(); alFn = null; alPick = null; if(!document.getElementById('formBackdrop')) document.body.style.overflow = ''; render(); };
+  alFn = ()=>{ alUndoSkloni(); const x = document.getElementById('alScreen'); if(x) x.remove(); alFn = null; alPick = null; if(!document.getElementById('formBackdrop')) document.body.style.overflow = ''; render(); };
   pushOverlay(alFn); renderAlbum(); if(!alPick && pfCfg && pfCfg.nema && !pfPitano){ pfPitano = true; pfProveri('album'); }   /* v23: Android ne pamti dozvolu — pita odmah, bez dodatnog dodira */
 }
-function closeAlbum(){ if(alFn) closeOverlay(alFn); }
+function closeAlbum(){ if(alSelFn) closeOverlay(alSelFn); if(alFn) closeOverlay(alFn); }
+/* v27 (Zoran 26.12.): Razvrstaj je ikonica gore (broj = nerazvrstane); izbor više slika (ikonica ili dug pritisak) → Na spisak / Izbriši */
+const RZV_IC = HI('<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M19 8v10a2 2 0 0 1-2 2"/><path d="M7 12l2.5 2.5L13 10"/>',24);
+let alSel = null, alSelFn = null, alDrzT = null, alDrzano = false, alUndo = null, alUndoT = null;
+function slikaRec(n){ const d = n%10, s = n%100; return (d===1 && s!==11) ? 'slika' : (d>=2 && d<=4 && (s<12 || s>14)) ? 'slike' : 'slika'; }
 function renderAlbum(){
-  const el = document.getElementById('alScreen'); if(!el) return; const L = slikeRed(), old = el.querySelector('.al-body'), y = old ? old.scrollTop : 0;
-  el.innerHTML = '<div class="al-head"><button class="hs-back" onclick="closeAlbum()" aria-label="Nazad">'+HOME_IC.back+'</button><span class="hs-title serif">'+(alPick ? 'Izaberi sliku' : 'Slike')+'</span><span class="al-n">'+(L.length||'')+'</span>'+(alPick || !pfPodrzano() ? '' : '<button class="icon-btn al-pf'+(pfCfg ? ' on' : '')+'" onclick="pfMeni()" aria-label="Praćena fascikla">'+HOME_IC.folder+'</button>')+'</div>'+
-    (!alPick && pfCfg && pfCfg.nema ? '<button class="al-warn" onclick="pfProveri(true)">Fascikla „'+escapeHtml(pfCfg.ime)+'“ čeka dozvolu. Dodirni da nastaviš praćenje.</button>' : '')+
-    (!alPick && L.length ? '<button class="al-rz" onclick="openRzv()">Razvrstaj na spiskove'+(rzvPreostalo().length ? '<b>još '+rzvPreostalo().length+'</b>' : '')+'</button>' : '')+
-    '<div class="al-body">'+(L.length ? '<div class="al-grid">'+L.map(z=>'<button class="al-it" onclick="albumTap(\''+z.id+'\')"><img src="'+z.th+'" alt="" loading="lazy">'+(stavkeSaSlikom(z.id).length ? '<span class="al-on">✓</span>' : '')+'<span class="al-t">'+escapeHtml(z.naziv || fmtDatum(new Date(z.ts).toISOString()))+'</span></button>').join('')+'</div>'
+  const el = document.getElementById('alScreen'); if(!el) return; const L = slikeRed(), old = el.querySelector('.al-body'), y = old ? old.scrollTop : 0, ner = rzvPreostalo().length;
+  if(alSel) alSel = new Set(L.map(z=>z.id).filter(i=>alSel.has(i)));
+  const znak = (z)=>{ if(!alSel) return stavkeSaSlikom(z.id).length ? '<span class="al-on">✓</span>' : ''; const st = slikaStavka(z.id), f = st && rzvSpiskovi().find(x=>x.id===st.folder);
+    return (st ? '<span class="al-sp">'+escapeHtml(f ? f.naziv : 'bez fascikle')+'</span>' : stavkeSaSlikom(z.id).length ? '<span class="al-sp">kupljeno</span>' : '')+'<span class="sel-dot"></span>'; };
+  el.innerHTML = (alSel ? '<div class="sel-head al-sh"><button class="icon-btn" onclick="alIzborKraj()" aria-label="Završi označavanje">'+SEL_IC.x+'</button><div class="sel-title" id="alSelN"></div><button class="sel-all" id="alSelAll" onclick="alSve()"></button></div>'
+    : '<div class="al-head"><button class="hs-back" onclick="closeAlbum()" aria-label="Nazad">'+HOME_IC.back+'</button><span class="hs-title serif">'+(alPick ? 'Izaberi sliku' : 'Slike')+'</span><span class="al-n">'+(L.length||'')+'</span>'+
+      (!alPick && L.length ? '<button class="icon-btn al-pf al-rz'+(ner ? ' ima' : '')+'" onclick="openRzv()" aria-label="Razvrstaj na spiskove'+(ner ? ', još '+ner : '')+'">'+RZV_IC+(ner ? '<b>'+ner+'</b>' : '')+'</button><button class="icon-btn al-pf al-iz" onclick="alIzbor()" aria-label="Izaberi više slika">'+SEL_IC.all+'</button>' : '')+
+      (alPick || !pfPodrzano() ? '' : '<button class="icon-btn al-pf al-fd'+(pfCfg ? ' on' : '')+'" onclick="pfMeni()" aria-label="Praćena fascikla">'+HOME_IC.folder+'</button>')+'</div>')+
+    (!alPick && !alSel && pfCfg && pfCfg.nema ? '<button class="al-warn" onclick="pfProveri(true)">Fascikla „'+escapeHtml(pfCfg.ime)+'“ čeka dozvolu. Dodirni da nastaviš praćenje.</button>' : '')+
+    '<div class="al-body">'+(L.length ? '<div class="al-grid">'+L.map(z=>'<button class="al-it" data-id="'+z.id+'" onclick="albumTap(\''+z.id+'\')" oncontextmenu="return false" onpointerdown="alDrzi(\''+z.id+'\')" onpointerup="alPusti()" onpointerleave="alPusti()" onpointercancel="alPusti()"><img src="'+z.th+'" alt="" loading="lazy" draggable="false">'+znak(z)+'<span class="al-t">'+escapeHtml(z.naziv || fmtDatum(new Date(z.ts).toISOString()))+'</span></button>').join('')+'</div>'
       : '<div class="empty">Još nema slika.<br><br>Slikaj proizvod, izaberi iz galerije, ili na slici ekrana iz kataloga dodirni <b>Podeli → Spisak nabavke</b>.</div>')+'</div>'+
-    '<div class="al-foot"><button class="al-btn" onclick="slikeBiraj(true, albumNove)">'+HOME_IC.camera+'Slikaj</button><button class="al-btn" onclick="slikeBiraj(false, albumNove)">'+HOME_IC.gallery+'Iz galerije</button></div>';
+    (alUndo && !alSel ? '<div class="al-vr"><div class="rz-fl"><span>'+escapeHtml(alUndo.tx)+'</span><button type="button" onclick="alVrati()">Vrati</button></div></div>' : '')+
+    (alSel ? '<div class="al-sf"><button onclick="alNaSpisak()">'+SEL_IC.move+'Na spisak</button><button class="del" onclick="alObrisi()">'+SEL_IC.del+'Izbriši</button></div>'
+      : '<div class="al-foot"><button class="al-btn" onclick="slikeBiraj(true, albumNove)">'+HOME_IC.camera+'Slikaj</button><button class="al-btn" onclick="slikeBiraj(false, albumNove)">'+HOME_IC.gallery+'Iz galerije</button></div>');
+  if(alSel) alSelOznaci();
   el.querySelector('.al-body').scrollTop = y;
 }
+/* samo oznake i broj — slike se ne crtaju ponovo na svaki dodir */
+function alSelOznaci(){
+  const el = document.getElementById('alScreen'); if(!el || !alSel) return; const its = [...el.querySelectorAll('.al-it')], sve = its.length && its.every(b=>alSel.has(b.dataset.id));
+  its.forEach(b=>b.classList.toggle('is-sel', alSel.has(b.dataset.id)));
+  document.getElementById('alSelN').textContent = 'Izabrano: '+alSel.size; document.getElementById('alSelAll').innerHTML = SEL_IC.all+(sve ? 'Poništi izbor' : 'Izaberi sve');
+  el.querySelectorAll('.al-sf button').forEach(b=>{ b.disabled = !alSel.size; });
+}
+function alIzbor(id){
+  if(alSel || alPick || !alFn) return; alUndoSkloni(); alSel = new Set(id ? [id] : []);
+  alSelFn = ()=>{ alSel = null; alSelFn = null; renderAlbum(); }; pushOverlay(alSelFn); renderAlbum();
+}
+function alIzborKraj(){ if(alSelFn) closeOverlay(alSelFn); }
+function alSve(){ const L = slikeRed().map(z=>z.id); alSel = L.every(i=>alSel.has(i)) ? new Set() : new Set(L); alSelOznaci(); }
+function alDrzi(id){ alDrzano = false; clearTimeout(alDrzT); if(alSel || alPick) return; alDrzT = setTimeout(()=>{ alDrzano = true; if(navigator.vibrate) navigator.vibrate(30); alIzbor(id); }, 500); }
+function alPusti(){ clearTimeout(alDrzT); }
+function alNaSpisak(){
+  if(!alSel || !alSel.size) return;
+  openHomeSheet(sheetHead('Stavi na spisak')+(folders.length ? '<label class="fold-search">'+HOME_IC.search+'<textarea rows="1" wrap="off" class="one-line" id="alQ" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Traži spisak" oninput="alSpiskovi()"></textarea></label>' : '')+'<div id="alSpis"></div>');
+  alSpiskovi();
+}
+function alSpiskovi(){
+  const el = document.getElementById('alSpis'), q = document.getElementById('alQ'), w = foldAll(q ? q.value : '').split(/\s+/).filter(Boolean); if(!el) return;
+  const L = rzvPoredani().filter(f=>!w.length || searchHit({ naziv:f.naziv }, w));
+  el.innerHTML = '<button class="hs-row" style="color:var(--frame-acc)" onclick="alNovi()"><span>+ Novi spisak</span></button>'+L.map(f=>'<button class="hs-row" onclick="alStavi(\''+f.id+'\')"><span>'+escapeHtml(f.naziv)+'</span></button>').join('')+
+    (w.length && !L.length ? '<div class="fo-hint">Nema takvog spiska. „+ Novi spisak“ ga pravi sa ovim nazivom.</div>' : '');
+}
+function alNovi(){ const q = document.getElementById('alQ'), v = q ? q.value.replace(/\s+/g,' ').trim() : ''; closeHomeSheet(); noviSpisak(v, alStavi); }
+function alStavi(fid){
+  const f = getFolder(fid), ids = alSel ? slikeRed().map(z=>z.id).filter(i=>alSel.has(i)) : []; if(!f || !ids.length) return; if(document.getElementById('homeSheet')) closeHomeSheet();
+  const L = spisakStavke(), stari = JSON.stringify(L), z = ids.map(id=>slikaNaSpis(id, fid, L)).filter(Boolean);
+  if(z.length && !persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; }
+  spisakSkoro(fid); if(z.length) alUndo = { z, tx: z.length+' '+slikaRec(z.length)+' → '+f.naziv };
+  alIzborKraj(); render(); if(!z.length){ showNote('Već je na spisku „'+f.naziv+'“.'); return; }
+  clearTimeout(alUndoT); alUndoT = setTimeout(alUndoSkloni, 10000);
+}
+function alUndoSkloni(){ clearTimeout(alUndoT); alUndo = null; const x = document.querySelector('#alScreen .al-vr'); if(x) x.remove(); }
+function alVrati(){
+  const u = alUndo; if(!u) return; const L = spisakStavke(), stari = JSON.stringify(L); u.z.forEach(d=>slikaVrati(d, L));
+  if(!persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; }
+  alUndoSkloni(); renderAlbum(); render(); showNote('Vraćeno kako je bilo.');
+}
+function alObrisi(){
+  const ids = alSel ? [...alSel] : []; if(!ids.length) return; const na = ids.filter(i=>slikaStavka(i)).length, n = ids.length;
+  showConfirm((n===1 ? 'Obrisati izabranu sliku? Ide u korpu, odakle može da se vrati.' : 'Obrisati izabrano ('+n+' '+slikaRec(n)+')? Idu u korpu, odakle mogu da se vrate.')+(na ? ' Na spisku je '+na+' od '+n+': stavke ostaju, ali bez slike.' : ''), ()=>{
+    if(!slikeUKorpu(ids)) return; alIzborKraj(); render(); showNote('U korpi: '+n+' '+slikaRec(n)+'.'); });
+}
 function albumNove(ids){ if(alPick){ albumTap(ids[0]); return; } renderAlbum(); if(ids.length===1) openSlika(ids[0]); else openRzv(ids); }
-function albumTap(id){ if(alPick){ const f = alPick; closeAlbum(); f(id); return; } openSlika(id); }
+function albumTap(id){ if(alDrzano){ alDrzano = false; return; } if(alSel){ if(alSel.has(id)) alSel.delete(id); else alSel.add(id); alSelOznaci(); return; } alUndoSkloni(); if(alPick){ const f = alPick; closeAlbum(); f(id); return; } openSlika(id); }
 /* pregled: slika prati prst, u krug; dva prsta uvećavaju */
 function openSlika(id, ids){   /* ids: samo te slike (Razvrstaj); inače ceo album */
   if(!SLIKE.has(id)) return; vwIds = ids ? ids.slice() : slikeRed().map(z=>z.id); vwI = Math.max(0, vwIds.indexOf(id));
@@ -2422,11 +2487,24 @@ function slikaBar(){
 function slikaNaziv(){ const z = SLIKE.get(vwIds[vwI]); if(!z) return; namePrompt('Naziv slike', z.naziv, async (v)=>{ if(await Slike.upisi(Object.assign({}, z, { naziv:v }))){ slikaBar(); showNote('Naziv je sačuvan.'); } }, 'Naziv slike'); }
 function slikaBrisi(id, posle){
   const s = stavkeSaSlikom(id);
-  showConfirm('Obrisati ovu sliku?'+(s.length ? ' Stavka „'+s[0].naziv+'“ ostaje na spisku, ali bez slike.' : ' Ne može da se vrati.'), async ()=>{
-    if(!await Slike.obrisi(id)) return;
-    if(s.length){ s.forEach(it=>{ delete it.slika; }); persistChecked('nab:items', JSON.stringify(spisakStavke())); }
-    posle(); render(); showNote('Slika je obrisana.');
-  });
+  showConfirm('Obrisati ovu sliku? Ide u korpu, odakle može da se vrati.'+(s.length ? ' Stavka „'+s[0].naziv+'“ ostaje na spisku, ali bez slike.' : ''), ()=>{ if(!slikeUKorpu([id])) return; posle(); render(); showNote('Slika je u korpi.'); });
+}
+/* v27 (Zoran 26.12.): obrisana slika ide u korpu kao poseban zapis {slk:1, slika, veze: stavke koje su je imale}; Vrati je vraća u album i na te stavke */
+function slikeUKorpu(ids){
+  const L = spisakStavke(), t0 = getTrash(), t = t0.slice(), sad = Date.now(); let ch = false;
+  ids.forEach(id=>{ const z = SLIKE.get(id); if(!z) return; const v = L.filter(i=>i.slika===id); t.push({ id:'sl-'+id, deletedAt:sad, item:{ id:'sl-'+id, slk:1, slika:id, naziv:z.naziv, veze:v.map(i=>i.id) } }); });
+  if(!setTrash(t)){ showBanner('Brisanje nije uspelo: na telefonu nema mesta za korpu. Isprazni korpu u Podešavanjima pa probaj ponovo.'); return false; }
+  const stari = JSON.stringify(L); L.forEach(i=>{ if(i.slika && ids.includes(i.slika)){ delete i.slika; ch = true; } });
+  if(ch && !persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); setTrash(t0); return false; }
+  slikeCisti(); return true;
+}
+/* prvo se skida oznaka `korpa` u bazi, pa tek onda zapis iz korpe: prekid na pola ne može da obriše sliku */
+function slikeIzKorpe(X){
+  return slikeRedom(async ()=>{ const ok = [];
+    for(const x of X){ const z = SLIKE.get(x.item.slika); if(!z){ ok.push(x); continue; } const c = Object.assign({}, z); delete c.korpa; if(await Slike.upisi(c)) ok.push(x); }
+    const L = spisakStavke(); let ch = false; ok.forEach(x=>{ if(SLIKE.has(x.item.slika)) L.forEach(i=>{ if((x.item.veze||[]).includes(i.id) && !i.slika){ i.slika = x.item.slika; ch = true; } }); });
+    if(ch) persistChecked('nab:items', JSON.stringify(L));
+    setTrash(getTrash().filter(t=>!ok.some(x=>x.id===t.id))); return ok.length; });
 }
 function slikaObrisi(){ slikaBrisi(vwIds[vwI], ()=>{ vwIds.splice(vwI, 1); if(!vwIds.length) closeSlika(); else { vwI = Math.min(vwI, vwIds.length-1); renderSlika(); } }); }
 function slikaNaSpisak(){
@@ -2466,7 +2544,10 @@ async function slikaAI(rucno){
 /* v22 (Zoran 23.12.): stavka obrisana sa spiska nosi i svoju sliku — slika odmah nestaje iz albuma, a konačno se briše kad i stavka ode
    iz korpe (dok je u korpi, Vrati vraća i sliku). Ako istu sliku ima i druga stavka, ostaje. `korpa` na slici = čeka sa stavkom. */
 function slikeUKorpi(){ const zive = new Set(spisakStavke().map(i=>i.slika).filter(Boolean)); return new Set(getTrash().map(x=>x.item && x.item.slika).filter(id=>id && !zive.has(id))); }
-async function slikeCisti(){
+let _slRed = Promise.resolve();
+function slikeRedom(fn){ return _slRed = _slRed.then(fn, fn); }   /* čišćenje i vraćanje slika idu jedno po jedno */
+function slikeCisti(){ return slikeRedom(slikeCistiRad); }
+async function slikeCistiRad(){
   const zive = new Set(spisakStavke().map(i=>i.slika).filter(Boolean)), k = slikeUKorpi(); let bilo = false;
   for(const z of [...SLIKE.values()]){
     if(k.has(z.id)){ if(!z.korpa) await Slike.upisi(Object.assign({}, z, { korpa:1 })); }
@@ -2511,7 +2592,8 @@ function openRzv(ids){
     rzFn = ()=>{ rzvNazivSacuvaj(); const x = document.getElementById('rzScreen'); if(x) x.remove(); rzFn = null; document.body.style.overflow = ov; renderAlbum(); render(); }; pushOverlay(rzFn); }
   rzKraj = false; renderRzv();
 }
-function rzvUzi(){ return (rzNove || rzvPreostalo().map(z=>z.id)).filter(i=>SLIKE.has(i)); }
+function rzvZive(ids){ const k = slikeUKorpi(); return ids.filter(i=>SLIKE.has(i) && !k.has(i)); }
+function rzvUzi(){ return rzvZive(rzNove || rzvPreostalo().map(z=>z.id)); }
 function rzvPrikaz(sve){ if(sve===rzSve) return; rzvNazivSacuvaj(); const id = rzIds[rzI], L = sve ? slikeRed().map(z=>z.id) : rzvUzi(); if(!L.length) return; rzSve = sve; rzIds = L; rzI = Math.max(0, L.indexOf(id)); renderRzv(); }
 function closeRzv(){ if(rzFn){ rzvMeniZatvori(); if(rzLupaFn) closeOverlay(rzLupaFn); closeOverlay(rzFn); } }
 function rzvGlava(n){ return '<div class="al-head"><button class="hs-back" onclick="rzvNazad()" aria-label="Zatvori">'+HOME_IC.back+'</button><span class="hs-title serif">Razvrstaj</span>'+(rzKraj ? '' : '<button class="rz-i" onclick="rzvInfoTap()" aria-label="Objašnjenje">ⓘ</button>')+'<span class="al-n">'+n+'</span></div>'; }
@@ -2569,7 +2651,7 @@ function rzvPrst(el, img){
 function rzvGo(d){ rzvNazivSacuvaj(); rzInfo = false; const k = rzI + d; if(k < 0) return; if(k >= rzIds.length){ rzKraj = true; renderRzv(); return; } rzI = k; renderRzv(d); }
 /* zatvoren pregled cele slike: ostaje se na slici koja je u njemu bila poslednja; obrisane ispadaju */
 function rzvIzPregleda(id){
-  if(!rzFn || rzKraj) return; rzIds = rzIds.filter(i=>SLIKE.has(i)); if(!rzIds.length){ rzvPrazno(); return; }
+  if(!rzFn || rzKraj) return; rzIds = rzvZive(rzIds); if(!rzIds.length){ rzvPrazno(); return; }
   const k = rzIds.indexOf(id); rzI = k<0 ? Math.min(rzI, rzIds.length-1) : k; renderRzv();
 }
 function rzvPrazno(){ if(rzDone.size){ rzKraj = true; renderRzv(); } else queueMicrotask(closeRzv); }
@@ -2585,25 +2667,30 @@ async function rzvAI(sam){
   catch(err){ if(!sam) showNote('AI nije uspeo ('+((err && err.message) || err)+').', {warn:true}); }
   const c = document.getElementById('rzAi'), e = document.getElementById('rzNaziv'); if(c && e && e.dataset.id===id) c.textContent = '🤖 AI';
 }
+/* slika → spisak (Razvrstaj i izbor u albumu): premešta postojeću stavku ili pravi novu; vraća zapis za „Vrati“ (null = već je tu) */
+function slikaNaSpis(id, fid, L){
+  const z = SLIKE.get(id), st = L.filter(i=>i.slika===id && !i.kupljeno)[0], now = new Date().toISOString(); if(!z || (st && st.folder===fid)) return null;
+  if(st){ const d = { id:st.id, iz:{ folder:st.folder, grupa:st.grupa, gord:st.gord } }; st.folder = fid; delete st.gord; st.updatedAt = now; return d; }
+  const naziv = z.naziv || BEZ_NAZIVA, it = { id: uid('i'), naziv, createdAt: now, updatedAt: now, folder: fid, slika: id }, mz = mestoZa(fid, naziv); if(mz){ if(mz[0]) it.grupa = mz[0]; if(typeof mz[1]==='number') it.gord = mz[1]; } L.push(it);
+  if(aiSlike.has(id)) aiSlike.get(id).then(r=>{ if(!spisakStavke().includes(it)) return; let ch = false; if(it.naziv===BEZ_NAZIVA && r.naziv){ it.naziv = r.naziv; ch = true; } if(!it.napomena && r.napomena){ it.napomena = r.napomena; ch = true; } if(!it.grupa && r.grupa){ it.grupa = r.grupa; ch = true; } if(ch){ persistChecked('nab:items', JSON.stringify(spisakStavke())); render(); if(rzIds[rzI]===id) rzvOsvezi(); } }).catch(()=>{});
+  return { id:it.id, nova:true };
+}
+function slikaVrati(d, L){
+  const k = L.findIndex(i=>i.id===d.id); if(k<0) return; if(d.nova){ L.splice(k, 1); return; }
+  ['folder','grupa','gord'].forEach(p=>{ if(d.iz[p]===undefined) delete L[k][p]; else L[k][p] = d.iz[p]; }); L[k].updatedAt = new Date().toISOString();
+}
+function spisakSkoro(fid){ settings.rzSkoro = [fid].concat((settings.rzSkoro||[]).filter(x=>x!==fid)).slice(0, 12); persistSettings(); }
 function rzvStavi(fid){
-  rzvNazivSacuvaj(); const id = rzIds[rzI], z = SLIKE.get(id), L = spisakStavke(), st = slikaStavka(id), f = rzvSpiskovi().find(x=>x.id===fid); if(!z || !f) return;
-  if(!(st && st.folder===fid)){
-    const stari = JSON.stringify(L), now = new Date().toISOString(), d = rzDone.get(id); let zapis;
-    if(st){ zapis = d && d.id===st.id ? d : { id:st.id, iz:{ folder:st.folder, grupa:st.grupa, gord:st.gord } }; st.folder = fid; delete st.gord; st.updatedAt = now; }
-    else { const naziv = z.naziv || BEZ_NAZIVA, it = { id: uid('i'), naziv, createdAt: now, updatedAt: now, folder: fid, slika: id }, mz = mestoZa(fid, naziv); if(mz){ if(mz[0]) it.grupa = mz[0]; if(typeof mz[1]==='number') it.gord = mz[1]; } L.push(it); zapis = { id:it.id, nova:true };
-      if(aiSlike.has(id)) aiSlike.get(id).then(r=>{ if(!spisakStavke().includes(it)) return; let ch = false; if(it.naziv===BEZ_NAZIVA && r.naziv){ it.naziv = r.naziv; ch = true; } if(!it.napomena && r.napomena){ it.napomena = r.napomena; ch = true; } if(!it.grupa && r.grupa){ it.grupa = r.grupa; ch = true; } if(ch){ persistChecked('nab:items', JSON.stringify(spisakStavke())); render(); if(rzIds[rzI]===id) rzvOsvezi(); } }).catch(()=>{}); }
-    if(!persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; }
-    rzDone.set(id, zapis);
-  }
-  settings.rzSkoro = [fid].concat((settings.rzSkoro||[]).filter(x=>x!==fid)).slice(0, 12); persistSettings();
+  rzvNazivSacuvaj(); const id = rzIds[rzI], L = spisakStavke(), stari = JSON.stringify(L), d = rzDone.get(id); if(!SLIKE.has(id) || !rzvSpiskovi().some(x=>x.id===fid)) return;
+  const zapis = slikaNaSpis(id, fid, L);
+  if(zapis){ if(!persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; } rzDone.set(id, d && d.id===zapis.id ? d : zapis); }
+  spisakSkoro(fid);
   if(rzInfo){ rzInfo = false; document.getElementById('rzInfo').hidden = true; }
   if(rzLupaFn) closeOverlay(rzLupaFn); else rzvOsvezi();
 }
 function rzvVrati(){
-  const id = rzIds[rzI], d = rzDone.get(id), L = spisakStavke(), k = d ? L.findIndex(i=>i.id===d.id) : -1; if(k<0) return; const stari = JSON.stringify(L);
-  if(d.nova) L.splice(k, 1);
-  else { ['folder','grupa','gord'].forEach(p=>{ if(d.iz[p]===undefined) delete L[k][p]; else L[k][p] = d.iz[p]; }); L[k].updatedAt = new Date().toISOString(); }
-  if(!persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; }
+  const id = rzIds[rzI], d = rzDone.get(id), L = spisakStavke(); if(!d) return; const stari = JSON.stringify(L);
+  slikaVrati(d, L); if(!persistChecked('nab:items', JSON.stringify(L))){ L.splice(0, L.length, ...JSON.parse(stari)); return; }
   rzDone.delete(id); rzvOsvezi();
 }
 function rzvInfoTap(){ rzInfo = !rzInfo; const e = document.getElementById('rzInfo'); if(e){ e.hidden = !rzInfo; if(rzInfo) document.querySelector('#rzScreen .al-body').scrollTop = 0; } }
@@ -2623,7 +2710,8 @@ function rzvMeni(){
   rzMeniFn = ()=>{ const x = document.getElementById('rzM'); if(x) x.remove(); rzMeniFn = null; }; pushOverlay(rzMeniFn);
 }
 function rzvRedSet(m){ settings.rzRed = m; persistSettings(); rzvMeniZatvori(); rzvOsvezi(); }
-function rzvNovi(){ namePrompt('Novi spisak', rzQ.replace(/\s+/g,' ').trim(), (v)=>{ if(folderNameTaken(v)){ showNote('Spisak „'+v+'“ već postoji.', {warn:true}); return; } const f = { id: uid('f'), naziv: v }; folders.push(f); if(!persistFolders()){ folders = folders.filter(x=>x.id!==f.id); return; } rzvStavi(f.id); }, 'Naziv spiska'); }
+function noviSpisak(ime, posle){ namePrompt('Novi spisak', ime, (v)=>{ if(folderNameTaken(v)){ showNote('Spisak „'+v+'“ već postoji.', {warn:true}); return; } const f = { id: uid('f'), naziv: v }; folders.push(f); if(!persistFolders()){ folders = folders.filter(x=>x.id!==f.id); return; } posle(f.id); }, 'Naziv spiska'); }
+function rzvNovi(){ noviSpisak(rzQ.replace(/\s+/g,' ').trim(), rzvStavi); }
 function rzvObrisi(){ const id = rzIds[rzI]; slikaBrisi(id, ()=>{ rzDone.delete(id); rzIds.splice(rzI, 1); if(!rzIds.length) rzvPrazno(); else { rzI = Math.min(rzI, rzIds.length-1); renderRzv(); } }); }
 function rzvKrajHtml(el){
   const po = new Map(), L = spisakStavke(), ost = rzvPreostalo().length; rzDone.forEach(d=>{ const it = L.find(i=>i.id===d.id); if(it && it.folder) po.set(it.folder, (po.get(it.folder)||0)+1); });
@@ -3793,7 +3881,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 26; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 27; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -4463,7 +4551,7 @@ function openTrashScreen(){
   const NUM = 'inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
   setSettingsView('Korpa',
     '<div class="field"><label>Čuvaj obrisano (dana)</label>'+daysFieldHtml('trashDaysInput', getTrashDays())+'</div>'+
-    '<div class="field-hint" style="margin-bottom:14px;">Obrisane stavke čekaju ovde toliko dana, pa se same trajno brišu.</div>'+
+    '<div class="field-hint" style="margin-bottom:14px;">Obrisane stavke i slike čekaju ovde toliko dana, pa se same trajno brišu.</div>'+
     '<div id="trashList"></div>');
   wireBackspace(document.getElementById('trashDaysInput'), null);
   wireDaysField('trashDaysInput', getTrashDays,
@@ -4496,8 +4584,8 @@ function renderTrashList(){
       const leftTx = left <= 1 ? 'briše se danas' : 'još '+left+' '+daniRec(left);
       const sel = trashSel.has(x.id);
       return '<div class="trash-item'+(sel?' sel':'')+'" data-id="'+escapeHtml(x.id)+'" onclick="trashToggle(this.dataset.id)">'+
-        '<span class="trash-check">'+(sel?'✓':'')+'</span>'+
-        '<div class="trash-tx"><div class="trash-name">'+escapeHtml((it.bel ? noteTitle(it) : it.naziv)||'(bez naziva)')+(it.bel ? ' <small>(beležnica)</small>' : '')+'</div>'+
+        '<span class="trash-check">'+(sel?'✓':'')+'</span>'+(slikaTh(it.slika) ? '<img class="trash-pic" src="'+slikaTh(it.slika)+'" alt="">' : '')+
+        '<div class="trash-tx"><div class="trash-name">'+escapeHtml((it.bel ? noteTitle(it) : it.naziv)||(it.slk ? 'Slika bez naziva' : '(bez naziva)'))+(it.bel ? ' <small>(beležnica)</small>' : it.slk ? ' <small>(slika)</small>' : '')+'</div>'+
         '<div class="trash-sub">'+escapeHtml((it.kolicina ? it.kolicina+' · ' : '')+leftTx)+'</div></div></div>';
     }).join('');
   const rb = document.getElementById('trashRestoreBtn'), pb = document.getElementById('trashPurgeBtn');
@@ -4506,7 +4594,9 @@ function renderTrashList(){
 }
 function trashToggle(id){ if(trashSel.has(id)) trashSel.delete(id); else trashSel.add(id); renderTrashList(); }
 function trashToggleAll(){ const list = getTrash(); trashSel = trashSel.size===list.length ? new Set() : new Set(list.map(x=>x.id)); renderTrashList(); }
-function trashRestoreSelected(){
+async function trashRestoreSelected(){
+  const sl = getTrash().filter(x=>trashSel.has(x.id) && x.item && x.item.slk);
+  if(sl.length){ const n = await slikeIzKorpe(sl); sl.forEach(x=>trashSel.delete(x.id)); render(); renderTrashList(); if(n) showBanner('Vraćeno: '+n+' '+slikaRec(n)+' (u Slike)', 'info'); }
   const all0 = getTrash(), chosen0 = all0.filter(x=>trashSel.has(x.id));
   if(!chosen0.length) return;
   /* v7: zapis beležnice se vraća u beležnicu, stavka u spisak — i kad je otvoren drugi odeljak */
@@ -4604,7 +4694,7 @@ function openHelpScreen(){
     { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'Šalje spisak koji je otvoren (ili sve spiskove) kao običan tekst u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
-    { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš. Dodir na sliku = ceo ekran. „Razvrstaj“: dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš 🤖 AI ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
+    { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš 🤖 AI ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
     { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
   ];
