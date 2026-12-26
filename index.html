@@ -3687,7 +3687,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 24; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 25; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -3791,6 +3791,9 @@ function aiDnevnikHtml(){
 const AI_MODEL_KEY = 'nab:aiModel';
 function aiModelId(){ const v = lsGet(AI_MODEL_KEY); return (v && aidnModel(v.value)) ? v.value : AIDN_MODELS[0].id; }
 function aiModels(){ const m = aiModelId(); return [m, (AIDN_MODELS.find(x=>x.id !== m) || {}).id]; }
+/* v25 (Zoran 26.12.): Flash-Lite ne počne za 2 s → isti zahtev još jednom; na grešku prvo opet Flash-Lite. 3.8 (razmišlja) se čeka kao i do sada. */
+const AI_HEDGE_MS = 2000;
+function aiOpts(){ return AIDN_THINK[aiModelId()] ? undefined : {hedgeMs:AI_HEDGE_MS, hedgeSame:true, retrySame:true}; }
 /* jedan AI posao: dnevnik obrade (uspeh/neuspeh) + dnevnik grešaka; fn(log) vraća {resp, data} */
 async function aiJob(name, fn){
   const log = [], t0 = Date.now();
@@ -3838,7 +3841,11 @@ function aiFormatStatusHtml(){
   if(st.mode!=='format' && st.reasons && st.reasons.length) txt += ' razlog: '+st.reasons.join(' | ');
   return '<div class="field-hint" id="aiFormatHint" style="margin-top:14px;">'+escapeHtml(txt)+'</div>';
 }
-/* MODUL gemini v7 — v7 (Zakazivanje v116, 17.12.2026.): opts.hedgeMs zadat IZRIČITO važi i kad glavni model razmišlja (korisnik bira
+/* MODUL gemini v8 — v8 (Spisak v25, 26.12.2026.): opts.retrySame — na grešku (408/5xx/bez odgovora) PRVO opet isti model, odmah, i dok drugi
+   pokušaj još traje; rezervni tek posle druge greške (429 → odmah rezervni). Uz hedgeSame i hedgeMs: spor početak → isti zahtev još jednom.
+   Najviše 5 pokušaja. Izmereno: 3.8 Flash kao rani rezervni nije stigao prvi nijednom od 5, a jednom je držao zahtev 39 s posle 503 na
+   Flash-Lite. Ne slati kad glavni model razmišlja. Bez opts.retrySame sve kao v7.
+   v7 (Zakazivanje v116, 17.12.2026.): opts.hedgeMs zadat IZRIČITO važi i kad glavni model razmišlja (korisnik bira
    koliko sekundi čeka pre drugog modela). Bez opts.hedgeMs sve kao v6.
    v6 (Prevodilac v102): opts.hedgeSame — rano dupliranje istim modelom.
    v5 (Apoteka v58): poruka o grešci sadrži tačan tekst Google-a.
@@ -3855,7 +3862,7 @@ Isti poziv kao v1: geminiFetch([glavni, rezervni], body, timeoutMs[, think[, log
 - 429 → odmah rezervni (isti model se više ne pokušava); 408/5xx/bez odgovora → odmah rezervni, pa glavni (~1 s), pa
   rezervni (~2 s) — najviše 4 pokušaja. Ostale greške (400, 401, 404) se vraćaju odmah.
 - timeoutMs = najduže čekanje bez ijednog dela (pre prvog i između delova).
-- opts (neobavezno, v6): {hedgeMs, hedgeSame}. hedgeSame: posle hedgeMs bez prvog dela šalje se ISTI zahtev istom (glavnom)
+- opts (neobavezno, v6): {hedgeMs, hedgeSame, retrySame (v8)}. hedgeSame: posle hedgeMs bez prvog dela šalje se ISTI zahtev istom (glavnom)
   modelu još jednom, važi prvi gotov; rezervni model ostaje samo za grešku/tajm-aut. Bez opts sve kao v5.
 - think (neobavezno): {'gemini-3.8-flash':'low'} → generationConfig.thinkingConfig.thinkingLevel za taj model.
   3.5 Flash-Lite: ne slati (podrazumevano minimal); 3.8 Flash: 'low' (minimal → 400).
@@ -3944,7 +3951,8 @@ async function geminiAttempt(model, bodyStr, key, ctl, idleMs, onFirst){
 function geminiFetch(models, body, timeoutMs, think, log, opts){
   opts = opts || {};
   const key = getApiKey();
-  const queue = [[models[0],0],[models[1],0],[models[0],1000],[models[1],2000]].filter(x=>x[0]);
+  const queue = (opts.retrySame ? [[models[0],0],[models[0],0],[models[1],0],[models[0],1000]]
+    : [[models[0],0],[models[1],0],[models[0],1000],[models[1],2000]]).filter(x=>x[0]);
   const cache = {};
   const bodyFor = m=>{
     if(cache[m]) return cache[m];
@@ -3954,7 +3962,7 @@ function geminiFetch(models, body, timeoutMs, think, log, opts){
   };
   const hedgeMs = (models[1] || opts.hedgeSame) && (opts.hedgeMs || !(think && think[models[0]])) ? (opts.hedgeMs || GEMINI_HEDGE_MS) + Math.round(bodyFor(models[0]).length / 1048576 * GEMINI_HEDGE_PER_MB) : 0;
   return new Promise((resolve, reject)=>{
-    let next = 0, pending = 0, tries = 0, done = false, lastErr = null, hardErr = null, netMsg = '', pauseTm = null, hedgeTm = null;
+    let next = 0, pending = 0, tries = 0, done = false, hedged = false, lastErr = null, hardErr = null, netMsg = '', pauseTm = null, hedgeTm = null;
     const live = new Map(), dead = new Set();   /* ctl → {m, t0, first} */
     const finish = fn=>{ if(done) return; done = true; clearTimeout(pauseTm); clearTimeout(hedgeTm); live.forEach((v, c)=>c.abort()); live.clear(); fn(); };
     const pick = ()=>{ while(next < queue.length && dead.has(queue[next][0])) next++; return next < queue.length ? queue[next++] : null; };
@@ -3980,11 +3988,13 @@ function geminiFetch(models, body, timeoutMs, think, log, opts){
     async function run(m){
       const idx = tries++, ctl = new AbortController(), me = {m, t0:Date.now(), first:false};
       live.set(ctl, me);
-      if(idx === 0 && hedgeMs) hedgeTm = setTimeout(()=>{ hedgeTm = null; if(done || next !== 1) return; if(opts.hedgeSame){ pending++; run(models[0]); } else start(false); }, hedgeMs);
-      const r = await geminiAttempt(m, bodyFor(m), key, ctl, timeoutMs, ()=>{ me.first = true; if(idx === 0 && hedgeTm){ clearTimeout(hedgeTm); hedgeTm = null; } });
+      /* v8: uz retrySame i ponovljeni pokušaj sme jednom da se duplira (npr. 503 odmah, pa spor drugi) */
+      const hedger = hedgeMs && (idx === 0 || (opts.retrySame && !hedged && m === models[0] && pending === 1));
+      if(hedger) hedgeTm = setTimeout(()=>{ hedgeTm = null; if(done || (next !== 1 && !opts.retrySame)) return; hedged = true; if(opts.hedgeSame){ pending++; run(models[0]); } else start(false); }, hedgeMs);
+      const r = await geminiAttempt(m, bodyFor(m), key, ctl, timeoutMs, ()=>{ me.first = true; if(hedger && hedgeTm){ clearTimeout(hedgeTm); hedgeTm = null; } });
       live.delete(ctl); pending--;
       if(done || r.st === 'X') return;
-      if(idx === 0 && hedgeTm){ clearTimeout(hedgeTm); hedgeTm = null; }
+      if(hedger && hedgeTm){ clearTimeout(hedgeTm); hedgeTm = null; }
       if(r.st === 'N'){ netMsg = r.msg || ''; if(!pending) end(); return; }
       if(log) log.push({st:r.st, ms:Date.now() - me.t0, m});
       if(r.st === 200){
@@ -3997,7 +4007,8 @@ function geminiFetch(models, body, timeoutMs, think, log, opts){
       if(r.st === 'T' || GEMINI_RETRY_STATUS.indexOf(r.st) >= 0){
         if(r.st === 429) dead.add(m);
         lastErr = r;
-        if(!pending && (hardErr || !start(true))) end();
+        const go = !hardErr && (opts.retrySame || !pending) && start(true);
+        if(!go && !pending) end();
         return;
       }
       hardErr = hardErr || r;
@@ -4020,7 +4031,7 @@ async function geminiStructuredRequest(sys, parts, schema, maxOutputTokens, time
         systemInstruction: { parts: [{ text: sys }] },
         contents: [{ role:'user', parts: parts }],
         generationConfig: attempts[i].gc
-      }, timeoutMs, AIDN_THINK, log);
+      }, timeoutMs, AIDN_THINK, log, aiOpts());
       if(resp.ok){ usedMode = attempts[i].mode; break; }
       const errBody = await resp.text().catch(()=> '');
       if(resp.status===400 && !/API key/i.test(errBody) && i < attempts.length-1){
@@ -4308,7 +4319,7 @@ function openSettingsSub(key){
       '<div class="field-hint">Ključ se čuva samo na ovom telefonu, u ovom pregledaču. Napraviš ga besplatno na aistudio.google.com (bez kartice) → Get API key.</div>'+
       aiFormatStatusHtml()+
       '<div class="ai-set-lbl">Model</div><div id="aiModelList">'+aiModelOptionsHtml()+'</div>'+
-      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 3 s ne počne da odgovara, istovremeno kreće i 3.8 Flash — važi onaj koji prvi završi. 3.8 Flash se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
+      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 2 s ne počne da odgovara, isti zahtev se šalje još jednom — važi odgovor koji prvi stigne. 3.8 Flash uskače samo ako Flash-Lite dva puta javi grešku ili dostigne ograničenje. Kad je izabran 3.8 Flash, on se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
       aiDnevnikHtml();
   } else return;
   setSettingsView(title, body); if(key==='top') topInfoUpd();
