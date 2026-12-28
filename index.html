@@ -753,6 +753,17 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .gr-chips:empty{ display:none; }
 .gr-chip{ padding:8px 13px; border-radius:18px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(14px * var(--fs,1)); cursor:pointer; }
 .gr-chip.on{ border-color:var(--green); box-shadow:0 0 0 1px var(--green); }
+.ai-hd{ padding:2px 2px 12px; } .ai-hd b{ font-size:calc(19px * var(--fs,1)); color:var(--text); } .ai-hd p{ margin:5px 0 0; color:var(--text-dim); font-size:calc(14px * var(--fs,1)); line-height:1.45; }
+.ai-read{ width:100%; box-sizing:border-box; display:flex; gap:14px; align-items:center; text-align:left; border:2px solid var(--green-deep); border-radius:16px; background:var(--bg-card); color:var(--text); padding:16px 14px; margin:0 0 10px; font-family:inherit; cursor:pointer; } .ai-read > span:nth-child(2){ flex:1; min-width:0; } .ai-read b{ font-size:calc(17px * var(--fs,1)); } .ai-read small{ display:block; margin-top:3px; color:var(--text-dim); font-size:calc(13.5px * var(--fs,1)); line-height:1.35; } .ai-read-ic{ font-size:32px; } .ai-read i{ font-style:normal; font-size:22px; color:var(--text-dim); }
+.ai-st{ font-size:calc(14px * var(--fs,1)); line-height:1.4; color:var(--text-dim); padding:6px 4px 12px; } .ai-st:empty{ padding:0; } .ai-st.bad{ color:var(--coral); } .ai-st.ok{ color:var(--text); font-weight:600; }
+.ai-on{ padding:13px 14px; margin:0 0 12px; border:1px solid var(--line); border-radius:16px; background:var(--bg-card); } .ai-on b{ color:var(--text); font-size:calc(17px * var(--fs,1)); } .ai-on small{ display:block; margin-top:3px; color:var(--text-dim); font-size:calc(13.5px * var(--fs,1)); }
+.set-tile.ai-del .tile-title{ color:var(--coral); }
+.ai-big{ width:100%; min-height:58px; border-radius:16px; border:none; margin:0 0 12px; font-family:inherit; font-size:calc(17px * var(--fs,1)); font-weight:600; cursor:pointer; }
+.ai-pg{ display:flex; flex-direction:column; height:calc(100dvh - 120px - env(safe-area-inset-bottom)); min-height:360px; } .ai-pg-trk{ flex:1; min-height:0; display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; } .ai-pg-trk::-webkit-scrollbar{ display:none; }
+.ai-pg-sl{ flex:none; width:100%; scroll-snap-align:start; display:flex; flex-direction:column; min-height:0; } .ai-pg-of{ font-size:calc(13px * var(--fs,1)); color:var(--text-dim); } .ai-pg-tx{ font-size:calc(15.5px * var(--fs,1)); line-height:1.4; margin:4px 0 10px; color:var(--text); }
+.ai-pg-im{ flex:1; min-height:0; display:flex; justify-content:center; align-items:flex-start; } .ai-pg-im img{ max-width:100%; max-height:100%; border-radius:12px; border:1px solid var(--line); object-fit:contain; }
+.ai-pg-ft{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; } .ai-pg-ft i{ display:inline-block; width:8px; height:8px; border-radius:4px; margin-right:6px; background:var(--line); } .ai-pg-ft i.on{ width:22px; background:var(--green-deep); } .ai-pg-ft .save-btn{ min-height:50px; padding:0 20px; border:none; border-radius:14px; font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; cursor:pointer; } .ai-pg-ft .save-btn[hidden]{ display:none; }
+.ai-li{ display:flex; gap:12px; margin:0 0 12px; font-size:calc(14px * var(--fs,1)); line-height:1.4; color:var(--text-dim); } .ai-li > span{ font-size:20px; flex:none; } .ai-li b{ display:block; color:var(--text); }
 .fc-zs{ display:inline-flex; vertical-align:-2px; margin-left:6px; }
 .zs-ko{ display:block; font-size:calc(12px * var(--fs,1)); color:var(--text-dim); margin-top:2px; }
 .zs-clan{ cursor:default; }
@@ -2544,11 +2555,12 @@ function zsPrihvati(){ return zsRadnja('Povezivanje', async ()=>{
   try{ s = await ZB.prihvati(zsPoz.t, ja); }catch(e){ const p = { nema:'Ova pozivnica više ne važi. Zatraži novu.', istekao:'Pozivnica je istekla. Zatraži novu.', iskoriscen:'Ovu pozivnicu je već neko iskoristio. Zatraži novu.' }[e && e.message]; if(!p) throw e; closeHomeSheet(); showNote(p, {warn:true}); return; }
   const F = zsFasc(); let f = F.find(x=>x.zs && x.zs.sid===s.sid);
   if(!f){ f = { id: uid('f'), naziv: s.naziv, zs: { sid: s.sid, vl: s.vlasnik, cl: s.clanovi, nz: s.naziv } }; zsBaza[s.sid] = {}; zsUpisBaze(); F.push(f); if(!zsUpisFasc()){ F.pop(); return; } }
-  closeHomeSheet(); if(!BEL){ settings.folder = f.id; persistSettings(); } render(); zsPovezi(); showNote('Povezano. Spisak „'+f.naziv+'“ je sada zajednički.'); }); }
+  closeHomeSheet(); if(!BEL){ settings.folder = f.id; persistSettings(); } render(); zsPovezi(); showNote('Povezano. Spisak „'+f.naziv+'“ je sada zajednički.'); setTimeout(aiPonuda, 2500); }); }
 function zsStart(){
   const q = new URLSearchParams(location.search);
   if(q.get('poziv')){ zsPoz = { t: q.get('poziv').slice(0,60), od: (q.get('od')||'').slice(0,40), spisak: (q.get('spisak')||'').slice(0,80) }; history.replaceState(null, '', location.pathname); zsPozivEkranGost(); }
   if(zsPoz || zsDeljene().length) zsUcitaj().catch(e=>{ logError('zajednicki', 'učitavanje: '+(e.message||e)); });
+  if(!zsPoz) setTimeout(aiPonuda, 2500);
 }
 window.addEventListener('online', ()=>{ if(zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
@@ -2756,7 +2768,7 @@ function stavkaSaSlike(id){ const z = SLIKE.get(id); openItemForm(null, { slika:
 function fSlikaHtml(){
   const th = formDraft && slikaTh(formDraft.slika);
   return th ? '<div class="fs-row"><img class="fs-img" src="'+th+'" alt="" onclick="openSlika(formDraft.slika)"><div class="fs-r"><span id="fsStatus" class="fs-st"></span><div class="fs-bt">'+
-      (getApiKey() ? '<button type="button" class="gr-chip" onclick="slikaAI(true)">🤖 AI</button>' : '')+'<button type="button" class="gr-chip" onclick="fSlikaSet(\'\')">Skini sliku</button></div></div></div>'
+      '<button type="button" class="gr-chip" onclick="slikaAI(true)">🤖 AI</button>'+'<button type="button" class="gr-chip" onclick="fSlikaSet(\'\')">Skini sliku</button></div></div></div>'
     : '<div class="gr-chips" style="margin:0"><button type="button" class="gr-chip fs-b" onclick="slikeBiraj(true, x=>fSlikaSet(x[0]))">'+HOME_IC.camera+'Slikaj</button><button type="button" class="gr-chip fs-b" onclick="slikeBiraj(false, x=>fSlikaSet(x[0]))">'+HOME_IC.gallery+'Galerija</button>'+
       (SLIKE.size ? '<button type="button" class="gr-chip fs-b" onclick="openAlbum(fSlikaSet)">Iz albuma</button>' : '')+'</div>';
 }
@@ -2773,6 +2785,7 @@ async function aiSlikaPoziv(id){
 async function slikaAI(rucno){
   if(!formDraft || !formDraft.slika) return; const d = formDraft, id = d.slika, st = (t)=>{ if(formDraft !== d) return; const e = document.getElementById('fsStatus'); if(e) e.textContent = t; };
   if(!rucno && !slikeAIon()){ st(getApiKey() ? 'Upiši naziv ili dodirni 🤖 AI. Može i bez naziva.' : 'Upiši naziv. Može i bez njega.'); return; }
+  if(!getApiKey()){ aiNeedKey(()=>slikaAI(true)); return; }
   st('AI čita sliku…');
   try{
     const r = await aiCitajSliku(id); if(formDraft !== d || d.slika !== id) return;
@@ -2799,7 +2812,7 @@ async function slikeCistiRad(){
 const BEZ_NAZIVA = 'Sa slike';
 const aiSlike = new Map();   /* id → obećanje; ista slika se ne šalje dvaput */
 function slikeAIon(){ return !!settings.slikeAI && !!getApiKey(); }
-function toggleSlikeAI(){ if(!getApiKey()){ showNote('Prvo unesi Gemini ključ u Podešavanjima.', {warn:true}); return; } settings.slikeAI = !settings.slikeAI; persistSettings(); showNote(settings.slikeAI ? 'AI sam čita slike' : 'AI čita samo kad dodirneš 🤖 AI'); renderRzv(); }
+function toggleSlikeAI(){ if(!getApiKey()){ aiNeedKey(toggleSlikeAI); return; } settings.slikeAI = !settings.slikeAI; persistSettings(); showNote(settings.slikeAI ? 'AI sam čita slike' : 'AI čita samo kad dodirneš 🤖 AI'); renderRzv(); }
 function aiCitajSliku(id){
   if(aiSlike.has(id)) return aiSlike.get(id);
   const p = aiSlikaPoziv(id).then(async r=>{ const z = SLIKE.get(id); if(z && !z.naziv && r.naziv) await Slike.upisi(Object.assign({}, z, { naziv:r.naziv }));
@@ -2901,7 +2914,7 @@ function rzvNazivSacuvaj(){
   const st = slikaStavka(z.id); if(st && v){ st.naziv = v; persistChecked('nab:items', JSON.stringify(spisakStavke())); if(rzIds[rzI]===z.id) rzvOsvezi(); }
 }
 async function rzvAI(sam){
-  if(!getApiKey()){ showNote('Prvo unesi Gemini ključ u Podešavanjima.', {warn:true}); return; }
+  if(!getApiKey()){ aiNeedKey(()=>rzvAI()); return; }
   const id = rzIds[rzI], b = document.getElementById('rzAi'); if(b) b.textContent = '⏳ čita…';
   try{ const r = await aiCitajSliku(id), e = document.getElementById('rzNaziv'); if(e && e.dataset.id===id && r.naziv && document.activeElement!==e && (!e.value.trim() || !sam)){ e.value = r.naziv; rzvNazivSacuvaj(); } if(!r.naziv && !sam) showNote('AI nije prepoznao proizvod.', {warn:true}); }
   catch(err){ if(!sam) showNote('AI nije uspeo ('+((err && err.message) || err)+').', {warn:true}); }
@@ -3438,7 +3451,7 @@ async function razvrstaj(){
   closeHomeSheet();
   const pool = ostaloItems();
   if(!pool.length){ showNote('U „Ostalo“ nema stavki za razvrstavanje.'); return; }
-  if(!getApiKey()){ showNote('Za Razvrstaj treba AI ključ (Podešavanja → AI obrada).', {warn:true}); return; }
+  if(!getApiKey()){ aiNeedKey(razvrstaj); return; }
   if(quickBusy) return;
   setQuickBusy(true);
   let r = null, err = null;
@@ -4123,7 +4136,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 29; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 30; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -4277,7 +4290,7 @@ function aiFormatStatusHtml(){
   if(st.mode!=='format' && st.reasons && st.reasons.length) txt += ' razlog: '+st.reasons.join(' | ');
   return '<div class="field-hint" id="aiFormatHint" style="margin-top:14px;">'+escapeHtml(txt)+'</div>';
 }
-/* MODUL gemini v8 — v8 (Spisak v25, 26.12.2026.): opts.retrySame — na grešku (408/5xx/bez odgovora) PRVO opet isti model, odmah, i dok drugi
+/* MODUL gemini v9 — v9 (Troškovi v83 / Spisak v30, 28.12.2026.): opts.key — provera novog ključa pre upisa. v8 (Spisak v25, 26.12.2026.): opts.retrySame — na grešku (408/5xx/bez odgovora) PRVO opet isti model, odmah, i dok drugi
    pokušaj još traje; rezervni tek posle druge greške (429 → odmah rezervni). Uz hedgeSame i hedgeMs: spor početak → isti zahtev još jednom.
    Najviše 5 pokušaja. Izmereno: 3.8 Flash kao rani rezervni nije stigao prvi nijednom od 5, a jednom je držao zahtev 39 s posle 503 na
    Flash-Lite. Ne slati kad glavni model razmišlja. Bez opts.retrySame sve kao v7.
@@ -4386,7 +4399,7 @@ async function geminiAttempt(model, bodyStr, key, ctl, idleMs, onFirst){
 }
 function geminiFetch(models, body, timeoutMs, think, log, opts){
   opts = opts || {};
-  const key = getApiKey();
+  const key = opts.key || getApiKey();   /* v9: provera ključa pre upisa */
   const queue = (opts.retrySame ? [[models[0],0],[models[0],0],[models[1],0],[models[0],1000]]
     : [[models[0],0],[models[1],0],[models[0],1000],[models[1],2000]]).filter(x=>x[0]);
   const cache = {};
@@ -4748,17 +4761,9 @@ function openSettingsSub(key){
     title='Dnevnik grešaka';
     body=errLogBodyHtml();
   } else if(key==='apikey'){
-    title='AI obrada';
-    body='<div class="ai-set-lbl" style="margin-top:2px;">Ključ</div>'+
-      '<div class="field"><input id="sApiKey" type="password" enterkeyhint="done" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); saveApiKeySetting(); }" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+escapeHtml(getApiKey())+'" placeholder="AIza..."></div>'+
-      '<div class="modal-actions" style="margin-bottom:6px;"><button class="save-btn" onclick="saveApiKeySetting()">Sačuvaj ključ</button></div>'+
-      '<div class="field-hint">Ključ se čuva samo na ovom telefonu, u ovom pregledaču. Napraviš ga besplatno na aistudio.google.com (bez kartice) → Get API key.</div>'+
-      aiFormatStatusHtml()+
-      '<div class="ai-set-lbl">Model</div><div id="aiModelList">'+aiModelOptionsHtml()+'</div>'+
-      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 2 s ne počne da odgovara, isti zahtev se šalje još jednom — važi odgovor koji prvi stigne. 3.8 Flash uskače samo ako Flash-Lite dva puta javi grešku ili dostigne ograničenje. Kad je izabran 3.8 Flash, on se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
-      aiDnevnikHtml();
+    title='AI obrada'; _aiStage='main'; _aiStk=[]; _aiFrom=null; body=aiSetHtml();
   } else return;
-  setSettingsView(title, body); if(key==='top') topInfoUpd();
+  setSettingsView(title, body); if(key==='top') topInfoUpd(); if(key==='apikey') aiWire();
   if(key==='backup') wireDaysField('backupIntervalInput', getBackupIntervalDays,
     (n)=>{ setBackupIntervalDays(n); render(); },
     (n)=>'Sačuvano: podsetnik na svakih '+n+' '+daniRec(n));
@@ -4885,6 +4890,7 @@ function trashEmptyAll(){
   }, 'Da, isprazni');
 }
 function settingsBack(){
+  if(_aiStk.length){ closeOverlay(aiLvlDom); return; }
   if(settingsSubFn){ closeOverlay(settingsSubFn); return; }
   closeSettings();
 }
@@ -4892,6 +4898,8 @@ function closeSettings(){
   // zatvara sve otvorene nivoe podešavanja, uz JEDAN programski povratak istorije za sve njih
   if(!settingsCloseFn) return;
   let levels = 0;
+  while(_aiStk.length){ _aiStk.pop(); const i=overlayStack.lastIndexOf(aiLvlDom); if(i!==-1){ overlayStack.splice(i,1); levels++; } }
+  _aiFrom = null;
   [settingsSubFn, settingsCloseFn].forEach(fn=>{ if(!fn) return; const i=overlayStack.lastIndexOf(fn); if(i!==-1){ overlayStack.splice(i,1); levels++; } });
   settingsCloseFn();
   if(levels){ suppressPopstateCount++; try{ history.go(-levels); }catch(e){ suppressPopstateCount--; } }
@@ -4913,13 +4921,84 @@ function pickAiModel(id){
   const el = document.getElementById('aiModelList'); if(el) el.innerHTML = aiModelOptionsHtml();
   showNote('Model: ' + m.name);
 }
-function saveApiKeySetting(){
-  const el = document.getElementById('sApiKey');
-  el.blur();   /* gboard-backspace v3: osenčeno (prazno) polje vraća stari ključ — Enter ne sme da ga obriše */
-  const v = el.value.trim();
-  setApiKey(v);
-  settingsBack();
-  showNote(v ? 'Ključ sačuvan' : 'Ključ obrisan');
+/* ---------- v30: UKLJUČI AI ZA 3 KORAKA (uzor Troškovi v83 ← Arhiva v415–v420; Zoran 28.12.) ----------
+   Bez ključa: uputstvo sa slikama (kljuc/1–3.jpg) → Google AI Studio → „Nalepi ključ“ → provera (mali zahtev bez podataka) → saglasnost → upis.
+   _aiStage: main | change | guide | back; _aiStk = koraci nazad (svaki = jedan nivo). _aiFrom = šta posle uspeha kad je AI zatražen sa drugog ekrana. */
+const AI_STUDIO_URL = 'https://aistudio.google.com/apikey';
+const AI_KAKO = ['Dodirni „Create API key“.', 'Dodirni „Create key“. Ime i projekat ostavi kako jesu.', 'Dodirni ikonicu za kopiranje pored „API Key“ (ništa se ne vidi, ali ključ je kopiran), pa ✕ gore levo ili ◁ nazad. Vraćaš se u Spisak nabavke.'];
+const AI_SALJE = [['📄','Šta se šalje','Samo ono što daš AI-ju: izgovoren ili ukucan tekst za spisak i belešku, slika proizvoda kad je AI čita, i nazivi stavki i grupa da bi ih tačno razvrstao.'], ['🏢','Kome','Google-u (Gemini), direktno sa telefona, preko tvog ključa.'], ['⚠️','Važno','Kod besplatnog ključa Google sme da koristi poslato za razvoj svojih proizvoda, i to mogu da čitaju i ljudi.'], ['↩️','Kako se isključuje','Podešavanja → AI obrada → Obriši ključ.']];
+const AI_VRSTE = [['🆓','Besplatan','Ništa ne košta. Google ograničava broj obrada i sme da koristi poslato za razvoj svojih proizvoda.'],['💳','Plaćeni','U Google AI Studio dodirni „Set up billing“. Google tada ne koristi poslato za razvoj proizvoda. Plaća se samo potrošeno.'],['🔑','Isti ključ','Prelazak na plaćeni ne menja ključ, ovde ne treba ništa da menjaš.'],['🔎','Gde se vidi','Aplikacija ne može da vidi koji imaš. To piše u Google AI Studio.']];
+let _aiStage = 'main', _aiStk = [], _aiFrom = null, _aiTrying = false;
+function aiRow(id, icon, label, cls){ return '<button type="button" class="set-tile'+(cls ? ' '+cls : '')+'" id="'+id+'"><span class="tile-icon">'+icon+'</span><span class="tile-text"><span class="tile-title">'+label+'</span></span><span class="tile-chev">›</span></button>'; }
+function aiManualHtml(){ return aiRow('aiManRow', '⌨️', 'Upiši ključ ručno')+'<div id="aiMan" hidden><div class="field"><input id="sApiKey" type="password" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></div><div class="modal-actions" style="margin-bottom:10px"><button type="button" class="save-btn" id="aiSave">Sačuvaj ključ</button></div></div>'; }
+function aiSetHtml(){
+  const k = getApiKey(), st = '<div class="ai-st" id="aiSt"></div>';
+  if(_aiStage==='guide') return '<div class="ai-pg"><div class="ai-pg-trk" id="aiTrk">'+AI_KAKO.map((x,i)=>'<div class="ai-pg-sl"><div class="ai-pg-of">KORAK '+(i+1)+' OD 3</div><div class="ai-pg-tx">'+x+'</div><div class="ai-pg-im"><img src="./kljuc/'+(i+1)+'.jpg" alt=""></div></div>').join('')+
+    '</div><div class="ai-pg-ft"><span id="aiDots"><i class="on"></i><i></i><i></i></span><button type="button" class="save-btn" id="aiNext">Dalje ›</button><button type="button" class="save-btn" id="aiGo" hidden>Otvori Google AI Studio ↗</button></div></div>';
+  if(_aiStage==='back') return '<div class="ai-hd"><b>Još jedan korak</b><p>Ako si kopirao ključ, dodirni dugme. Aplikacija sama proveri ključ i uključi AI.</p></div><button type="button" class="save-btn ai-big" id="aiPaste">📋 Nalepi ključ</button>'+st+aiRow('aiGuide', '📖', 'Pogledaj uputstvo ponovo')+aiRow('aiKnow', '↗', 'Otvori Google AI Studio ponovo')+aiManualHtml();
+  if(!k || _aiStage==='change') return '<div class="ai-hd"><b>✨ Uključi AI</b><p>AI radi sa tvojim besplatnim Google ključem. Ključ se pravi jednom, kartica nije potrebna.</p></div><button type="button" class="ai-read" id="aiGuide"><span class="ai-read-ic">📖</span><span><b>PROČITAJ PRE POČETKA</b><small>Kako se pravi ključ, slike korak po korak. Na kraju je dugme za Google.</small></span><i>›</i></button>'+st+
+    aiRow('aiKnow', '↗', 'Znam postupak, napravi ključ')+aiRow('aiPaste', '📋', 'Nalepi ključ')+aiManualHtml()+aiRow('aiTier', 'ⓘ', 'Besplatan ili plaćeni ključ?')+(k ? aiRow('aiKeep', '↩️', 'Zadrži sadašnji ključ') : '');
+  return '<div class="ai-on"><b>✓ AI je uključen</b><small>Ključ ••••'+escapeHtml(k.slice(-4))+' · '+escapeHtml(aidnModel(aiModelId()).name)+'</small></div>'+
+    aiRow('aiCheck', '✔️', 'Proveri ključ')+aiRow('aiChange', '🔁', 'Promeni ključ')+aiRow('aiTier', 'ⓘ', 'Besplatan ili plaćeni ključ?')+aiRow('aiDel', '🗑', 'Obriši ključ', 'ai-del')+st+'<div class="field-hint">Ključ ostaje samo na ovom telefonu i ne ulazi u rezervnu kopiju.</div>'+
+      aiFormatStatusHtml()+
+      '<div class="ai-set-lbl">Model</div><div id="aiModelList">'+aiModelOptionsHtml()+'</div>'+
+      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 2 s ne počne da odgovara, isti zahtev se šalje još jednom — važi odgovor koji prvi stigne. 3.8 Flash uskače samo ako Flash-Lite dva puta javi grešku ili dostigne ograničenje. Kad je izabran 3.8 Flash, on se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
+      aiDnevnikHtml();
+}
+function aiDraw(){ if(!settingsCloseFn) return; setSettingsView(_aiStage==='guide' ? 'Kako se pravi ključ' : 'AI obrada', aiSetHtml()); aiWire(); }
+function aiLvl(stage){ _aiStk.push(_aiStage); _aiStage = stage; aiDraw(); pushOverlay(aiLvlDom); }
+function aiLvlDom(){ _aiStage = _aiStk.pop() || 'main'; aiDraw(); }
+/* AI je zatražen, a nema ključa: otvori baš taj ekran, bez pločica podešavanja; nazad vraća tamo odakle je otvoren */
+function aiNeedKey(done){ if(settingsCloseFn) return; const ov = document.body.style.overflow; openSettings(); const f = settingsCloseFn, ff = ()=>{ f(); _aiFrom = null; _aiStk = []; document.body.style.overflow = ov; }; overlayStack[overlayStack.lastIndexOf(f)] = ff; settingsCloseFn = ff; _aiFrom = done || (()=>{}); _aiStage = 'main'; _aiStk = []; aiDraw(); }
+function aiGoStudio(){ if(_aiStage==='guide' || _aiStage==='back'){ _aiStage = 'back'; aiDraw(); } else aiLvl('back'); window.open(AI_STUDIO_URL, '_blank', 'noopener'); }
+function aiSay(x, cls){ const e = document.getElementById('aiSt'); if(e){ e.textContent = x; e.className = 'ai-st '+(cls||''); if(x) e.scrollIntoView({ block:'nearest' }); } }
+function aiKeyOk(v){ return !!v && !/\s/.test(v) && v.length>=20 && v.length<=300; }
+async function aiPing(key){
+  const r = await geminiFetch(aiModels(), { contents:[{ role:'user', parts:[{ text:'Reply with the single word OK.' }] }], generationConfig:{ maxOutputTokens:400 } }, 20000, AIDN_THINK, [], { key });
+  if(!r.ok) throw geminiHttpError(r.status, await r.text());
+}
+async function aiTryKey(v){
+  if(_aiTrying) return; _aiTrying = true; aiSay('Proveravam…'); const box = document.getElementById('aiSt');
+  try{ await aiPing(v); }catch(e){ aiSay(String(e && e.message || e), 'bad'); return; }finally{ _aiTrying = false; }
+  if(!box || !box.isConnected) return;   /* izašao sa ekrana dok je trajala provera */
+  if(!await aiAsk({ title:'Ključ radi', rows:AI_SALJE, ok:'Prihvatam', no:'Otkaži' })){ aiSay(''); return; }
+  setApiKey(v); if(getApiKey()!==v) return;
+  const from = _aiFrom; showNote('AI je uključen');
+  if(from){ closeSettings(); setTimeout(from, 120); return; }
+  while(_aiStk.length) closeOverlay(aiLvlDom);
+  _aiStage = 'main'; aiDraw();
+}
+/* prozor sa objašnjenjem i dva dugmeta → Promise<bool>; „nazad“ = ne */
+function aiAsk(o){
+  return new Promise(res=>{
+    const b = document.createElement('div'); b.className = 'modal-backdrop'; b.id = 'aiAskBackdrop'; let odg = false;
+    b.innerHTML = '<div class="modal"><h2 class="serif">'+o.title+'</h2>'+o.rows.map(x=>'<div class="ai-li"><span>'+x[0]+'</span><div><b>'+x[1]+'</b>'+x[2]+'</div></div>').join('')+
+      '<div class="modal-actions"><button type="button" class="cancel-btn" data-a="0">'+o.no+'</button>'+(o.ok ? '<button type="button" class="save-btn" data-a="1">'+o.ok+'</button>' : '')+'</div></div>';
+    const dom = ()=>{ b.remove(); res(odg); }; document.body.appendChild(b); pushOverlay(dom);
+    b.addEventListener('click', e=>{ const a = e.target===b ? '0' : (e.target.closest('[data-a]')||{ dataset:{} }).dataset.a; if(!a || !b.isConnected) return; odg = a==='1'; closeOverlay(dom); });
+  });
+}
+function aiWire(){
+  const on = (id, f)=>{ const e = document.getElementById(id); if(e) e.onclick = f; }, inp = document.getElementById('sApiKey');
+  const man = ()=>{ const m = document.getElementById('aiMan'); if(m){ m.hidden = false; inp.focus(); } };
+  const save = ()=>{ const v = inp.value.trim(); if(!aiKeyOk(v)){ aiSay('Ključ nije ispravan. Upiši ga ceo, bez razmaka.', 'bad'); return; } inp.blur(); aiTryKey(v); };
+  on('aiGuide', ()=>aiLvl('guide')); on('aiGo', aiGoStudio); on('aiKnow', aiGoStudio); on('aiManRow', man); on('aiSave', save); on('aiChange', ()=>aiLvl('change')); on('aiKeep', settingsBack);
+  if(inp) inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); save(); } });
+  on('aiPaste', async ()=>{ let v = ''; try{ v = String(await navigator.clipboard.readText()||'').trim(); }catch(e){} if(!aiKeyOk(v)){ aiSay('Nije nađen ključ za nalepljivanje. Kopiraj ga u Google AI Studio ili ga upiši ovde.', 'bad'); man(); return; } aiTryKey(v); });
+  on('aiTier', ()=>aiAsk({ title:'Besplatan ili plaćeni ključ?', rows:AI_VRSTE, no:'Zatvori' }));
+  on('aiCheck', async ()=>{ if(_aiTrying) return; _aiTrying = true; aiSay('Proveravam…'); try{ await aiPing(getApiKey()); aiSay('Ključ radi.', 'ok'); }catch(e){ aiSay(String(e && e.message || e), 'bad'); }finally{ _aiTrying = false; } });
+  on('aiDel', ()=>showConfirm('Obrisati sačuvani ključ? AI neće raditi dok ne uneseš novi.', ()=>{ setApiKey(''); showNote('Ključ obrisan'); aiDraw(); }));
+  const trk = document.getElementById('aiTrk'); if(!trk) return;
+  const step = ()=>trk.clientWidth+16, cur = ()=>Math.max(0, Math.min(2, Math.round(trk.scrollLeft/step()))), nx = document.getElementById('aiNext'), go = document.getElementById('aiGo'), dots = [...document.querySelectorAll('#aiDots i')];
+  trk.addEventListener('scroll', ()=>{ const k = cur(); dots.forEach((d,i)=>d.classList.toggle('on', i===k)); nx.hidden = k===2; go.hidden = k!==2; }, { passive:true });
+  nx.onclick = ()=>trk.scrollTo({ left:(cur()+1)*step(), behavior:'smooth' });
+}
+/* ko koristi tuđi zajednički spisak, a nema ključ: ponudi AI jednom (i onome ko se povezao pre v30) */
+function aiPonuda(){
+  if(settings.aiPonuda || getApiKey() || overlayStack.length || !zsDeljene().some(f=>zsJa && !zsMoj(f))) return;
+  settings.aiPonuda = 1; persistSettings();
+  openHomeSheet(sheetHead('Uključi AI')+'<div class="zs-poziv">Izgovoriš sve odjednom, a AI sam razdvoji stavke, odredi količine i složi ih po grupama.<br><br>Treba ti besplatan Google ključ. Pravi se jednom, uz slike korak po korak.</div>'+
+    zsRed('Uključi AI', 'oko dva minuta, bez kartice', 'closeHomeSheet(); aiNeedKey()')+zsRed('Ne sada', 'kasnije: Podešavanja → AI obrada', 'closeHomeSheet()'));
 }
 let helpCloseFn = null;
 function openHelpScreen(){
@@ -4936,6 +5015,7 @@ function openHelpScreen(){
     { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'„Pošalji kao tekst“: spisak koji je otvoren ide kao obična poruka u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
+    { t:'Uključi AI', c:'Podešavanja → AI obrada. Uputstvo sa slikama vodi kroz pravljenje besplatnog Google ključa u 3 koraka; ključ kopiraš i dodirneš „Nalepi ključ“, a aplikacija ga proveri. Svako na svom telefonu pravi svoj ključ, i kad zajedno koristite spisak.' },
     { t:'Zajednički spisak', c:'Otvori spisak → Podeli → Koristi zajedno sa nekim. Prijaviš se svojim Google nalogom i pošalješ link, ili pokažeš kod koji druga osoba skenira kamerom. Ona se prijavi svojim nalogom i oboje dodajete, menjate i štiklirate isti spisak, sa slikama. Deli se samo taj spisak, ostali i Beležnica ostaju na tvom telefonu. Radi i bez signala: izmene se pošalju kad se veza vrati. Podeli na zajedničkom spisku pokazuje ko ga koristi; tu pozivaš, uklanjaš ili prestaješ da deliš. Ko sam doda stavku, njegovo ime piše ispod nje kod drugih.' },
     { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš 🤖 AI ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
     { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
