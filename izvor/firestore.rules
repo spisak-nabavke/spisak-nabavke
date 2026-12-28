@@ -1,0 +1,60 @@
+rules_version = '2';
+// Spisak nabavke — ko sme šta. Nalepiti u Firebase konzoli: Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function ja() { return request.auth.uid; }
+    function prijavljen() { return request.auth != null; }
+
+    match /spiskovi/{sid} {
+      function stari() { return resource.data; }
+      function novi() { return request.resource.data; }
+      function menja(polja) { return novi().diff(stari()).affectedKeys().hasOnly(polja); }
+      function clanMenja() { return novi().clanovi.diff(stari().clanovi).affectedKeys(); }
+      function clan() { return prijavljen() && ja() in get(/databases/$(db)/documents/spiskovi/$(sid)).data.clanovi; }
+      // pozivnica: za ovaj spisak, neiskorišćena, nije istekla, i u ISTOM upisu postaje iskorišćena baš ovim nalogom
+      function pozivVazi(t) {
+        let p = get(/databases/$(db)/documents/pozivnice/$(t)).data;
+        return p.sid == sid && p.ko == null && (p.istice == null || p.istice > request.time)
+          && getAfter(/databases/$(db)/documents/pozivnice/$(t)).data.ko == ja();
+      }
+
+      allow get: if prijavljen() && ja() in stari().clanovi;
+      allow create: if prijavljen() && novi().vlasnik == ja() && novi().clanovi.keys().hasOnly([ja()]) && ja() in novi().clanovi
+        && novi().keys().hasOnly(['naziv', 'vlasnik', 'clanovi', 'poziv']) && novi().naziv is string && novi().naziv.size() <= 200;
+      allow delete: if prijavljen() && ja() == stari().vlasnik;
+      allow update: if prijavljen() && (
+        // član menja naziv spiska
+        (ja() in stari().clanovi && menja(['naziv']) && novi().naziv is string && novi().naziv.size() <= 200)
+        // vlasnik uklanja nekoga (sebe ne može, nikoga ne dodaje)
+        || (ja() == stari().vlasnik && menja(['clanovi']) && ja() in novi().clanovi && stari().clanovi.keys().hasAll(novi().clanovi.keys())
+            && novi().clanovi.diff(stari().clanovi).changedKeys().size() == 0)
+        // član sam izlazi
+        || (ja() in stari().clanovi && ja() != stari().vlasnik && menja(['clanovi']) && clanMenja().hasOnly([ja()]) && !(ja() in novi().clanovi))
+        // pozvana osoba ulazi, samo ona i samo uz važeću pozivnicu
+        || (!(ja() in stari().clanovi) && menja(['clanovi', 'poziv']) && clanMenja().hasOnly([ja()]) && ja() in novi().clanovi && pozivVazi(novi().poziv))
+      );
+
+      match /stavke/{id} {
+        allow read, delete: if clan();
+        allow create, update: if clan() && request.resource.data.naziv is string && request.resource.data.naziv.size() <= 2000
+          && request.resource.data.keys().hasOnly(['naziv', 'kolicina', 'napomena', 'grupa', 'gord', 'ord', 'pinned', 'kupljeno', 'kupljenoAt', 'createdAt', 'slika', 'ko']);
+      }
+      match /slike/{id} {
+        allow read, delete: if clan();
+        allow create, update: if clan() && request.resource.data.keys().hasOnly(['naziv', 'ts', 'd']) && request.resource.data.d is string;
+      }
+    }
+
+    match /pozivnice/{t} {
+      allow get: if prijavljen();          // ko zna link, sme da ga proveri; spisak pozivnica se ne može listati
+      allow create: if prijavljen() && request.resource.data.vlasnik == ja() && request.resource.data.ko == null
+        && request.resource.data.keys().hasOnly(['sid', 'naziv', 'vlasnik', 'ime', 'istice', 'ko'])
+        && get(/databases/$(db)/documents/spiskovi/$(request.resource.data.sid)).data.vlasnik == ja();
+      allow update: if prijavljen() && resource.data.ko == null && request.resource.data.ko == ja()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ko'])
+        && (resource.data.istice == null || resource.data.istice > request.time)
+        && ja() in getAfter(/databases/$(db)/documents/spiskovi/$(resource.data.sid)).data.clanovi;
+      allow delete: if prijavljen() && resource.data.vlasnik == ja();
+    }
+  }
+}

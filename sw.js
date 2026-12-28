@@ -4,7 +4,7 @@
    - Link sa ?v=N (posle objave): uvek prvo mreža → odmah najnovija verzija (i ona postaje sačuvana kopija).
    - Nema sačuvane kopije → mreža; nema mreže → sačuvana kopija.
    Nova verzija sw.js (novi CACHE_NAME) pri instalaciji uzima sveže fajlove mimo HTTP keša (cache:'reload'). */
-const CACHE_NAME = 'nab-cache-v28';
+const CACHE_NAME = 'nab-cache-v29';
 const PREFIKS = 'nab-cache-';   // activate briše samo keš ove aplikacije
 const FILES_TO_CACHE = [
   './',
@@ -12,7 +12,8 @@ const FILES_TO_CACHE = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-beleska-192.png'
+  './icon-beleska-192.png',
+  './zajednicki.js'
 ];
 const STRANA = './index.html';   // jedna sačuvana kopija aplikacije, bez obzira na adresu kojom je otvorena
 
