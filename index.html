@@ -1416,14 +1416,14 @@ function handleImportFile(fileInput){
   reader.readAsText(file);
   fileInput.value = '';
 }
-function applyBackup(backup, safetyMsg){
+function applyBackup(backup, safetyMsg, zsOstaje){
   const sp = (backup.items || []).filter(it=>it && it.id && it.naziv).map(it=>Object.assign({}, it));
   const bl = (Array.isArray(backup.beleske) ? backup.beleske : beleskeArr()).filter(it=>it && it.id && it.naziv).map(it=>Object.assign({}, it, {bel:1}));
   const spF = Array.isArray(backup.folders) ? backup.folders.filter(f=>f && f.id && f.naziv) : [];   /* v6 */
   const blF = (Array.isArray(backup.belFolders) ? backup.belFolders : (BEL ? folders : loadArr('nab:belFolders'))).filter(f=>f && f.id && f.naziv);
   sp.forEach(it=>{ if(it.folder && !spF.some(f=>f.id===it.folder)) delete it.folder; });
   bl.forEach(normNote);
-  if(typeof zsPrekini==='function'){ zsPrekini(); zsBaza = {}; zsUpisBaze(); setTimeout(zsPovezi, 0); }   /* v29: posle uvoza za zajedničke spiskove važi ono što je na serveru */
+  if(typeof zsPrekini==='function'){ zsPrekini(); if(!zsOstaje){ zsBaza = {}; zsUpisBaze(); } setTimeout(zsPovezi, 0); }   /* v29: posle uvoza za zajedničke spiskove važi ono što je na serveru */
   if(BEL){ folders = blF; folderStash = spF; } else folders = spF;
   persistChecked('nab:folders', JSON.stringify(spF)); persistChecked('nab:belFolders', JSON.stringify(blF));
   /* v7: spisak i beležnica — upisuju se oba, bez obzira koji je odeljak otvoren */
@@ -1614,7 +1614,7 @@ async function kdVratiRad(b){   /* prvo se sve slike preuzmu, pa se tek onda ne�
       if(u) nove.push({ id:String(p.id), naziv:String(p.naziv||''), ts:+p.ts||Date.now(), txt:new Blob([u], {type:'text/plain'}) }); else fali++;
       if(n%10===0) showNote('Vraćam kopiju… slika '+n+' / '+b.slike.length, {ms:300000}); }
     for(const z of nove){ try{ const th = await thumbPic(await z.txt.text()); if(!await Slike.upisi(Object.assign(z, { th, ot:1 }))) fali++; }catch(e){ fali++; } }
-    const x = kdDeljeni(b); delete x.slike; delete x.backupIntervalDays; applyBackup(x);   /* v33: rok ostaje kakav je sada, na novom telefonu se upisuje pri povezivanju */
+    const x = kdDeljeni(b); delete x.slike; delete x.backupIntervalDays; applyBackup(x, '', true);   /* v36: zajednički spisak je ostao kakav je, pa ostaje i zsBaza — inače bi neposlate izmene pregazio server */   /* v33: rok ostaje kakav je sada, na novom telefonu se upisuje pri povezivanju */
     if(fali) showNote('Podaci su vraćeni, ali '+kdRec(fali, 'slika nije mogla', 'slike nisu mogle', 'slika nije moglo')+' da se vrati.', {warn:true}); else showNote('Kopija je vraćena.');
   }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Internet je prekinut. Ništa nije promenjeno.' : 'Vraćanje nije uspelo.', {warn:true}); }
   finally{ _kdStop = false; }
@@ -2391,10 +2391,10 @@ function render(){
   const countTx = (cf && !qWords.length ? escapeHtml(getFolder(cf).naziv)+' · ' : (qWords.length ? 'Pretraga · ' : (orphanMode() ? 'Bez fascikle · ' : 'Svi spiskovi · ')))+
     'još '+left+(bought ? ', kupljeno '+bought : '')+(qWords.length || (!cf && folders.length && !orphanMode()) ? '' : ' · '+sortLabel(mode));
   const zf = cf && !qWords.length && getFolder(cf), zd = zf && zf.zs ? zsDrugi(zf) : null;   /* v29: umesto načina sortiranja piše sa kim se deli */
-  const countZs = zd ? escapeHtml(zf.naziv)+' · još '+left+(zd.length ? ' · sa: '+escapeHtml(zd.join(', ')) : ' · zajednički') : '';
+  const countZs = zd ? escapeHtml(zf.naziv)+' · još '+left+(navigator.onLine === false ? ' · bez interneta' : zd.length ? ' · sa: '+escapeHtml(zd.join(', ')) : ' · zajednički') : '';
   app.innerHTML =
     '<div class="topbar">'+
-    backupReminderHtml()+
+    (zsTrakaHtml() || backupReminderHtml())+
     (selSet ? '<div class="sel-head"><button class="icon-btn" onclick="exitSel()" aria-label="Završi označavanje">'+SEL_IC.x+'</button>'+
       '<div class="sel-title">Izabrano: '+selSet.size+'</div><button class="sel-all" onclick="selAll()">'+SEL_IC.all+(pool.length && pool.every(it=>selSet.has(it.id)) ? 'Poništi izbor' : 'Izaberi sve')+'</button></div>' : '')+
     '<div class="home-head"'+(selSet?' style="display:none"':'')+'>'+topTglHtml()+
@@ -2566,6 +2566,34 @@ const ZS_IC = (n)=>HI('<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.5-3.6 
 const zsJson = (k, d)=>{ const v = lsGet(k); try{ return v && v.value ? JSON.parse(v.value) : d; }catch(e){ return d; } };
 let zsBaza = zsJson('nab:zsBaza', {}), zsSl = zsJson('nab:zsSlike', {}), zsJa = zsJson('nab:zsJa', null);
 let zsUcitava = null, zsPrijavljen = false, zsVeze = {}, zsT = null, zsPoz = null;
+/* v36 (Zoran 30.12.: „od juče ništa nije promenio“): prekinuta veza je ćutala. Sada: zsKad = kad je server poslednji put potvrdio spisak,
+   zsGr = poslednja greška; traka i „Podeli“ kažu šta nije u redu; povratak u aplikaciju i internet sami proveravaju i ponovo povezuju. */
+let zsKad = zsJson('nab:zsKad', {}), zsGr = {}, zsZna = false, zsOd = Date.now(), zsPro = 0;
+function zsStiglo(sid){ const bilo = zsVezaTx(sid); zsGr[sid] = ''; const pre = zsKad[sid] || 0; zsKad[sid] = Date.now(); if(Date.now() - pre > 30000) persistChecked('nab:zsKad', JSON.stringify(zsKad)); if(bilo) zsCrtaj(); }
+/* '' = sve u redu ili se još čeka; inače [šta piše, dugme] */
+function zsVezaTx(sid){
+  const f = zsDeljene().find(x=>x.zs.sid===sid); if(!f || navigator.onLine === false) return '';
+  if(zsZna && !zsPrijavljen) return ['nisi prijavljen', 'prijavi se'];
+  if(zsPrijavljen && !(f.zs.cl||{})[zsJa.uid]) return ['prijavljen je drugi nalog', 'prijavi se'];
+  if((zsKad[sid]||0) >= zsOd) return zsGr[sid] ? ['veza je prekinuta', 'pogledaj'] : '';
+  return Date.now() - zsOd > 25000 || zsGr[sid] ? ['nema veze sa bazom', 'pogledaj'] : '';
+}
+function zsTrakaHtml(){ const f = !BEL && getFolder(curFolder()), t = f && f.zs && zsVezaTx(f.zs.sid); return t ? '<div class="backup-reminder-row" id="zsTraka"><span>„'+escapeHtml(f.naziv)+'“ se ne usklađuje: '+t[0]+'.</span><button onclick="'+(t[1]==='pogledaj' ? 'zsClanovi' : 'zsPonovo')+'(\''+f.id+'\')">'+t[1]+'</button></div>' : ''; }
+function zsStanjeHtml(f){
+  const sid = f.zs.sid, k = zsKad[sid], t = zsVezaTx(sid);
+  return '<div class="hs-row zs-clan" id="zsStanje"><span class="so-t">'+(navigator.onLine === false ? 'Bez interneta' : t ? 'Ne usklađuje se: '+t[0] : k >= zsOd ? '✓ Usklađeno' : 'Proveravam…')+'<small class="hs-small">poslednji put: '+(k ? kdKad(k) : 'još nijednom na ovom telefonu')+(zsGr[sid] ? ' · '+escapeHtml(zsGr[sid]) : '')+'</small></span></div>'+
+    zsRed('Uskladi sada', '', 'zsSada(\''+f.id+'\')');
+}
+/* povratak u aplikaciju, internet ili dugme: pročitaj sa servera; ne uspe → nova veza */
+async function zsProveri(sada){
+  if(!zsDeljene().length || (!sada && Date.now() - zsPro < 20000)) return; zsPro = zsOd = Date.now(); setTimeout(zsCrtaj, 26000);
+  try{ await zsUcitaj(); }catch(e){ zsDeljene().forEach(f=>{ zsGr[f.zs.sid] = 'učitavanje: '+(e.code||e.message||e); }); zsCrtaj(); return; }
+  if(!zsPrijavljen) return; zsPovezi();
+  await Promise.all(zsDeljene().map(async f=>{ const sid = f.zs.sid; if(!zsVeze[sid]) return;
+    try{ const m = await Promise.race([ZB.stavkeSada(sid), new Promise((_, ne)=>setTimeout(()=>ne(new Error('ne odgovara')), 15000))]); zsNaStavke(sid, m); }
+    catch(e){ const k = String(e && (e.code || e.message) || e); zsGr[sid] = k; logError('zajednicki', 'provera: '+k); if(navigator.onLine !== false && !/permission-denied/.test(k)){ zsPrekini(sid); zsPovezi(); } zsCrtaj(); } }));
+}
+async function zsSada(fid){ showNote('Usklađujem…', {ms:20000}); await zsProveri(true); await new Promise(r=>setTimeout(r, 400)); const f = getFolder(fid); if(!f || !f.zs) return; const t = zsVezaTx(f.zs.sid); showNote(navigator.onLine === false ? 'Nema interneta. Izmene čekaju na telefonu.' : (zsKad[f.zs.sid]||0) >= zsOd && !t ? 'Spisak je usklađen.' : 'Nije usklađeno: '+(t ? t[0] : zsGr[f.zs.sid] || 'nema veze sa bazom')+'.', { warn: !((zsKad[f.zs.sid]||0) >= zsOd && !t) }); if(document.getElementById('zsStanje')) zsClanovi(fid); }
 function zsFasc(){ return BEL ? folderStash : folders; }
 function zsUpisFasc(){ return persistChecked('nab:folders', JSON.stringify(zsFasc())); }
 function zsDeljene(){ return zsFasc().filter(f=>f.zs && f.zs.sid); }
@@ -2575,7 +2603,7 @@ function zsKoTag(it){ const f = it.ko && zsJa && it.ko !== zsJa.uid && getFolder
 function zsUcitaj(){
   if(zsUcitava) return zsUcitava;
   return zsUcitava = (window.ZB ? Promise.resolve() : !ZS_CFG ? Promise.reject(new Error('nije-povezano')) : new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = 'zajednicki.js?b='+APP_VERSION; s.onload = res; s.onerror = ()=>{ s.remove(); rej(new Error('mreza')); }; document.head.appendChild(s); }))
-    .then(()=>{ ZB.pokreni(ZS_CFG); ZB.naKorisnika(u=>{ zsPrijavljen = !!u; if(u){ zsJa = u; persistChecked('nab:zsJa', JSON.stringify(u)); zsPovezi(); } else zsPrekini(); }); })
+    .then(()=>{ ZB.pokreni(ZS_CFG); ZB.naKorisnika(u=>{ zsZna = true; zsPrijavljen = !!u; if(u){ zsJa = u; persistChecked('nab:zsJa', JSON.stringify(u)); zsPovezi(); } else { zsPrekini(); if(zsDeljene().length) logError('zajednicki', 'prijava: nema je'); } zsCrtaj(); }); })
     .catch(e=>{ zsUcitava = null; throw e; });
 }
 function zsGreska(e, sta){
@@ -2608,7 +2636,7 @@ function zsNaSpisak(sid, d){
 }
 /* pristup odbijen ili spisak ugašen: vlasniku ništa ne nestaje; drugoj osobi spisak odlazi, a stavke u njenu korpu */
 function zsNaGresku(sid, k){
-  logError('zajednicki', 'praćenje: '+k); const f = zsDeljene().find(x=>x.zs.sid===sid); zsPrekini(sid);
+  logError('zajednicki', 'praćenje: '+k); zsGr[sid] = k; const f = zsDeljene().find(x=>x.zs.sid===sid); zsPrekini(sid);
   if(!f || !/permission-denied|not-found/.test(k)) { if(f) setTimeout(zsPovezi, 15000); return; }
   if(zsMoj(f)){ showNote('Spisak „'+f.naziv+'“ trenutno ne može da se uskladi. Stavke su sačuvane na telefonu.', {warn:true}); return; }
   zsSkloni(f); showNote('Spisak „'+f.naziv+'“ se više ne deli sa tobom.');
@@ -2623,7 +2651,7 @@ function zsSkloni(f){
 function zsNaStavke(sid, m){
   const v = zsVeze[sid]; if(!v) return;
   if(_ptrDown > 0 || !v.slike){ v.ceka = m; clearTimeout(v.ct); v.ct = setTimeout(()=>{ if(!v.ceka) return; const x = v.ceka; v.ceka = null;   /* prst na ekranu (prevlačenje) ili se slike još učitavaju */
-      Promise.resolve(slikeSpremne).then(()=>{ v.slike = true; if(zsVeze[sid] === v) zsNaStavke(sid, x); }); }, v.slike ? 300 : 0); return; }
+      Promise.resolve(slikeBaza).then(()=>{ v.slike = true; if(zsVeze[sid] === v) zsNaStavke(sid, x); }); }, v.slike ? 300 : 0); return; }
   v.ceka = null; zsSpoji(sid, m, v);
 }
 function zsSpoji(sid, m, v){
@@ -2640,11 +2668,11 @@ function zsSpoji(sid, m, v){
       else if(!b && !put && !L.some(x=>x.id===id)){ L.push(Object.assign({ id, updatedAt: new Date().toISOString(), folder: f.id }, r)); ch = true; }
       B[id] = r;
     } else {
-      if(l && (b || prvi)){ if(prvi || trashAdd(l)){ L.splice(L.indexOf(l), 1); ch = true; } }
+      if(l && (b || prvi)){ if(trashAdd(l)){ L.splice(L.indexOf(l), 1); ch = true; } }
       delete B[id];
     }
   });
-  v.spreman = true;
+  v.spreman = true; zsStiglo(sid);
   if(ch) persistChecked('nab:items', JSON.stringify(L));
   zsUpisBaze(); if(ch) zsCrtaj(); zsSlikeDole(sid); zsPosalji(f);
 }
@@ -2711,7 +2739,7 @@ function zsClanovi(fid){
   const drugaciji = zsPrijavljen && !z.cl[zsJa.uid];
   openHomeSheet(sheetHead('„'+escapeHtml(f.naziv)+'“ '+(ids.length > 1 ? 'koristite zajedno' : 'je zajednički'))+
     (!zsPrijavljen || drugaciji ? zsRed(drugaciji ? 'Prijavi se nalogom kojim deliš ovaj spisak' : 'Prijavi se Google nalogom', 'dok nisi prijavljen, izmene se čuvaju samo na telefonu', 'zsPonovo(\''+fid+'\')') : '')+
-    ids.map(u=>{ const ti = zsJa && u===zsJa.uid, ime = escapeHtml(z.cl[u]||'Neko')+(ti ? ' (ti)' : ''), op = u===z.vl ? 'vlasnik spiska' : 'dodaje, menja i štiklira';
+    zsStanjeHtml(f)+ids.map(u=>{ const ti = zsJa && u===zsJa.uid, ime = escapeHtml(z.cl[u]||'Neko')+(ti ? ' (ti)' : ''), op = u===z.vl ? 'vlasnik spiska' : 'dodaje, menja i štiklira';
       return moj && !ti ? zsRed(ime, op+' · dodirni da ukloniš', 'zsUkloni(\''+fid+'\',\''+escapeHtml(u)+'\')') : '<div class="hs-row zs-clan"><span class="so-t">'+ime+'<small class="hs-small">'+op+'</small></span></div>'; }).join('')+
     (moj ? zsRed(ids.length > 1 ? 'Pozovi još nekoga' : 'Pozovi', 'pošalji link ili pokaži kod', 'zsPozovi(\''+fid+'\')') : '')+
     zsRed('Pošalji kao tekst', 'običan spisak u poruci', 'closeHomeSheet(); shareList()')+
@@ -2762,11 +2790,12 @@ function zsPrihvati(){ return zsRadnja('Povezivanje', async ()=>{
 function zsStart(){
   const q = new URLSearchParams(location.search);
   if(q.get('poziv')){ zsPoz = { t: q.get('poziv').slice(0,60), od: (q.get('od')||'').slice(0,40), spisak: (q.get('spisak')||'').slice(0,80) }; history.replaceState(null, '', location.pathname); zsPozivEkranGost(); }
+  if(zsDeljene().length) setTimeout(zsCrtaj, 26000);
   if(zsPoz || zsDeljene().length) zsUcitaj().catch(e=>{ logError('zajednicki', 'učitavanje: '+(e.message||e)); });
   if(!zsPoz) aiPonuda();   /* v31: odmah, ne posle 2,5 s */
 }
-window.addEventListener('online', ()=>{ if(zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
+window.addEventListener('online', ()=>zsProveri(true)); window.addEventListener('offline', zsCrtaj);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) zsProveri(); });
 
 /* ---------- v21: SLIKE — album + slika na pločici (Zoran 22.12.) ----------
    Album je mesto gde slike STOJE; stavka samo pokazuje na sliku (`it.slika` = id), pa se slika i dalje lista u albumu.
@@ -2775,7 +2804,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && zsDel
    Brisanje slike (potvrda → korpa, v27) skida je sa pločica; brisanje stavke briše i sliku (v22, `slikeCisti`). */
 const SLIKE = new Map();
 const PIC_MAX = 1600, PIC_Q = 0.85, PIC_TH = 360;   /* PIC_TH = KRAĆA strana umanjene slike (v23): visok snimak ekrana je ranije bio širok ~110 px i mutan na pločici */
-let slikeSpremne = null;
+let slikeSpremne = null, slikeBaza = null;   /* slikeBaza: samo učitane slike; slikeSpremne: i praćena fascikla (može dugo) */
 const Slike = (()=>{
   let _p = null;
   const open = ()=>{ if(_p) return _p;
@@ -4468,7 +4497,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 35; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 36; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -5437,7 +5466,7 @@ applyTheme(getTheme());
 loadItems(); loadFolders();
 buildEntryBar();
 render();
-slikeSpremne = Slike.ucitaj().then(async (ok)=>{ slikeUcitane = ok; await slikeCisti(); render(); await primiPodeljeno(); await pfUcitaj(); render(); await pfProveri(); thumbObnovi(); });
+slikeBaza = Slike.ucitaj(); slikeSpremne = slikeBaza.then(async (ok)=>{ slikeUcitane = ok; await slikeCisti(); render(); await primiPodeljeno(); await pfUcitaj(); render(); await pfProveri(); thumbObnovi(); });
 trashPurgeExpired();
 zsStart(); kdUskoro(5000);
 /* v11 (Zoran 16.12.): prečica aplikacije „Nova beleška“ (manifest shortcuts, ?nova=1) — odmah prazna beleška, kursor u polju.
