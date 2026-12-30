@@ -5,6 +5,7 @@
    - Nema sačuvane kopije → mreža; nema mreže → sačuvana kopija.
    Nova verzija sw.js (novi CACHE_NAME) pri instalaciji uzima sveže fajlove mimo HTTP keša (cache:'reload'). */
 const CACHE_NAME = 'nab-cache-v34';
+const IZD = 'nab-izdvoji-1';
 const PREFIKS = 'nab-cache-';   // activate briše samo keš ove aplikacije
 const FILES_TO_CACHE = [
   './',
@@ -32,7 +33,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith(PREFIKS) && k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => (k.startsWith(PREFIKS) && k !== CACHE_NAME) || (k.startsWith('nab-izdvoji-') && k !== IZD)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -84,6 +85,15 @@ self.addEventListener('fetch', (event) => {
         return saMreze(req, STRANA);
       })
     );
+    return;
+  }
+
+  // alat za Izdvoji (oko 8 MB, v34): svoj keš koji nova verzija aplikacije NE briše; menja se samo sa IZD
+  if (url.pathname.includes('/izdvoji/')) {
+    event.respondWith(caches.open(IZD).then((c) => c.match(req.url).then((h) => h || fetch(req).then((r) => {
+      if (r.ok) event.waitUntil(c.put(req.url, r.clone()).catch(() => {}));
+      return r;
+    }))));
     return;
   }
 
