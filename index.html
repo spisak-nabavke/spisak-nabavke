@@ -973,15 +973,21 @@ body.selecting .list-area{ padding-bottom:110px; }
 .st-form .st-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 /* v28: ceo obrazac staje na ekran — donji red je jedan nizak red, grupe se listaju u stranu */
 .st-form .ff-head{ padding-top:calc(9px + env(safe-area-inset-top,0px)); padding-bottom:8px; } .st-form .ff-body{ padding-top:10px; padding-bottom:4px; } .st-form .field{ margin-bottom:10px; } .st-form .ff-body > .field:last-child{ margin-bottom:0; } .st-form .gr-chips{ margin-top:8px; }
-.st-form .st-sp{ justify-content:flex-start; gap:12px; } .st-sp label{ flex:none; } .st-sp .cd-fold{ flex:0 1 auto; height:42px; padding:0 14px; gap:8px; font-size:calc(15.5px * var(--fs,1)); background:var(--bg-elevated); } .st-sp .cd-fold b{ flex:none; margin-left:4px; color:var(--amber); font-weight:700; font-size:calc(13.5px * var(--fs,1)); }
 .st-form .ff-foot.cd-foot{ gap:10px; padding:9px 14px calc(10px + env(safe-area-inset-bottom)); } .st-form .cd-foot .home-sq{ flex:1 1 0; width:auto; max-width:none; height:46px; flex-direction:row; align-items:center; justify-content:center; gap:7px; padding:0 8px; box-sizing:border-box; border-radius:999px; border:1px solid var(--line); background:var(--bg-elevated); color:var(--text); font-size:calc(15px * var(--fs,1)); font-weight:700; white-space:nowrap; }
 .st-form .cd-foot .home-sq .sq-box{ display:inline; width:auto; height:auto; border:0 !important; background:none !important; box-shadow:none !important; outline:none !important; padding:0; color:inherit; font-size:calc(16px * var(--fs,1)); } .st-form .cd-foot .home-sq .sq-box::before, .st-form .cd-foot .home-sq .sq-box::after{ display:none !important; }
 .st-form .cd-foot .cd-save{ flex-grow:1.35; background:var(--green-deep); border-color:var(--green-deep); color:var(--on-accent); } .st-form .cd-foot .cd-delsq{ color:var(--coral); border-color:var(--coral-line); background:transparent; }
-.st-kup{ display:flex; align-items:center; gap:10px; width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--bg-elevated); color:var(--text); font-size:calc(15.5px * var(--fs,1)); font-family:inherit; cursor:pointer; text-align:left; }
-.st-kup .buy-chk{ width:28px; height:28px; }
-.st-kup.on .buy-chk{ background:var(--green-deep); border-color:var(--green-deep); }
-[data-theme="ponoc"] .st-kup.on .buy-chk{ background:var(--g-grad); border-color:transparent; }
-.cd-meta2{ font-size:calc(12px * var(--fs,1)); color:var(--text-dim); margin:4px 2px 0; }
+/* v31 (Zoran 30.12.): obrazac stavke — ikonice gore, slika sa opcijama u drugom redu, količina + meni, okvir oko Grupe, Napomena poslednja */
+.st-form .ff-head{ gap:4px; padding-left:8px; } .st-form .ff-head .st-h{ flex:1 0 auto; white-space:nowrap; } .st-dat{ flex:0 1 auto; min-width:0; text-align:right; font-size:calc(12.5px * var(--fs,1)); color:var(--text-dim); }
+.st-sq{ display:flex; gap:8px; margin:0 0 12px; } .st-sq .home-sq{ flex:1 1 0; width:auto; min-width:0; } .st-sq .home-sq > span:last-child{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-pic{ margin:0 0 12px; padding:10px; border:1.5px solid var(--line); border-radius:16px; } .st-pic:empty{ display:none; } .st-pic .fs-row .st-sq{ flex:1; margin:0; }
+.kol-red{ position:relative; display:flex; gap:8px; align-items:flex-start; } .kol-red textarea{ flex:1; min-width:0; }
+.kol-dd{ flex:none; min-height:48px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg-elevated); color:var(--text); font-family:inherit; font-size:calc(15px * var(--fs,1)); } .kol-dd.on{ border-color:var(--green); box-shadow:0 0 0 1px var(--green); }
+.kol-meni{ position:absolute; right:0; top:calc(100% + 6px); z-index:9; width:min(280px,100%); display:grid; grid-template-columns:1fr 1fr; padding:8px 0; border:1px solid var(--line); border-radius:14px; background:var(--bg-card); box-shadow:0 12px 32px rgba(0,0,0,.35); }
+.kol-meni > div + div{ border-left:1px solid var(--line); } .kol-meni b{ display:block; padding:4px 16px 8px; font-size:calc(13px * var(--fs,1)); color:var(--text-dim); }
+.kol-meni button{ display:block; width:100%; min-height:44px; padding:0 16px; text-align:left; border:0; background:none; color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .kol-meni button.on{ color:var(--green); font-weight:700; }
+.st-gr{ border:1.5px solid var(--line); border-radius:16px; padding:8px 12px 12px; } .st-gr .kol-chips{ margin-right:-12px; padding:1px 12px 1px 1px; }
+.st-gh{ display:flex; align-items:center; margin-bottom:4px; } .st-form .st-gh label{ flex:1; margin:0; } .st-gh button{ border:0; background:none; color:var(--amber); font-family:inherit; font-weight:600; font-size:calc(14.5px * var(--fs,1)); padding:8px 2px; }
+#homeSheet ~ .modal-backdrop{ z-index:61; } #grEd p{ font-size:calc(14px * var(--fs,1)); color:var(--text-dim); line-height:1.45; margin:0 0 18px; }
 /* pet kvadrata kao u Troškovima: na uskom ekranu (320 px) se skupe, ne izlaze van ekrana */
 .home-sq-row .home-sq{ flex:1 1 0; width:auto; min-width:0; max-width:62px; }
 .home-sq-row .home-sq .sq-box{ width:min(54px, 100%); aspect-ratio:1; height:auto; }
@@ -1059,8 +1065,7 @@ body.selecting .list-area{ padding-bottom:110px; }
 .rz-cl, .rz-bk{ display:block; width:100%; min-height:52px; border-radius:14px; font-family:inherit; font-size:calc(16px * var(--fs,1)); cursor:pointer; } .rz-cl{ margin-top:24px; border:0; background:var(--green-deep); color:var(--on-accent); font-weight:700; } .rz-bk{ margin-top:10px; border:1.5px solid var(--line); background:none; color:var(--text); }
 .vw-name{ background:none; border:none; color:#fff; font-family:inherit; font-size:17px; font-weight:600; padding:4px; cursor:pointer; } .vw-name i{ color:#aaa; font-weight:400; } .vw-name span{ color:#aaa; }
 .vw-prof{ height:50px; border-radius:999px; border:none; background:#2F6B45; color:#fff; font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; } .vw-prof.na{ background:#242424; color:#9fd3b2; }
-.fs-row{ display:flex; gap:12px; align-items:center; } .fs-img{ flex:none; width:104px; height:104px; object-fit:cover; border-radius:12px; border:1px solid var(--line); background:#fff; } .fs-r{ flex:1; min-width:0; } .fs-st{ display:block; font-size:calc(14px * var(--fs,1)); color:var(--text-dim); margin-bottom:9px; } .fs-bt{ display:flex; flex-wrap:wrap; gap:8px; }
-.fs-b{ display:inline-flex; align-items:center; gap:6px; } .fs-b svg{ width:18px; height:18px; color:var(--amber); }
+.fs-row{ display:flex; gap:12px; align-items:center; } .fs-img{ flex:none; width:92px; height:92px; object-fit:cover; border-radius:12px; border:1px solid var(--line); background:#fff; } .fs-r{ flex:1; min-width:0; } .fs-st{ display:block; font-size:calc(14px * var(--fs,1)); color:var(--text-dim); margin-top:8px; } .fs-st:empty{ display:none; } .fs-bt{ display:flex; flex-wrap:wrap; gap:8px; }
 /* v3: polje za unos kao u Troškovima — zatvoreno jedan red; dok se piše raširi se od zaglavlja do dugmeta */
 .entry-row-input{ position:relative; height:46px; z-index:6; }
 .entry-row-input .entry-input-wrap{ position:absolute; left:0; right:0; bottom:0; height:46px; box-sizing:border-box; align-items:stretch; transition:height .22s cubic-bezier(.2,.8,.2,1), border-radius .22s; }
@@ -1605,6 +1610,7 @@ window.addEventListener('popstate', function(){
   if(suppressPopstateCount>0){ suppressPopstateCount--; return; }
   if(exitConfirmed){ return; }
   const fn = overlayStack.pop();
+  if(fn && fn.cuvar && fn.cuvar()){ pushOverlay(fn); formPitaj(); return; }   /* v31: obrazac sa izmenama ostaje, otvara se pitanje */
   if(fn){ fn(); return; }
   exitTrapArmed = false;
   showExitConfirm();
@@ -2770,33 +2776,33 @@ function slikaNaSpisak(){
 }
 /* nova stavka sa slikom: AI predloži samo prazna polja, čovek potvrdi sa Sačuvaj */
 function stavkaSaSlike(id){ const z = SLIKE.get(id); openItemForm(null, { slika:id, naziv: z ? z.naziv : '' }); slikaAI(); }
-function fSlikaHtml(){
+const SKINI_IC = HI('<path d="M6 6l12 12M18 6L6 18"/>',24);
+function stSq(ic, t, on, id){ return '<button type="button" class="home-sq"'+(id ? ' id="'+id+'"' : '')+' onclick="'+on+'"><span class="sq-box">'+ic+'</span><span>'+t+'</span></button>'; }
+function fSlikaHtml(){   /* drugi red: samo kad slika postoji; dodir na sliku = ceo ekran, kao svuda */
   const th = formDraft && slikaTh(formDraft.slika);
-  return th ? '<div class="fs-row"><img class="fs-img" src="'+th+'" alt="" onclick="openSlika(formDraft.slika)"><div class="fs-r"><span id="fsStatus" class="fs-st"></span><div class="fs-bt">'+
-      '<button type="button" class="gr-chip" onclick="slikaAI(true)">🤖 AI</button>'+'<button type="button" class="gr-chip" onclick="fSlikaSet(\'\')">Skini sliku</button></div></div></div>'
-    : '<div class="gr-chips" style="margin:0"><button type="button" class="gr-chip fs-b" onclick="slikeBiraj(true, x=>fSlikaSet(x[0]))">'+HOME_IC.camera+'Slikaj</button><button type="button" class="gr-chip fs-b" onclick="slikeBiraj(false, x=>fSlikaSet(x[0]))">'+HOME_IC.gallery+'Galerija</button>'+
-      (SLIKE.size ? '<button type="button" class="gr-chip fs-b" onclick="openAlbum(fSlikaSet)">Iz albuma</button>' : '')+'</div>';
+  return th ? '<div class="fs-row"><img class="fs-img" src="'+th+'" alt="Slika" onclick="openSlika(formDraft.slika)"><div class="st-sq">'+
+    stSq(HOME_IC.ai, 'Pročitaj', 'slikaAI(true)')+stSq(SKINI_IC, 'Skini', 'fSlikaSet(\'\')')+'</div></div><span id="fsStatus" class="fs-st"></span>' : '';
 }
 function fSlikaSet(id){ if(!formDraft) return; formDraft.slika = id || ''; const e = document.getElementById('fSlika'); if(e) e.innerHTML = fSlikaHtml(); updateSaveDim(); if(id && !formDraft.naziv.trim()) slikaAI(); }
 async function aiSlikaPoziv(id){
   const m = /^data:([^;]+);base64,(.*)$/s.exec(await shrinkPic(await slikaCela(id), 1024, 0.8)); if(!m) throw new Error('Neispravan format slike.');
   const sys = 'Na slici je proizvod koji korisnik želi da kupi: fotografija ili slika ekrana iz kataloga prodavnice. Ako ih ima više, uzmi GLAVNI (najveći, u sredini). Pročitaj sa slike, ništa ne izmišljaj. '+
-    'Vrati ISKLJUČIVO JSON: {"naziv": kratak naziv na srpskom sa markom ako piše (npr. "Mocarela rendana Milbona"), "pakovanje": veličina pakovanja sa slike (npr. "200 g"), "cena": cena kako piše, sa valutom ako piše, "akcija_do": do kada važi akcija, samo ako piše, "grupa": odeljak prodavnice; ako odgovara neka od postojećih, vrati TAČNO taj naziv}. Prazan string za sve što se ne vidi. Postojeće grupe: '+JSON.stringify(allGroups().slice(0,60))+'.';
+    'Vrati ISKLJUČIVO JSON: {"naziv": kratak naziv na srpskom sa markom ako piše (npr. "Mocarela rendana Milbona"), "pakovanje": veličina pakovanja sa slike (npr. "200 g"), "cena": cena kako piše, sa valutom ako piše, "akcija_do": do kada važi akcija, samo ako piše, "grupa": odeljak prodavnice; ako odgovara neka od postojećih, vrati TAČNO taj naziv}. Prazan string za sve što se ne vidi. Postojeće grupe: '+JSON.stringify(allGroups().slice(0,60))+'. '+grBrisanePrompt();
   const S = { type:'string' }, r = await geminiStructuredRequest(sys, [{ inlineData:{ mimeType:m[1], data:m[2] } }], { type:'object', properties:{ naziv:S, pakovanje:S, cena:S, akcija_do:S, grupa:S }, required:['naziv','pakovanje','cena','akcija_do','grupa'] }, 2000, 40000, 'Slika proizvoda');
-  const t = (k)=>String(r[k]||'').trim(), g = t('grupa');
+  const t = (k)=>String(r[k]||'').trim(), g = grDozvoljena(t('grupa'));
   return { naziv:t('naziv'), napomena:[t('pakovanje'), t('cena') ? 'cena '+t('cena') : '', t('akcija_do') ? 'akcija do '+t('akcija_do') : ''].filter(Boolean).join(' · '), grupa: foldAll(g)===foldAll(GRUPA_OSTALO) ? '' : g };
 }
 /* forma: rucno = dugme 🤖 AI; inače samo ako je prekidač uključen */
 async function slikaAI(rucno){
   if(!formDraft || !formDraft.slika) return; const d = formDraft, id = d.slika, st = (t)=>{ if(formDraft !== d) return; const e = document.getElementById('fsStatus'); if(e) e.textContent = t; };
-  if(!rucno && !slikeAIon()){ st(getApiKey() ? 'Upiši naziv ili dodirni 🤖 AI. Može i bez naziva.' : 'Upiši naziv. Može i bez njega.'); return; }
+  if(!rucno && !slikeAIon()){ st(getApiKey() ? 'Upiši naziv ili dodirni Pročitaj. Može i bez naziva.' : 'Upiši naziv. Može i bez njega.'); return; }
   if(!getApiKey()){ aiNeedKey(()=>slikaAI(true)); return; }
   st('AI čita sliku…');
   try{
     const r = await aiCitajSliku(id); if(formDraft !== d || d.slika !== id) return;
     const put = (f, el)=>{ if(r[f] && !String(d[f]||'').trim()){ d[f] = r[f]; const e = document.getElementById(el); if(e) e.value = r[f]; } };
     put('naziv','fNaziv'); put('napomena','fNap'); put('grupa','fGrupa');
-    grupaChipsSync(); updateSaveDim(); st(r.naziv ? 'Pročitano. Proveri i sačuvaj.' : 'AI nije prepoznao proizvod. Upiši naziv.');
+    grupaChipsSync(true); updateSaveDim(); st(r.naziv ? 'Pročitano. Proveri i sačuvaj.' : 'AI nije prepoznao proizvod. Upiši naziv.');
   }catch(e){ st('AI nije uspeo. Upiši naziv.'); if(rucno) showNote('AI nije uspeo ('+((e && e.message) || e)+').', {warn:true}); }
 }
 /* v22 (Zoran 23.12.): stavka obrisana sa spiska nosi i svoju sliku — slika odmah nestaje iz albuma, a konačno se briše kad i stavka ode
@@ -3159,21 +3165,88 @@ function openItemForm(editId, init){
   renderItemForm();
   if(!formCloseFn){
     formCloseFn = ()=>{ const b = document.getElementById('formBackdrop'); if(b) b.remove(); formDraft = null; formEditId = null; document.body.style.overflow=''; formCloseFn = null; };
+    formCloseFn.cuvar = formMenjan;
     pushOverlay(formCloseFn);
   }
   if(!editId && !init) setTimeout(()=>{ const el = document.getElementById('fNaziv'); if(el) el.focus(); }, 60);
 }
 function updateSaveDim(){ const b = document.getElementById('cdSave'); if(b) b.classList.toggle('dim', !!formEditId && draftKey() === formOrig); }
 /* v20 (Zoran 22.12.): naziv je veliko polje na vrhu, lomi se u redove umesto da beži bočno; česte količine jednim dodirom */
-const KOL_BRZO = ['1 kom','2 kom','3 kom','500 g','1 kg','2 kg','1 l','1 pak'];
-function kolChipsHtml(){ const c = foldAll((formDraft && formDraft.kolicina) || ''); return KOL_BRZO.map(k=>'<button type="button" class="gr-chip'+(foldAll(k)===c?' on':'')+'" onmousedown="event.preventDefault()" onclick="pickKol(\''+k+'\')">'+k+'</button>').join(''); }
-function kolChipsSync(){ const el = document.getElementById('kolChips'); if(el) el.innerHTML = kolChipsHtml(); }
-function pickKol(k){ if(!formDraft) return; const v = foldAll(formDraft.kolicina)===foldAll(k) ? '' : k, inp = document.getElementById('fKol'); if(inp) inp.value = v; updateDraft('kolicina', v); kolChipsSync(); }
-function grupaChipsHtml(){
-  const cur = foldAll((formDraft && formDraft.grupa) || ''), gs = allGroups().slice(0, 10);
-  return gs.map(g=>'<button type="button" class="gr-chip'+(foldAll(g)===cur?' on':'')+'" data-g="'+escapeHtml(g)+'" onmousedown="event.preventDefault()" onclick="pickGrupa(this.dataset.g)">'+escapeHtml(g)+'</button>').join('');
+/* v31: meni pored polja, dve kolone; isti izbor još jednom = prazno */
+const KOL_MENI = [['Komadi',['1 kom','2 kom','3 kom','4 kom','5 kom','1 pak']],['Grami',['100 g','200 g','500 g','1 kg','2 kg','1 l']]];
+let kolFn = null;
+function kolMeni(){
+  if(kolFn){ closeOverlay(kolFn); return; }
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const red = document.querySelector('.kol-red'), dd = document.getElementById('kolDd'); if(!red || !formDraft) return; const c = foldAll(formDraft.kolicina);
+  red.insertAdjacentHTML('beforeend', '<div class="kol-meni" id="kolMeni">'+KOL_MENI.map(k=>'<div><b>'+k[0]+'</b>'+k[1].map(v=>'<button type="button"'+(foldAll(v)===c ? ' class="on"' : '')+' onclick="pickKol(\''+v+'\')">'+v+(foldAll(v)===c ? ' ✓' : '')+'</button>').join('')+'</div>').join('')+'</div>');
+  dd.classList.add('on'); document.getElementById('kolMeni').scrollIntoView({ block:'nearest' });
+  const van = (e)=>{ if(!e.target.closest('.kol-meni, #kolDd') && kolFn){ swallowNextClick(); closeOverlay(kolFn); } };
+  document.addEventListener('pointerdown', van, true);
+  kolFn = ()=>{ kolFn = null; document.removeEventListener('pointerdown', van, true); const m = document.getElementById('kolMeni'); if(m) m.remove(); const d = document.getElementById('kolDd'); if(d) d.classList.remove('on'); };
+  pushOverlay(kolFn);
 }
-function grupaChipsSync(){ const el = document.getElementById('grChips'); if(el) el.innerHTML = grupaChipsHtml(); }
+function pickKol(k){ if(kolFn) closeOverlay(kolFn); if(!formDraft) return; const v = foldAll(formDraft.kolicina)===foldAll(k) ? '' : k, inp = document.getElementById('fKol'); if(inp) inp.value = v; updateDraft('kolicina', v); }
+function grupaChipsHtml(){
+  const cur = foldAll((formDraft && formDraft.grupa) || ''), all = allGroups(), gs = all.slice(0, 10), sel = all.find(g=>foldAll(g)===cur); if(sel && !gs.includes(sel)) gs.push(sel);
+  return gs.map(g=>'<button type="button" class="gr-chip'+(foldAll(g)===cur?' on':'')+'" data-g="'+escapeHtml(g)+'" onmousedown="event.preventDefault()" onclick="if(!grDug) pickGrupa(this.dataset.g)" oncontextmenu="return false" onpointerdown="grDrzi(this.dataset.g)" onpointerup="clearTimeout(grT)" onpointerleave="clearTimeout(grT)" onpointercancel="clearTimeout(grT)">'+escapeHtml(g)+'</button>').join('');
+}
+function grupaChipsSync(pokazi){ const el = document.getElementById('grChips'); if(!el) return; el.innerHTML = grupaChipsHtml(); if(pokazi){ const on = el.querySelector('.on'); if(on) el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - 24); } }
+/* v31 (Zoran 30.12., uzor Troškovi openCatEdit/catReplace): izmena, spajanje i brisanje grupe. Važi na SVIM spiskovima; stavke se nikad ne brišu.
+   settings.grupeBrisane = nazivi koje AI ne sme sam da vrati; važi samo dok grupa ne postoji (izgovorena ili upisana grupa se opet pojavi). */
+let grT = null, grDug = false, grEdFn = null, grEd = '';
+function grDrzi(g){ grDug = false; clearTimeout(grT); grT = setTimeout(()=>{ grDug = true; if(navigator.vibrate) navigator.vibrate(30); swallowNextClick(); setTimeout(()=>{ grDug = false; }, 1300); grupaIzmeni(g); }, 500); }
+function grBroj(g){ const k = foldAll(g); return spisakStavke().filter(it=>foldAll(grupaOf(it))===k).length; }
+function grStavki(n){ const d = n%10, x = n%100; return n+' '+(d===1 && x!==11 ? 'stavka' : d>=2 && d<=4 && (x<12 || x>14) ? 'stavke' : 'stavki'); }
+function grupeProzor(){
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const gs = allGroups();
+  openHomeSheet(sheetHead('Grupe')+(gs.length ? '<div class="fo-hint">Dodirni grupu da joj promeniš naziv ili da je obrišeš.</div>'+
+    gs.map(g=>{ const n = grBroj(g); return '<button class="hs-row" data-g="'+escapeHtml(g)+'" onclick="grupaIzmeni(this.dataset.g)"><span class="so-t">'+escapeHtml(g)+'<small>'+(n ? grStavki(n) : 'prazna')+'</small></span><span class="so-ok">✎</span></button>'; }).join('')
+    : '<div class="fo-hint">Još nema grupa. Upiši naziv u polje Grupa i sačuvaj stavku.</div>'));
+}
+function grupaIzmeni(g){
+  if(grEdFn) return; grEd = g; if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const b = document.createElement('div'); b.className = 'modal-backdrop small-modal'; b.id = 'grEd';
+  b.innerHTML = '<div class="modal" style="border-radius:22px"><h2 class="serif">Izmena grupe</h2><div class="field"><label for="grIn">Naziv grupe</label><textarea rows="1" class="one-line" id="grIn" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">'+escapeHtml(g)+'</textarea></div>'+
+    '<p>Nov naziv dobijaju sve stavke iz ove grupe, na svim spiskovima. Ako upišeš naziv druge grupe, spojiće se u jednu.</p>'+
+    '<div class="modal-actions"><button class="delete-btn" onclick="grupaObrisi()">Obriši</button><button class="cancel-btn" onclick="closeOverlay(grEdFn)">Otkaži</button><button class="save-btn" onclick="grupaSacuvaj()">Sačuvaj</button></div></div>';
+  document.body.appendChild(b); b.addEventListener('click', e=>{ if(e.target===b && grEdFn) closeOverlay(grEdFn); });
+  document.getElementById('grIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); grupaSacuvaj(); } });
+  grEdFn = ()=>{ grEdFn = null; const x = document.getElementById('grEd'); if(x) x.remove(); }; pushOverlay(grEdFn);
+}
+function grupaSacuvaj(){
+  const inp = document.getElementById('grIn'); if(!inp) return; inp.blur();   /* osenčeno polje vrati tekst */
+  const n = inp.value.trim().replace(/\s+/g, ' '), old = grEd; if(!n){ showNote('Upiši naziv grupe.', {warn:true}); return; }
+  if(n===old){ closeOverlay(grEdFn); return; }
+  if(foldAll(n)===foldAll(GRUPA_OSTALO)){ grupaObrisi(); return; }
+  const ima = foldAll(n)!==foldAll(old) && allGroups().find(x=>foldAll(x)===foldAll(n));
+  if(ima) showConfirm('Grupa „'+ima+'“ već postoji. Spojiti „'+old+'“ sa njom?', ()=>grupaZameni(old, ima, 'Spojeno u „'+ima+'“.'), 'Da, spoji');
+  else grupaZameni(old, n, 'Grupa se sada zove „'+n+'“.');
+}
+function grupaObrisi(){
+  const old = grEd, n = grBroj(old);
+  showConfirm('Obrisati grupu „'+old+'“?'+(n ? ' Stavke iz nje ('+n+') ostaju na spisku i prelaze u „Ostalo“.' : ''), ()=>grupaZameni(old, '', 'Obrisana grupa „'+old+'“.'));
+}
+function grupaZameni(old, nov, poruka){   /* sve ili ništa: stavke, pa podešavanja */
+  const k = foldAll(old), je = (g)=>foldAll(g||'')===k, L = spisakStavke(), pre = JSON.stringify(L), preS = JSON.stringify(settings), now = new Date().toISOString(), spaja = !nov || foldAll(nov)!==k && allGroups().some(x=>foldAll(x)===foldAll(nov));
+  const cista = !!formDraft && draftKey()===formOrig;
+  L.forEach(it=>{ if(!je(it.grupa)) return; if(nov) it.grupa = nov; else delete it.grupa; if(spaja) delete it.gord; it.updatedAt = now; });
+  const jed = (a)=>{ const v = {}; return a.map(g=>je(g) ? nov : g).filter(g=>{ const f = foldAll(g||''); if(!f || v[f]) return false; v[f] = 1; return true; }); };
+  settings.grupeDod = jed(settings.grupeDod||[]);
+  const R = {}; Object.keys(settings.grupeRed||{}).forEach(q=>{ R[q] = jed(settings.grupeRed[q]||[]); }); settings.grupeRed = R;
+  const M = {}; Object.keys(settings.mesta||{}).forEach(q=>{ M[q] = {}; Object.keys(settings.mesta[q]||{}).forEach(a=>{ const v = settings.mesta[q][a]; if(!Array.isArray(v) || !je(v[0])) M[q][a] = v; else if(nov) M[q][a] = [nov, spaja ? null : v[1]]; }); }); settings.mesta = M;
+  settings.grupeBrisane = (settings.grupeBrisane||[]).filter(g=>!je(g) && foldAll(g)!==foldAll(nov)).concat(foldAll(nov)===k ? [] : [old]).slice(-60);
+  if(!persistChecked('nab:items', JSON.stringify(L)) || !persistSettings()){ L.splice(0, L.length, ...JSON.parse(pre)); settings = JSON.parse(preS); persistChecked('nab:items', pre); return; }
+  setTrash(getTrash().map(x=>{ if(x.item && je(x.item.grupa)){ if(nov) x.item.grupa = nov; else delete x.item.grupa; } return x; }));   /* vraćena iz korpe ne sme da oživi staru grupu */
+  if(formDraft && je(formDraft.grupa)){ formDraft.grupa = nov; const e = document.getElementById('fGrupa'); if(e) e.value = nov; if(cista) formOrig = draftKey(); }
+  if(grEdFn) closeOverlay(grEdFn); render(); grupaChipsSync(true); updateSaveDim(); if(document.getElementById('homeSheet')) grupeProzor(); showNote(poruka);
+}
+function grBrisane(){ const ima = new Set(allGroups().map(foldAll)); return (settings.grupeBrisane||[]).filter(g=>!ima.has(foldAll(g))); }
+function grBrisanePrompt(){ const b = grBrisane(); return b.length ? 'Grupe koje je korisnik OBRISAO: '+JSON.stringify(b)+' — ne koristi ih, izaberi drugu; dozvoljene su samo ako ih je korisnik sada izričito izgovorio. ' : ''; }
+/* AI ipak vrati obrisanu grupu → „Ostalo“, osim ako je izgovorena (poredi se početak reči zbog padeža) */
+function grDozvoljena(g, receno){ if(!g || !grBrisane().some(b=>foldAll(b)===foldAll(g))) return g || ''; const t = foldAll(receno||''), r = foldAll(g).split(/\s+/).filter(w=>w.length > 2);
+  return t && r.length && r.every(w=>t.includes(w.slice(0, Math.max(3, w.length-2)))) ? g : ''; }
 function pickGrupa(g){ if(!formDraft) return; const inp = document.getElementById('fGrupa'); if(inp) inp.value = g; updateDraft('grupa', g); grupaChipsSync(); }
 function updateDraft(field, value){ formDraft[field] = value; updateSaveDim(); }
 function renderItemForm(){
@@ -3183,22 +3256,16 @@ function renderItemForm(){
   const it = formEditId ? getItem(formEditId) : null;
   const TA = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
   b.innerHTML = '<div class="modal form-full st-form">'+
-    '<div class="ff-head">'+
-    '<h2 class="serif st-h">'+(formEditId ? 'Izmena stavke' : 'Nova stavka')+'</h2>'+
-    '<button class="modal-close-x" onclick="closeItemForm()" aria-label="Zatvori">✕</button></div>'+
+    '<div class="ff-head"><button type="button" class="hs-back" onclick="formNazad()" aria-label="Nazad">'+HOME_IC.back+'</button>'+
+    '<h2 class="serif st-h">'+(formEditId ? 'Izmena stavke' : 'Nova stavka')+'</h2>'+(it && it.createdAt ? '<span class="st-dat">Upisano '+fmtDatum(it.createdAt)+'</span>' : '')+'</div>'+
     '<div class="ff-body cd-body">'+
-    '<div class="field st-row st-sp"><label style="margin:0">Spisak</label>'+cdFoldHtml()+'</div>'+
-    (formDraft.slika ? '<div class="field" id="fSlika">'+fSlikaHtml()+'</div>' : '')+
+    '<div class="st-sq">'+stSq(HOME_IC.camera, 'Slikaj', 'slikeBiraj(true, x=&gt;fSlikaSet(x[0]))')+stSq(HOME_IC.gallery, 'Galerija', 'slikeBiraj(false, x=&gt;fSlikaSet(x[0]))')+stSq(RZV_IC, 'Album', 'openAlbum(fSlikaSet)')+cdFoldHtml()+'</div>'+
+    '<div class="st-pic" id="fSlika">'+fSlikaHtml()+'</div>'+
     '<div class="field"><label for="fNaziv">Naziv artikla</label><textarea rows="1" class="one-line st-naziv" id="fNaziv" '+TA+' enterkeyhint="next" oninput="updateDraft(\'naziv\',this.value)" placeholder="Šta treba kupiti">'+escapeHtml(formDraft.naziv)+'</textarea></div>'+
-    '<div class="field"><label for="fKol">Količina (sa jedinicom: kg, l, kom…)</label><textarea rows="1" wrap="off" class="one-line" id="fKol" '+TA+' enterkeyhint="next" oninput="updateDraft(\'kolicina\',this.value); kolChipsSync()">'+escapeHtml(formDraft.kolicina)+'</textarea>'+
-      '<div class="gr-chips kol-chips" id="kolChips">'+kolChipsHtml()+'</div></div>'+
-    '<div class="field"><label for="fNap">Napomena (marka, veličina, „ako nema, uzmi…“)</label><textarea id="fNap" class="one-line" rows="1" '+TA+' enterkeyhint="done" oninput="updateDraft(\'napomena\',this.value)">'+escapeHtml(formDraft.napomena)+'</textarea></div>'+
-    '<div class="field"><label for="fGrupa">Grupa (odeljak u prodavnici; prazno = Ostalo)</label><textarea rows="1" wrap="off" class="one-line" id="fGrupa" '+TA+' enterkeyhint="done" oninput="updateDraft(\'grupa\',this.value); grupaChipsSync()">'+escapeHtml(formDraft.grupa||'')+'</textarea>'+
+    '<div class="field"><label for="fKol">Količina</label><div class="kol-red"><textarea rows="1" class="one-line" id="fKol" '+TA+' enterkeyhint="next" oninput="updateDraft(\'kolicina\',this.value)">'+escapeHtml(formDraft.kolicina)+'</textarea><button type="button" class="kol-dd" id="kolDd" onclick="kolMeni()">Izaberi ▾</button></div></div>'+
+    '<div class="field st-gr"><div class="st-gh"><label for="fGrupa">Grupa (prazno = Ostalo)</label><button type="button" onclick="grupeProzor()">✎ Izmeni</button></div><textarea rows="1" class="one-line" id="fGrupa" '+TA+' enterkeyhint="next" oninput="updateDraft(\'grupa\',this.value); grupaChipsSync()">'+escapeHtml(formDraft.grupa||'')+'</textarea>'+
       '<div class="gr-chips kol-chips" id="grChips">'+grupaChipsHtml()+'</div></div>'+
-    (formDraft.slika ? '' : '<div class="field"><label>Slika</label><div id="fSlika">'+fSlikaHtml()+'</div></div>')+
-    
-    (it ? '<div class="field"><button type="button" class="st-kup'+(formDraft.kupljeno?' on':'')+'" id="fKup" onclick="toggleDraftKup()"><span class="buy-chk">'+(formDraft.kupljeno?CHK_SVG:'')+'</span><span>Kupljeno</span></button>'+
-      '<div class="cd-meta2">Upisano '+fmtDatum(it.createdAt)+(it.kupljeno && it.kupljenoAt ? ' · kupljeno '+fmtDatum(it.kupljenoAt) : '')+'</div></div>' : '')+
+    '<div class="field"><label for="fNap">Napomena</label><textarea id="fNap" class="one-line" rows="1" '+TA+' enterkeyhint="done" oninput="updateDraft(\'napomena\',this.value)">'+escapeHtml(formDraft.napomena)+'</textarea></div>'+
     '</div>'+
     '<div class="modal-actions ff-foot cd-foot">'+
     (formEditId ? '<button class="home-sq cd-delsq" onclick="confirmDeleteItem(\''+formEditId+'\')"><span class="sq-box">🗑</span>Obriši</button>' : '')+
@@ -3208,18 +3275,27 @@ function renderItemForm(){
   if(isNew){
     document.body.appendChild(b);
     document.body.style.overflow='hidden';
-    b.addEventListener('click',(e)=>{ if(e.target===b) closeItemForm(); });
+    b.addEventListener('click',(e)=>{ if(e.target===b) formNazad(); });
   }
-  const n = document.getElementById('fNaziv'), k = document.getElementById('fKol'), p = document.getElementById('fNap');
-  wireBackspace(n, null); wireBackspace(k, n); wireBackspace(p, k);
+  const n = document.getElementById('fNaziv'), k = document.getElementById('fKol'), g = document.getElementById('fGrupa'), p = document.getElementById('fNap');
+  wireBackspace(n, null); wireBackspace(k, n); wireBackspace(g, k); wireBackspace(p, g); grupaChipsSync(true);
   /* Enter = sledeće polje, poslednje: Sačuvaj */
   n.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); k.focus(); } });
-  k.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); p.focus(); } });
+  k.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); g.focus(); } });
+  g.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); p.focus(); } });
   p.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); p.blur(); saveItemForm(); } });
   updateSaveDim();
 }
-function toggleDraftKup(){ formDraft.kupljeno = !formDraft.kupljeno; const b = document.getElementById('fKup');
-  if(b){ b.classList.toggle('on', formDraft.kupljeno); b.querySelector('.buy-chk').innerHTML = formDraft.kupljeno ? CHK_SVG : ''; } updateSaveDim(); }
+/* v31: ‹ i „nazad“ telefona sa nesačuvanim izmenama → pitanje; „Otkaži“ odbacuje odmah. Nazad na pitanju = obrazac ostaje. */
+let formPitFn = null;
+function formMenjan(){ const a = document.activeElement; if(a && a.blur && a.closest && a.closest('#formBackdrop')) a.blur(); return !!formDraft && draftKey() !== formOrig; }
+function formNazad(){ if(formMenjan()) formPitaj(); else closeItemForm(); }
+function formPitaj(){
+  if(formPitFn) return; const b = document.createElement('div'); b.className = 'modal-backdrop'; b.id = 'formPit';
+  b.innerHTML = '<div class="modal" style="border-radius:22px"><h2 class="serif">'+(formEditId ? 'Sačuvati izmene?' : 'Sačuvati stavku?')+'</h2><div class="modal-actions"><button class="delete-btn" onclick="closeOverlay(formPitFn); closeItemForm()">Odbaci</button><button class="save-btn" onclick="closeOverlay(formPitFn); saveItemForm()">Sačuvaj</button></div></div>';
+  document.body.appendChild(b); b.addEventListener('click', e=>{ if(e.target===b && formPitFn) closeOverlay(formPitFn); });
+  formPitFn = ()=>{ formPitFn = null; const x = document.getElementById('formPit'); if(x) x.remove(); }; pushOverlay(formPitFn);
+}
 function closeItemForm(){ if(formCloseFn){ closeOverlay(formCloseFn); formCloseFn = null; } }
 function saveItemForm(){
   if(!formDraft) return;
@@ -3394,7 +3470,7 @@ async function callGeminiForStavke(rawText){
     '"kolicina": količina sa jedinicom kako je rečena, skraćeno (npr. "2 kg", "1 l", "4 kom", "3 pak"); prazan string ako nije rečena, '+
     '"napomena": dodatni rečeni detalji (marka, vrsta, "ako nema, uzmi…"); prazan string ako nema, '+
     '"grupa": odeljak prodavnice ili vrsta robe za grupisanje na spisku, kratko i opšte (npr. "Voće i povrće", "Mlečni proizvodi", "Meso", "Hleb i peciva", "Hemija", "Pića", "Auto delovi"); ako odgovara neka od postojećih grupa, vrati TAČNO taj naziv}]}. '+
-    'Reči kao "kupi", "treba mi", "uzmi" nisu stavke. Ne izmišljaj ništa što nije rečeno. '+
+    'Reči kao "kupi", "treba mi", "uzmi" nisu stavke. Ne izmišljaj ništa što nije rečeno. '+grBrisanePrompt()+
     (curFolder() ? 'Fascikle: [] (upisuje se samo u otvoreni spisak; "fascikla" je uvek prazan string). ' : 'Fascikle: '+JSON.stringify(folders.map(f=>f.naziv))+'. ')+
     'Postojeće grupe: '+JSON.stringify(allGroups().slice(0,60))+'. '+
     'Stavke na otvorenom spisku: '+JSON.stringify(scopeItems().slice(0,200).map(i=>i.naziv+' ('+grupaOf(i)+')'))+'. '+
@@ -3402,7 +3478,7 @@ async function callGeminiForStavke(rawText){
   const schema = { type:'object', properties:{ fascikla:{ type:'string' }, stavke:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, kolicina:{ type:'string' }, napomena:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','kolicina','napomena','grupa'] } }, akcija:{ type:'string' }, nova_grupa:{ type:'string' }, promene:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','grupa'] } } }, required:['akcija','nova_grupa','fascikla','stavke','promene'] };
   const result = await geminiStructuredRequest(sys, [{ text: rawText }], schema, 6000, 30000, 'Glas/tekst: '+rawText.slice(0,40));
   const fn = String(result.fascikla||'').trim(), f = fn ? folders.find(x=>foldAll(x.naziv)===foldAll(fn)) : null;
-  const stavke = (Array.isArray(result.stavke) ? result.stavke : []).map(s=>({ naziv: String(s.naziv||'').trim(), kolicina: String(s.kolicina||'').trim(), napomena: String(s.napomena||'').trim(), grupa: String(s.grupa||'').trim() })).filter(s=>s.naziv);
+  const stavke = (Array.isArray(result.stavke) ? result.stavke : []).map(s=>({ naziv: String(s.naziv||'').trim(), kolicina: String(s.kolicina||'').trim(), napomena: String(s.napomena||'').trim(), grupa: grDozvoljena(String(s.grupa||'').trim(), rawText) })).filter(s=>s.naziv);
   const akcija = String(result.akcija||'dodaj').trim().toLowerCase();
   const promene = (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: String(x.grupa||'').trim() })).filter(x=>x.naziv && x.grupa);
   return { folder: f ? f.id : '', stavke: stavke, akcija: akcija, promene: promene, novaGrupa: String(result.nova_grupa||'').trim() };
@@ -3468,11 +3544,11 @@ async function razvrstaj(){
 async function callGeminiRazvrstaj(pool){
   const names = Array.from(new Set(pool.map(i=>i.naziv)));
   const sys = ('Ovo su stavke sa spiska za kupovinu/nabavku bez grupe: '+JSON.stringify(names)+'. Za svaku odredi grupu za grupisanje na spisku: odeljak prodavnice ili vrsta robe, kratko i opšte '+
-    '(npr. "Voće i povrće", "Mlečni proizvodi", "Meso", "Hleb i peciva", "Hemija", "Pića", "Auto delovi"). Postojeće grupe: ')+JSON.stringify(allGroups().slice(0,60))+' — ako neka odgovara, vrati TAČNO taj naziv. '+
+    '(npr. "Voće i povrće", "Mlečni proizvodi", "Meso", "Hleb i peciva", "Hemija", "Pića", "Auto delovi"). Postojeće grupe: ')+JSON.stringify(allGroups().slice(0,60))+' — ako neka odgovara, vrati TAČNO taj naziv. '+grBrisanePrompt()+
     'Vrati ISKLJUČIVO JSON objekat {"promene": [{"naziv": TAČAN naziv iz liste, "grupa": grupa}]}, za svaku stavku iz liste.';
   const schema = { type:'object', properties:{ promene:{ type:'array', items:{ type:'object', properties:{ naziv:{ type:'string' }, grupa:{ type:'string' } }, required:['naziv','grupa'] } } }, required:['promene'] };
   const result = await geminiStructuredRequest(sys, [{ text: names.join(', ') }], schema, 3000, 45000, 'Razvrstaj: '+names.length);
-  return (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: String(x.grupa||'').trim() })).filter(x=>x.naziv && x.grupa);
+  return (Array.isArray(result.promene) ? result.promene : []).map(x=>({ naziv: String(x.naziv||'').trim(), grupa: grDozvoljena(String(x.grupa||'').trim()) })).filter(x=>x.naziv && x.grupa);
 }
 /* ---------- v7: BELEŽNICA — otvaranje, unos (AI: zadatak / posetnik / informacija) ---------- */
 const BEL_IC = {
@@ -4576,8 +4652,7 @@ function wireBackspace(el, prev){
   el.addEventListener('input', () => { if(pristineArmed.has(el) && el.value !== '') disarmField(el, false); });
 }
 /* v28 (Zoran 26.12.): spisak je prvi red obrasca, uvek vidljiv, i jasno piše da može da se promeni */
-function cdFoldHtml(){ const f = getFolder(formDraft.folder);
-  return '<button type="button" class="cd-fold'+(f ? '' : ' none')+'" id="cdFold" onclick="cdFoldSheet()">'+HI('<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',18)+'<span>'+(f ? escapeHtml(f.naziv) : 'Nije izabran')+'</span><b>'+(f ? 'Promeni' : 'Izaberi')+'</b></button>'; }
+function cdFoldHtml(){ const f = getFolder(formDraft.folder); return stSq(HI('<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',24), f ? escapeHtml(f.naziv) : 'Spisak', 'cdFoldSheet()', 'cdFold'); }
 function cdFoldSheet(){
   if(!formDraft) return;
   openHomeSheet(sheetHead('Spisak')+
@@ -5012,16 +5087,16 @@ function openHelpScreen(){
     { t:'Unos glasom ili tekstom', c:'Polje dole: izgovori (mikrofon na tastaturi) ili ukucaj, npr. „2 kg krompira, mleko i hleb“, pa ➤. AI to razbije na stavke sa količinom i odmah ih upiše u spisak koji je otvoren. Ako kažeš i spisak („za servis 4 ventila“), stavke idu u njega. Bez AI ključa stavke se dele po zarezima, a broj i jedinica na početku postaju količina.' },
     { t:'Kupljeno', c:'Dodir na kružić levo = kupljeno: stavka se precrta i spusti na dno, pod „Kupljeno“. Ponovni dodir je vraća. Dugme „Obriši kupljeno“ na naslovu „Kupljeno“ (ili u kvadratu „Kupljeno“ gore) briše samo kupljeno — ide u korpu, ostalo ostaje. Kvadrat „Kupljeno“ ima još: Vrati sve na spisak (za spisak koji se ponavlja) i Označi sve kao kupljeno.' },
     { t:'Spiskovi (fascikle)', c:'„Fascikla“ gore pravi nov spisak. Čipovi ispod: prvi stoji levo (zakačena fascikla 📌 ili „Sve“), ostali se listaju prstom. Dug pritisak na čip: Zakači na prvo mesto 📌 (stoji levo, da uvek brzo pređeš u nju; aplikacija se i dalje otvara na spisku koji si poslednji gledao), Preimenuj, Promeni redosled, Obriši fasciklu (stavke ostaju). U „Sve“ su stavke grupisane po spiskovima. „Sve“ se može sakriti: Podešavanja → Raspored ekrana; tada je na kraju „Bez fascikle“ ako ima stavki bez spiska.' },
-    { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe.' },
+    { t:'Grupe', c:'AI svakoj stavki odredi grupu (mlečni proizvodi, voće i povrće, hemija…), pa su srodne stavke zajedno. Pogrešnu grupu promeniš u izmeni stavke (upiši je ili dodirni neku od postojećih) ili glasom u polju dole: „mleko i jogurt prebaci u mlečne“ — menja se samo grupa, ništa se ne dodaje. Bez grupe stavka ide u „Ostalo“; Sortiraj → „Razvrstaj (AI)“ (ili izgovori „razvrstaj“) im odredi grupe. Naziv grupe menjaš ili je brišeš preko „✎ Izmeni“ u istom okviru, ili dugim pritiskom na grupu: važi za sve spiskove, a stavke iz obrisane grupe prelaze u „Ostalo“ (AI je više ne predlaže dok je sam ne upišeš ili izgovoriš). Ako upišeš naziv druge grupe, dve se spoje.' },
     { t:'Sortiraj', c:'Kvadrat „Sortiraj“: po grupama, po nazivu, redom unosa ili ručno. Izbor se pamti za svaki spisak. Drži ≡ desno na stavci i prevuci je: u „Po grupama“ možeš i u drugu grupu, a aplikacija pamti to mesto za taj spisak i kad artikal ponovo upišeš; u „Po nazivu“ i „Redom unosa“ spisak posle prevlačenja prelazi na Ručno. Nova grupa glasom: „napravi grupu Roštilj i dodaj ćevape i ugalj“. „Redosled grupa“: poređaj grupe kako obilaziš prodavnicu (svaki spisak ima svoj redosled).' },
-    { t:'Izmena stavke', c:'Dodir na stavku otvara je: naziv, količina, napomena, grupa, spisak i Kupljeno. „Dodaj“ gore pravi stavku ručno.' },
+    { t:'Izmena stavke', c:'Dodir na stavku otvara je: gore Slikaj, Galerija, Album i spisak (dodir ga menja), pa naziv, količina, grupa i napomena. „Izaberi“ pored količine nudi gotove količine. Kad stavka ima sliku: dodir na nju otvara ceo ekran, Pročitaj pusti AI da popuni prazna polja, Skini je uklanja sa stavke. Povratak sa nesačuvanim izmenama prvo pita. „Dodaj“ gore pravi stavku ručno.' },
     { t:'Označavanje više stavki', c:'Dug pritisak na stavku: označavaš više njih, pa dole Kupljeno · Zakači · Premesti u · Izbriši. Zakačene stavke stoje na vrhu spiska, pod „Zakačeno“.' },
     { t:'Beležnica', c:'Prečica: zadrži prst na ikonici aplikacije na telefonu → „Nova beleška“ (možeš je prevući na početni ekran kao posebnu ikonicu). Gore pored zupčanika: ✎ otvara novu belešku (odmah kucaš ili diktiraš), a ikonica beležnice otvara sve beleške (‹ ili korak nazad vraća na spisak). U beležnici: Nova, Pretraži i Fascikla; čipovi fascikli rade kao na spisku (dug pritisak: preimenuj, redosled, obriši). Polje dole i ➤ na početnom ekranu beležnice odmah pravi novu belešku (AI sredi tekst i da naslov). Dug pritisak na belešku: Zakači, Premesti u, Izbriši; prevlačenje ulevo briše u korpu, udesno označi kao urađeno (precrtano, dole) — ponovo udesno vraća. U belešci: diktiraj ili kucaj u polje dole pa ➤ — AI izbaci poštapalice, ispravi reči i interpunkciju i dopiše sređen tekst na kraj beleške (bez naslova sam ga napravi; bez ključa se dopiše kako je izgovoreno; ↶ vraća). Naslov (nije obavezan), tekst beleške možeš i rukom da ispraviš, fascikla (dodir na nju otvara prozor sa svim fasciklama i „Nova fascikla“), Telefon dodaje broj (dodir na broj poziva, ✕ ga uklanja); broj izgovoren u diktatu AI sam doda kao dugme za poziv. Podeli šalje belešku (Viber, WhatsApp…). Posle prve izmene dole su ↶ Poništi i ↷ Vrati. Sačuvaj, ✕ i korak nazad čuvaju belešku.' },
     { t:'Brisanje i korpa', c:'Prevuci stavku udesno → kupljeno (ponovo udesno vraća). Prevuci stavku ulevo → Izbriši. Obrisano čeka u korpi (Podešavanja → Korpa) 30 dana i može da se vrati.' },
     { t:'Podeli', c:'„Pošalji kao tekst“: spisak koji je otvoren ide kao obična poruka u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Uključi AI', c:'Podešavanja → AI obrada. Uputstvo sa slikama vodi kroz pravljenje besplatnog Google ključa u 3 koraka; ključ kopiraš i dodirneš „Nalepi ključ“, a aplikacija ga proveri. Svako na svom telefonu pravi svoj ključ, i kad zajedno koristite spisak.' },
     { t:'Zajednički spisak', c:'Otvori spisak → Podeli → Koristi zajedno sa nekim. Prijaviš se svojim Google nalogom i pošalješ link, ili pokažeš kod koji druga osoba skenira kamerom. Ona se prijavi svojim nalogom i oboje dodajete, menjate i štiklirate isti spisak, sa slikama. Deli se samo taj spisak, ostali i Beležnica ostaju na tvom telefonu. Radi i bez signala: izmene se pošalju kad se veza vrati. Podeli na zajedničkom spisku pokazuje ko ga koristi; tu pozivaš, uklanjaš ili prestaješ da deliš. Ko sam doda stavku, njegovo ime piše ispod nje kod drugih.' },
-    { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš 🤖 AI ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
+    { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš „Pročitaj“ na stavci, 🤖 AI u Razvrstaj, ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
     { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
   ];
