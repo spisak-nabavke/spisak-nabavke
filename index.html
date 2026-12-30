@@ -780,6 +780,8 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 /* v8: dug pritisak na stvar ne označava tekst (Chrome-ov meni Kopiraj/Prevedi) */
 .list-area .med-card, .list-area .grid-card, .fold-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 /* v31 (Zoran 30.12.): dug pritisak na dugme ili natpis ne označava tekst (Chrome je otvarao „Kopirajte / Odaberi sve“); u poljima i Uputstvu ostaje */
+.kd-st{ border:1px solid var(--line); border-radius:16px; background:var(--bg-card); padding:14px 16px; margin:0 0 14px; } .kd-st b{ display:block; font-size:calc(17px * var(--fs,1)); margin-bottom:6px; } .kd-st .ok{ color:var(--green); } .kd-st .bad{ color:var(--coral); } .kd-st small{ display:block; font-size:calc(14px * var(--fs,1)); line-height:1.55; color:var(--text-dim); }
+.kd-dn{ align-items:center; } .kd-dn span{ flex:none; font-size:calc(16px * var(--fs,1)); color:var(--text); } .save-row.kd-dn textarea.one-line{ flex:0 0 auto; width:72px; text-align:center; font-weight:600; } .kd-dn .save-btn{ margin-left:auto; } .kd-tajna{ -webkit-text-security:disc; }
 button, label, h1, h2, h3, .modal, .home-sheet{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input, textarea, #helpBackdrop .modal{ -webkit-user-select:text; user-select:text; }
 .fold-chip.add{ color:var(--text-dim); font-size:calc(20px * var(--fs,1)); font-weight:400; padding:0 14px; }
@@ -1434,6 +1436,179 @@ function applyBackup(backup, safetyMsg){
   render(); slikeUvoz(backup.slike);
   showBanner('Bekap uspešno uvezen.'+(safetyMsg ? ' '+safetyMsg : ''), 'info');
 }
+/* ================= KOPIJA SAMA NA GOOGLE DRIVE (v32, Zoran 30.12.2026. „To je to“; uzor Zakazivanje v128, Troškovi v102) =================
+   Jedna skripta na Zoranovom nalogu za sve veb aplikacije (smernice: alati/kopija-drive), polje `app` = posebna fascikla.
+   Slika = poseban fajl, ime = otisak sadržaja, šalje se jednom; `spisak-<vreme>-<stavki>-<beleški>-<slika>.json` je POSLEDNJI korak, pa prekid nikad ne ostavlja
+   polovičnu kopiju. Čuvaju se sve iz poslednjeg meseca, a najmanje 3. Nema interneta nije greška. Rok = `nab:backupIntervalDays` (isto polje je podsetnik dok Drive nije povezan).
+   `nab:kd*`: Url i Pass samo na ovom telefonu, NIKAD u kopiju ni u dnevnik. text/plain = bez CORS predupita. */
+const KD_APP = 'spisak-nabavke', KD_GDE = 'Kopije aplikacija › Spisak nabavke';
+const KD_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/, KD_SPISAK = /^spisak-(\d+)-(\d+)-(\d+)-(\d+)\.json$/, KD_SLIKA = /^Slike\/([0-9a-f]{64})\.[a-z0-9]{2,5}$/;
+let _kdP = null, _kdProg = null, _kdTm = null, _kdTry = 0, _kdForma = false, _kdStop = false, kdFn = null, slikeUcitane = false;
+function kdGet(k){ const v = lsGet('nab:kd'+k); return v ? v.value : ''; }
+function kdSet(k, v){ if(v) lsSet('nab:kd'+k, String(v)); else try{ localStorage.removeItem('nab:kd'+k); }catch(e){} }
+function kdOn(){ return !!(kdGet('Url') && kdGet('Pass')); }
+function kdPrazno(){ return !(spisakArr().length || beleskeArr().length || SLIKE.size || (BEL ? folderStash : folders).length); }
+function kdErrTxt(e){ return ({ MREZA:'Nema interneta ili odgovora. Pokušaće ponovo sama.', lozinka:'Lozinka nije ispravna.', ADRESA:'Skripta ne odgovara na toj adresi.', app:'Skripta ne poznaje ovu aplikaciju.', velicina:'Slika je prevelika za slanje.', CELO:'Fajl nije stigao ceo.', slike:'Slike nisu učitane. Zatvori i otvori aplikaciju.' })[e] || 'Skripta je javila grešku.'; }
+function kdSifra(m){ return /^(MREZA|lozinka|ADRESA|app|velicina|CELO|slike)$/.test(m) ? m : 'skripta'; }
+function kdDan(d){ const p = n=>String(n).padStart(2,'0'); return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.'; }
+function kdKad(ts){ const d = new Date(+ts), p = n=>String(n).padStart(2,'0'); return (kdDan(d)===kdDan(new Date()) ? 'danas' : kdDan(d))+' u '+p(d.getHours())+':'+p(d.getMinutes()); }
+function kdRok(){ const l = +kdGet('Last') || 0; if(!l) return 0; const d = new Date(l); return new Date(d.getFullYear(), d.getMonth(), d.getDate()+getBackupIntervalDays()).getTime(); }   /* po danima u kalendaru */
+function kdTreba(){ if(!kdOn() || kdPrazno()) return false; const l = +kdGet('Last') || 0; return !!kdGet('Err') || !l || l > Date.now() || Date.now() >= kdRok(); }
+/* crvena traka: prava greška odmah; bez interneta tek kad kopija kasni više od 3 dana */
+function kdKasni(){ if(!kdOn() || !kdGet('Err')) return false; return kdGet('Err') !== 'MREZA' || (kdRok() || +kdGet('Od') || Date.now()) + 3*86400000 < Date.now(); }
+async function kdZovi(o, url, pass){
+  if(navigator.onLine === false) throw new Error('MREZA');
+  const c = new AbortController(), tm = setTimeout(()=>c.abort(), 120000); let tx;
+  try{ tx = await (await fetch(url || kdGet('Url'), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({ lozinka: pass || kdGet('Pass'), app: KD_APP }, o)), credentials:'omit', signal:c.signal })).text(); }
+  catch(e){ throw new Error('MREZA'); } finally{ clearTimeout(tm); }
+  let r; try{ r = JSON.parse(tx); }catch(e){ throw new Error('ADRESA'); }
+  if(!r || r.ok !== true){ if(r && r.opis) logError('Google Drive', String(r.opis)); throw new Error(r && r.greska || 'skripta'); }
+  return r;
+}
+async function kdSha(tx){ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tx)))).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function kdB64(tx){ const b = new TextEncoder().encode(tx); let s = ''; for(let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i+32768)); return { p: btoa(s), n: b.length }; }
+function kdIzB64(p){ const s = atob(p), b = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+async function kdUpisi(ime, tip, podaci, vel){ const r = await kdZovi({ radnja:'upisi', ime, tip, podaci }); if(r.velicina !== vel) throw new Error('CELO'); }
+async function kdStanje(){
+  const r = await kdZovi({ radnja:'spisak' }), s = { ima: new Map(), spisci: [] };
+  (r.fajlovi || []).forEach(([ime, vel])=>{ s.ima.set(ime, vel); const m = KD_SPISAK.exec(ime); if(m && vel > 0) s.spisci.push({ ime, ts:+m[1], n:+m[2], b:+m[3], s:+m[4] }); });
+  s.spisci.sort((a, b)=>b.ts - a.ts); return s;
+}
+async function kdSpisak(ime){ const b = JSON.parse(kdIzB64((await kdZovi({ radnja:'citaj', ime })).podaci)); if(!b || b.app !== KD_APP || !Array.isArray(b.items) || !Array.isArray(b.slike)) throw new Error('oblik'); return b; }
+const _kdOt = new WeakMap();   /* Blob slike → {ime, m, v}: ista slika se u jednoj upotrebi čita samo jednom */
+async function kdKopija(korak){
+  await slikeSpremne; if(!slikeUcitane) throw new Error('slike');
+  if(kdPrazno()) return false;
+  const man = JSON.parse(JSON.stringify(buildBackup())), alb = slikeRed().map(z=>({ id:z.id, naziv:z.naziv||'', ts:z.ts, txt:z.txt }));   /* snimak odmah: izmene tokom slanja idu u sledeću kopiju */
+  const s = await kdStanje(), pend = kdGet('Pend'), trebaju = new Set(), posao = []; man.slike = []; man.format = 2;
+  for(const z of alb){
+    let o = _kdOt.get(z.txt);
+    if(!o){ const u = await z.txt.text(), m = /^data:(image\/([\w+.-]+));base64,/.exec(u); if(!m) continue; const c = u.length - m[0].length;
+      o = { ime:'Slike/'+(await kdSha(u))+'.'+(m[2]==='jpeg' ? 'jpg' : m[2].replace(/\W.*/, '') || 'bin'), m:m[1], v: c/4*3 - (u.endsWith('==') ? 2 : u.endsWith('=') ? 1 : 0) }; _kdOt.set(z.txt, o); }
+    man.slike.push({ id:z.id, naziv:z.naziv, ts:z.ts, f:o.ime, m:o.m });
+    if(trebaju.has(o.ime)) continue; trebaju.add(o.ime);
+    if(s.ima.get(o.ime) === o.v && o.ime !== pend) continue;
+    posao.push({ o, txt:z.txt });
+  }
+  let n = 0; korak(0, posao.length);
+  for(const x of posao){ const u = await x.txt.text(); kdSet('Pend', x.o.ime); await kdUpisi(x.o.ime, x.o.m, u.slice(u.indexOf(',')+1), x.o.v); kdSet('Pend', ''); korak(++n, posao.length); }
+  const zaOt = JSON.parse(JSON.stringify(man)); zaOt.exportedAt = 0; if(zaOt.settings){ delete zaOt.settings.folder; delete zaOt.settings.belFolder; }   /* koji je spisak otvoren nije izmena */
+  const ot = await kdSha(kdGet('Url')+JSON.stringify(zaOt));
+  if(kdGet('Sig') === ot && s.spisci.length && s.spisci[0].ime === kdGet('Spisak')) return true;   /* ništa novo */
+  const nov = { ts:Date.now() }; nov.ime = 'spisak-'+nov.ts+'-'+man.items.length+'-'+man.beleske.length+'-'+man.slike.length+'.json';
+  const k = kdB64(JSON.stringify(man)); await kdUpisi(nov.ime, 'application/json', k.p, k.n);
+  kdSet('Sig', ot); kdSet('Spisak', nov.ime);
+  try{ await kdOcisti(s, nov, trebaju); }catch(e){ console.error('Drive: čišćenje', e); }   /* kopija je gotova; čišćenje sledeći put */
+  return true;
+}
+async function kdOcisti(s, nov, trebaju){
+  const sada = Date.now(), ostaju = [nov].concat(s.spisci).sort((a, b)=>b.ts - a.ts).filter((x, i)=>i < 3 || sada - x.ts <= 31*86400000), ost = new Set(ostaju.map(x=>x.ime));
+  const stari = s.spisci.filter(x=>!ost.has(x.ime)).map(x=>x.ime); if(stari.length) await kdZovi({ radnja:'obrisi', imena:stari });
+  let visak = [...s.ima.keys()].filter(i=>KD_SLIKA.test(i) && !trebaju.has(i));
+  for(const x of ostaju){ if(!visak.length) return; if(x.ime === nov.ime) continue; const drzi = new Set((await kdSpisak(x.ime)).slike.map(p=>p.f)); visak = visak.filter(i=>!drzi.has(i)); }   /* ne može da se pročita → ništa se ne briše */
+  if(visak.length) await kdZovi({ radnja:'obrisi', imena:visak });
+}
+function kdRun(){
+  if(_kdP) return _kdP; if(!kdOn()) return Promise.resolve(false);
+  _kdTry = Date.now(); _kdProg = { n:0, total:0 }; kdOsvezi(); const pre = kdKasni(), url = kdGet('Url'), pass = kdGet('Pass'), isti = ()=>kdGet('Url')===url && kdGet('Pass')===pass;
+  _kdP = (async ()=>{
+    try{ const r = await kdKopija((n, total)=>{ if(!isti()) throw new Error('PREKID'); _kdProg = { n, total }; kdOsvezi(); }); if(r && isti()){ kdSet('Last', Date.now()); kdSet('Err', ''); markBackupDone(); } return !!r; }
+    catch(e){ const m = String((e && e.message) || e); if(m === 'PREKID' || !isti()) return false; if(m !== 'MREZA') logError('Google Drive', m.slice(0, 160)); kdSet('Err', kdSifra(m)); return false; }
+    finally{ _kdP = null; _kdProg = null; if(pre !== kdKasni() || document.querySelector('.backup-reminder-row')) render(); kdOsvezi(); }
+  })();
+  return _kdP;
+}
+function kdUskoro(ms){ clearTimeout(_kdTm); _kdTm = setTimeout(()=>{ if(_kdStop || !kdTreba() || navigator.onLine === false || kdGet('Err') === 'lozinka') return;   /* pogrešna lozinka čeka ispravku */
+  if(Date.now() - _kdTry > (kdGet('Err') && kdGet('Err') !== 'MREZA' ? 600000 : 20000)) kdRun(); }, ms); }
+/* --- ekran --- */
+function kdPloTx(){ if(!kdOn()) return 'Nije uključeno'; if(_kdProg) return _kdProg.total ? 'Šaljem '+_kdProg.n+' / '+_kdProg.total : 'Šaljem…'; const e = kdGet('Err'), l = kdGet('Last'); return e ? (e==='MREZA' ? 'Čeka internet' : 'Kopija nije stigla') : l ? 'Povezano · stigla '+kdKad(l) : 'Povezano · još nije poslata'; }
+function kdStHtml(){
+  const e = kdGet('Err'), l = kdGet('Last'), posl = 'Poslednja: '+(l ? kdKad(l)+', stigla cela' : 'još nije poslata'), rok = kdRok();
+  const x = _kdProg ? ['ok', '⟳ Šaljem'+(_kdProg.total ? ' '+_kdProg.n+' / '+_kdProg.total : '…'), 'Ako zatvoriš aplikaciju, sledeći put nastavlja gde je stala.'] : e ? [e==='MREZA' ? '' : 'bad', e==='MREZA' ? 'Čeka internet' : '! Kopija nije stigla', kdErrTxt(e)+'<br>'+posl]
+    : ['ok', '✓ Povezano', posl+'<br>'+(!l ? (kdPrazno() ? 'Šalje se kad upišeš prvu stavku.' : 'Prva kreće za koji trenutak.') : 'Sledeća: '+(rok > Date.now() ? kdDan(new Date(rok)) : 'kad otvoriš aplikaciju'))+'<br>Na Drive-u: '+KD_GDE];
+  return '<b class="'+x[0]+'">'+x[1]+'</b><small>'+x[2]+'</small>';
+}
+function kdOsvezi(){ const a = document.getElementById('kdSt'); if(a) a.innerHTML = kdStHtml(); const b = document.querySelector('#kdPlo .tile-sub'); if(b) b.textContent = kdPloTx(); const c = document.querySelector('#kdSada .tile-title'); if(c) c.textContent = kdGet('Err') ? 'Pokušaj ponovo' : 'Pošalji sada'; }
+function kdDaniHtml(){ return '<div class="field"><label for="backupIntervalInput">Pravi kopiju</label><div class="save-row kd-dn"><span>na svakih</span><textarea rows="1" class="one-line" id="backupIntervalInput" inputmode="numeric" maxlength="3" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'+getBackupIntervalDays()+'</textarea><span>dana</span><button type="button" class="save-btn save-mini" id="backupIntervalInputSave" disabled>Sačuvaj</button></div><div class="days-err" id="backupIntervalInputErr">Upiši broj od 1 do 365.</div></div>'; }
+function kdTile(id, ic, t, sub, on){ return settingsTile(ic, t, sub, on).replace('<button ', '<button id="'+id+'" '); }
+function kdBodyHtml(){
+  const H = x=>'<div class="field-hint" style="margin:6px 4px 14px;">'+x+'</div>', P = (id, l, c)=>'<div class="field"><label for="'+id+'">'+l+'</label><div class="save-row"><textarea rows="1" class="one-line'+c+'" id="'+id+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="save-btn save-mini" onclick="kdNalepi(\''+id+'\')">Nalepi</button></div></div>';
+  if(!kdOn() || _kdForma) return H('Upisuje se jednom. Adresa i lozinka ostaju samo na ovom telefonu i ne idu u kopiju.')+P('kdUrl', 'Adresa skripte', '')+P('kdPass', 'Lozinka', ' kd-tajna')+(kdOn() ? '' : kdDaniHtml())+
+    '<div class="days-err" id="kdErr"></div><div class="modal-actions"><button type="button" class="save-btn" id="kdGo" onclick="kdPovezi()">Poveži i proveri</button></div>';
+  return '<div class="kd-st" id="kdSt">'+kdStHtml()+'</div>'+kdDaniHtml()+H('Upiši koliko ti odgovara, od 1 do 365. Kreće sama kad otvoriš aplikaciju posle roka. Bez izmena se ne šalje ništa.')+
+    kdTile('kdSada', '🔄', kdGet('Err') ? 'Pokušaj ponovo' : 'Pošalji sada', '', 'kdSada()')+kdTile('kdVr', '↩️', 'Vrati sa Drive-a', 'izaberi kopiju po datumu', 'kdLista()')+
+    kdTile('kdKlj', '🔑', 'Promeni adresu ili lozinku', '', 'kdPromeni()')+kdTile('kdOff', '⏻', 'Isključi', 'kopije na Drive-u ostaju', 'kdIskljuci()');
+}
+function kdCrtaj(){ setSettingsView('Sama na Google Drive', kdBodyHtml()); wireDaysField('backupIntervalInput', getBackupIntervalDays, n=>{ setBackupIntervalDays(n); render(); kdOsvezi(); kdUskoro(1500); }, n=>'Sačuvano: kopija na svakih '+n+' '+daniRec(n)); }
+function kdOtvori(){
+  if(!settingsSubFn || kdFn) return; _kdForma = false; kdCrtaj();
+  kdFn = ()=>{ if(_kdForma && kdOn()){ _kdForma = false; kdCrtaj(); pushOverlay(kdFn); return; } kdFn = null; _kdForma = false; if(document.getElementById('settingsScreen')) backupCrtaj(); };
+  pushOverlay(kdFn);
+}
+function kdOtvoriOdmah(){ openSettings(); openSettingsSub('backup'); kdOtvori(); }
+function kdPromeni(){ _kdForma = true; kdCrtaj(); }
+async function kdNalepi(id){ let t = ''; try{ t = String(await navigator.clipboard.readText()||'').trim(); }catch(e){ showNote('Lepljenje nije uspelo. Drži prst na polju, pa Nalepi.', {warn:true}); return; } const e = document.getElementById(id); if(!t) showNote('Nema ničega za lepljenje.', {warn:true}); else if(e) e.value = t; }
+async function kdPovezi(){
+  const u = document.getElementById('kdUrl'), p = document.getElementById('kdPass'), er = document.getElementById('kdErr'), go = document.getElementById('kdGo'); if(!u || go.disabled) return;
+  const url = u.value.trim(), pass = p.value.replace(/^\s*LOZINKA:\s*/i, '').trim(), say = x=>{ er.textContent = x; er.style.display = x ? 'block' : 'none'; }, dn = document.getElementById('backupIntervalInput');
+  if(!KD_RE.test(url)){ say('Adresa treba da počinje sa https://script.google.com/macros/s/ i da se završi na /exec.'); return; }
+  if(!pass){ say('Nalepi lozinku.'); return; }
+  const dani = dn ? dn.value.trim() : ''; if(dn && !(/^\d+$/.test(dani) && +dani >= 1 && +dani <= 365)){ say('Upiši broj dana od 1 do 365.'); return; }
+  say(''); go.disabled = true; go.textContent = 'Proveravam…';
+  try{ const r = await kdZovi({ radnja:'proba' }, url, pass); if(r.skripta !== 'kopije-aplikacija') throw new Error('TUDJA'); }
+  catch(e){ if(go.isConnected){ go.disabled = false; go.textContent = 'Poveži i proveri'; const m = String(e.message); say(m==='TUDJA' || m==='oblik' ? 'Ovo je skripta druge aplikacije.' : m==='MREZA' ? 'Nema interneta ili odgovora.' : kdErrTxt(m)); } return; }
+  if(!go.isConnected) return;   /* izašao pre odgovora: ništa se ne pamti */
+  if(url !== kdGet('Url')) ['Last','Sig','Spisak','Pend'].forEach(k=>kdSet(k, ''));
+  if(!persistChecked('nab:kdUrl', url) || !persistChecked('nab:kdPass', pass)) return;
+  if(dn) setBackupIntervalDays(+dani); kdSet('Err', ''); kdSet('Od', Date.now()); _kdForma = false; _kdTry = 0; kdCrtaj(); render(); showNote('Google Drive je povezan.'); kdUskoro(500);
+}
+async function kdSada(){ if(kdPrazno()){ showNote('Još nema šta da se pošalje.'); return; } const r = await kdRun(); showNote(r ? 'Kopija je stigla na Drive.' : 'Nije poslato. '+kdErrTxt(kdGet('Err')), r ? undefined : {warn:true}); }
+function kdIskljuci(){ showConfirm('Isključiti kopiju na Google Drive? Kopije koje su već tamo ostaju. Za ponovno uključivanje trebaju adresa i lozinka.', ()=>{ ['Url','Pass','Last','Sig','Spisak','Pend','Err','Od'].forEach(k=>kdSet(k, '')); kdCrtaj(); render(); }, 'Da, isključi'); }
+/* --- vraćanje --- */
+function kdRec(n, a, b, c){ const d = n%10, x = n%100; return n+' '+(d===1 && x!==11 ? a : d>=2 && d<=4 && (x<12 || x>14) ? b : c); }
+function kdOpis(n, b, s){ return kdRec(n, 'stavka', 'stavke', 'stavki')+' · '+kdRec(b, 'beleška', 'beleške', 'beleški')+' · '+kdRec(s, 'slika', 'slike', 'slika'); }
+async function kdLista(){
+  if(_kdStop) return; const pok = x=>{ const e = document.getElementById('kdL'); if(e) e.innerHTML = x; }, H = x=>'<div class="fo-hint">'+escapeHtml(x)+'</div>';
+  openHomeSheet(sheetHead('Vrati sa Drive-a')+'<div id="kdL">'+H('Čitam Google Drive…')+'</div>');
+  try{ const l = (await kdStanje()).spisci; pok(l.length ? H('Pre vraćanja se čuva sadašnje stanje.')+l.map(x=>zsRed(kdKad(x.ts), kdOpis(x.n, x.b, x.s), 'kdVrati(\''+x.ime+'\')')).join('') : H('Na Drive-u još nema kopije.')); }
+  catch(e){ const m = String(e && e.message); pok(H(m==='MREZA' ? 'Nema interneta ili odgovora.' : kdErrTxt(m))); }
+}
+/* zajednički spisak ostaje kakav je sada; kopija starija od deljenja ne sme da raskine vezu */
+function kdDeljeni(b){
+  const F = BEL ? folderStash : folders, L = spisakArr(), z = F.filter(f=>f.zs && f.zs.sid), ids = new Set(z.map(f=>f.id)), sid = new Set(z.map(f=>f.zs.sid)), bez = new Set(F.filter(f=>!f.zs).map(f=>f.id));
+  const van = new Set((b.folders||[]).filter(f=>ids.has(f.id) || (f.zs && sid.has(f.zs.sid))).map(f=>f.id)), moji = L.filter(i=>ids.has(i.folder)), mid = new Set(moji.map(i=>i.id));
+  b.folders = (b.folders||[]).filter(f=>!van.has(f.id)).map(f=>{ if(f.zs && bez.has(f.id)){ f = Object.assign({}, f); delete f.zs; } return f; }).concat(JSON.parse(JSON.stringify(z)));
+  b.items = b.items.filter(i=>!van.has(i.folder) && !mid.has(i.id)).concat(JSON.parse(JSON.stringify(moji)));
+  return b;
+}
+async function kdVrati(ime){
+  if(_kdStop) return; closeHomeSheet(); let b; showNote('Preuzimam kopiju…', {ms:90000});
+  try{ b = await kdSpisak(ime); }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Nema interneta ili odgovora. Ništa nije promenjeno.' : 'Ova kopija ne može da se pročita. Izaberi drugu.', {warn:true}); return; }
+  hideNote(); const kad = kdKad(KD_SPISAK.exec(ime)[1]), prazno = kdPrazno();
+  showConfirm('Zameniti sadašnje podatke kopijom: '+kad+' ('+kdOpis(b.items.length, (b.beleske||[]).length, b.slike.length)+')? '+(prazno ? '' : 'Sadašnje stanje se prvo sačuva na Drive. ')+'Zajednički spiskovi ostaju kakvi su sada.', async ()=>{
+    if(!prazno){ showNote('Čuvam sadašnje stanje…', {ms:120000}); if(_kdP) await _kdP;
+      if(!await kdRun()){ showConfirm('Sadašnje stanje nije sačuvano. '+kdErrTxt(kdGet('Err'))+' Ipak vratiti kopiju? Sadašnji podaci biće izgubljeni.', ()=>kdVratiRad(b), 'Ipak vrati'); return; } }
+    kdVratiRad(b);
+  }, 'Da, vrati');
+}
+async function kdVratiRad(b){   /* prvo se sve slike preuzmu, pa se tek onda nešto menja; prekid interneta = ništa nije promenjeno */
+  if(_kdStop) return; _kdStop = true; showNote('Vraćam kopiju…', {ms:300000});
+  try{
+    const ovde = new Map(); for(const z of SLIKE.values()){ const u = await z.txt.text(); ovde.set(await kdSha(u), u); }
+    const nove = []; let fali = 0, n = 0;
+    for(const p of b.slike){ const h = (KD_SLIKA.exec(p.f||'')||[])[1]; let u = h && ovde.get(h); n++;
+      if(h && !u) try{ const pre = 'data:'+p.m+';base64,'+(await kdZovi({ radnja:'citaj', ime:p.f })).podaci; if(await kdSha(pre) === h) u = pre; }catch(e){ if(String(e && e.message)==='MREZA') throw e; }
+      if(u) nove.push({ id:String(p.id), naziv:String(p.naziv||''), ts:+p.ts||Date.now(), txt:new Blob([u], {type:'text/plain'}) }); else fali++;
+      if(n%10===0) showNote('Vraćam kopiju… slika '+n+' / '+b.slike.length, {ms:300000}); }
+    for(const z of nove){ try{ const th = await thumbPic(await z.txt.text()); if(!await Slike.upisi(Object.assign(z, { th, ot:1 }))) fali++; }catch(e){ fali++; } }
+    const x = kdDeljeni(b); delete x.slike; applyBackup(x);
+    if(fali) showNote('Podaci su vraćeni, ali '+kdRec(fali, 'slika nije mogla', 'slike nisu mogle', 'slika nije moglo')+' da se vrati.', {warn:true}); else showNote('Kopija je vraćena.');
+  }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Internet je prekinut. Ništa nije promenjeno.' : 'Vraćanje nije uspelo.', {warn:true}); }
+  finally{ _kdStop = false; }
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) kdUskoro(3000); });
+window.addEventListener('online', ()=>kdUskoro(3000));
+
 function getBackupIntervalDays(){
   const v = lsGet('nab:backupIntervalDays');
   const n = v ? parseInt(v.value) : NaN;
@@ -1452,6 +1627,7 @@ function lastBackupDisplay(){
   return String(last.getDate()).padStart(2,'0')+'.'+String(last.getMonth()+1).padStart(2,'0')+'.'+last.getFullYear()+'.';
 }
 function backupReminderHtml(){
+  if(kdOn()) return kdKasni() ? '<div class="backup-reminder-row"><span>Kopija ne stiže na Google Drive.</span><button onclick="kdOtvoriOdmah()">pogledaj</button></div>' : '';
   const last = getLastBackupDate();
   const interval = getBackupIntervalDays();
   let msg = null;
@@ -4218,7 +4394,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 31; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 32; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -4802,6 +4978,30 @@ function wireDaysField(id, getSaved, apply, noteText){
   btn.addEventListener('click', save);
   check();
 }
+function backupCrtaj(){
+    const sz = backupSizeEst(), small = sz <= SHARE_MAX_BYTES;
+    const hint = (x, id)=>'<div class="field-hint"'+(id?' id="'+id+'"':'')+' style="margin:6px 4px 14px;">'+x+'</div>';
+    const tid = (html, id)=>html.replace('<button ', '<button id="'+id+'" ');
+    let body = kdTile('kdPlo', '☁️', 'Sama na Google Drive', kdPloTx(), 'kdOtvori()')+hint('Ide sama, bez dodira, kad otvoriš aplikaciju posle roka.')+
+      tid(settingsTile('💾','Rezervna kopija - izvezi','Poslednja: '+lastBackupDisplay(),'exportBackup()').replace('class="tile-sub"','class="tile-sub" id="lastBackupHint"'), 'saveBackupBtn')+
+      ((canShareBackup() && small) ? tid(settingsTile('📤','Rezervna kopija - podeli','Google Drive, mejl…','shareBackup()'), 'shareBackupBtn') : '')+
+      settingsTile('📂','Rezervna kopija - uvezi','','triggerImportBackup()')+
+      '<input type="file" id="backupFileInput" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="handleImportFile(this)">'+
+      hint('Kopija: oko '+fmtMB(sz)+', svi spiskovi. Bez fascikle ide u Preuzimanja (Download); odatle je prebaci na Google Drive: Drive → ＋ → Otpremi → Download → izaberi fajl. „Podeli“ šalje kopiju van telefona.', 'backupSizeHint')+
+      ((canShareBackup() && !small) ? hint('„Podeli“ je sklonjeno: kopija je veća od 45 MB, a veliku kopiju telefon odbija kroz meni za deljenje.', 'shareTooBigHint') : '')+
+      (backupDirSupported() ?
+        tid(settingsTile('📁','Fascikla za kopiju', backupDirSub(), 'chooseBackupDir()'), 'backupDirTile')+
+        tid(settingsTile('↩️','Ne koristi fasciklu (preuzimanje)', '', 'forgetBackupDir()'), 'backupDirForget').replace('<button ', '<button'+(backupDirHandle?'':' style="display:none"')+' ')+
+        hint('Kad je fascikla izabrana, izvoz ide pravo u nju (Chrome jednom pita „Dozvoli“). Čuvaju se poslednje '+BACKUP_KEEP+' kopije, starije se same brišu.')
+      : '')+
+      (kdOn() ? hint('Podsetnik se ne pojavljuje dok je Drive povezan. Crvena traka gore znači da kopija ne stiže.') : '<div class="field"><label>Podseti me na svakih (dana)</label>'+daysFieldHtml('backupIntervalInput', getBackupIntervalDays())+'</div>'+
+      hint('Kad prođe ovoliko dana od poslednje rezervne kopije, gore će se pojaviti podsetnik.'))+
+      '<div class="field-hint" id="persistHint">'+persistHintText()+'</div>';
+  setSettingsView('Rezervna kopija', body);
+  wireDaysField('backupIntervalInput', getBackupIntervalDays,
+    (n)=>{ setBackupIntervalDays(n); render(); },
+    (n)=>'Sačuvano: podsetnik na svakih '+n+' '+daniRec(n));
+}
 function openSettingsSub(key){
   if(!settingsCloseFn || settingsSubFn) return;
   const NUM = 'inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
@@ -4819,35 +5019,14 @@ function openSettingsSub(key){
   } else if(key==='rows'){
     title='Veličina stavki';
     body=rowSizeBodyHtml();
-  } else if(key==='backup'){
-    title='Rezervna kopija';
-    const sz = backupSizeEst(), small = sz <= SHARE_MAX_BYTES;
-    const hint = (x, id)=>'<div class="field-hint"'+(id?' id="'+id+'"':'')+' style="margin:6px 4px 14px;">'+x+'</div>';
-    const tid = (html, id)=>html.replace('<button ', '<button id="'+id+'" ');
-    body=tid(settingsTile('💾','Rezervna kopija - izvezi','Poslednja: '+lastBackupDisplay(),'exportBackup()').replace('class="tile-sub"','class="tile-sub" id="lastBackupHint"'), 'saveBackupBtn')+
-      ((canShareBackup() && small) ? tid(settingsTile('📤','Rezervna kopija - podeli','Google Drive, mejl…','shareBackup()'), 'shareBackupBtn') : '')+
-      settingsTile('📂','Rezervna kopija - uvezi','','triggerImportBackup()')+
-      '<input type="file" id="backupFileInput" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="handleImportFile(this)">'+
-      hint('Kopija: oko '+fmtMB(sz)+', svi spiskovi. Bez fascikle ide u Preuzimanja (Download); odatle je prebaci na Google Drive: Drive → ＋ → Otpremi → Download → izaberi fajl. „Podeli“ šalje kopiju van telefona.', 'backupSizeHint')+
-      ((canShareBackup() && !small) ? hint('„Podeli“ je sklonjeno: kopija je veća od 45 MB, a veliku kopiju telefon odbija kroz meni za deljenje.', 'shareTooBigHint') : '')+
-      (backupDirSupported() ?
-        tid(settingsTile('📁','Fascikla za kopiju', backupDirSub(), 'chooseBackupDir()'), 'backupDirTile')+
-        tid(settingsTile('↩️','Ne koristi fasciklu (preuzimanje)', '', 'forgetBackupDir()'), 'backupDirForget').replace('<button ', '<button'+(backupDirHandle?'':' style="display:none"')+' ')+
-        hint('Kad je fascikla izabrana, izvoz ide pravo u nju (Chrome jednom pita „Dozvoli“). Čuvaju se poslednje '+BACKUP_KEEP+' kopije, starije se same brišu.')
-      : '')+
-      '<div class="field"><label>Podseti me na svakih (dana)</label>'+daysFieldHtml('backupIntervalInput', getBackupIntervalDays())+'</div>'+
-      hint('Kad prođe ovoliko dana od poslednje rezervne kopije, gore će se pojaviti podsetnik.')+
-      '<div class="field-hint" id="persistHint">'+persistHintText()+'</div>';
+  } else if(key==='backup'){ backupCrtaj();
   } else if(key==='errlog'){
     title='Dnevnik grešaka';
     body=errLogBodyHtml();
   } else if(key==='apikey'){
     title='AI obrada'; _aiStage='main'; _aiStk=[]; _aiFrom=null; body=aiSetHtml();
   } else return;
-  setSettingsView(title, body); if(key==='top') topInfoUpd(); if(key==='apikey') aiWire();
-  if(key==='backup') wireDaysField('backupIntervalInput', getBackupIntervalDays,
-    (n)=>{ setBackupIntervalDays(n); render(); },
-    (n)=>'Sačuvano: podsetnik na svakih '+n+' '+daniRec(n));
+  if(key!=='backup') setSettingsView(title, body); if(key==='top') topInfoUpd(); if(key==='apikey') aiWire();
   settingsSubFn = ()=>{ settingsSubFn=null; renderSettingsTiles(); };
   pushOverlay(settingsSubFn);
 }
@@ -4972,6 +5151,7 @@ function trashEmptyAll(){
 }
 function settingsBack(){
   if(_aiStk.length){ closeOverlay(aiLvlDom); return; }
+  if(kdFn){ if(_kdForma && kdOn()){ _kdForma = false; kdCrtaj(); } else closeOverlay(kdFn); return; }
   if(settingsSubFn){ closeOverlay(settingsSubFn); return; }
   closeSettings();
 }
@@ -4981,8 +5161,8 @@ function closeSettings(){
   let levels = 0;
   while(_aiStk.length){ _aiStk.pop(); const i=overlayStack.lastIndexOf(aiLvlDom); if(i!==-1){ overlayStack.splice(i,1); levels++; } }
   _aiFrom = null;
-  [settingsSubFn, settingsCloseFn].forEach(fn=>{ if(!fn) return; const i=overlayStack.lastIndexOf(fn); if(i!==-1){ overlayStack.splice(i,1); levels++; } });
-  settingsCloseFn();
+  [kdFn, settingsSubFn, settingsCloseFn].forEach(fn=>{ if(!fn) return; const i=overlayStack.lastIndexOf(fn); if(i!==-1){ overlayStack.splice(i,1); levels++; } });
+  kdFn = null; _kdForma = false; settingsCloseFn();
   if(levels){ suppressPopstateCount++; try{ history.go(-levels); }catch(e){ suppressPopstateCount--; } }
 }
 function aiTileSub(){
@@ -5100,7 +5280,7 @@ function openHelpScreen(){
     { t:'Zajednički spisak', c:'Otvori spisak → Podeli → Koristi zajedno sa nekim. Prijaviš se svojim Google nalogom i pošalješ link, ili pokažeš kod koji druga osoba skenira kamerom. Ona se prijavi svojim nalogom i oboje dodajete, menjate i štiklirate isti spisak, sa slikama. Deli se samo taj spisak, ostali i Beležnica ostaju na tvom telefonu. Radi i bez signala: izmene se pošalju kad se veza vrati. Podeli na zajedničkom spisku pokazuje ko ga koristi; tu pozivaš, uklanjaš ili prestaješ da deliš. Ko sam doda stavku, njegovo ime piše ispod nje kod drugih.' },
     { t:'Slike', c:'Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš „Pročitaj“ na stavci, 🤖 AI u Razvrstaj, ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
     { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
-    { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik.' }
+    { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik. „Sama na Google Drive“: poveže se jednom (adresa skripte i lozinka), upišeš na koliko dana, i kopija ide sama kad otvoriš aplikaciju posle roka. Slike se šalju samo jednom. „Vrati sa Drive-a“ nudi kopije po datumu; pre vraćanja se čuva sadašnje stanje, a zajednički spiskovi ostaju kakvi su. Crvena traka na početku znači da kopija ne stiže.' }
   ];
 
   b.innerHTML = '<div class="modal full">'+
@@ -5182,9 +5362,9 @@ applyTheme(getTheme());
 loadItems(); loadFolders();
 buildEntryBar();
 render();
-slikeSpremne = Slike.ucitaj().then(async ()=>{ await slikeCisti(); render(); await primiPodeljeno(); await pfUcitaj(); render(); await pfProveri(); thumbObnovi(); });
+slikeSpremne = Slike.ucitaj().then(async (ok)=>{ slikeUcitane = ok; await slikeCisti(); render(); await primiPodeljeno(); await pfUcitaj(); render(); await pfProveri(); thumbObnovi(); });
 trashPurgeExpired();
-zsStart();
+zsStart(); kdUskoro(5000);
 /* v11 (Zoran 16.12.): prečica aplikacije „Nova beleška“ (manifest shortcuts, ?nova=1) — odmah prazna beleška, kursor u polju.
    Adresa se odmah vraća na običnu, da osvežavanje ne otvori novu belešku ponovo. */
 try{
