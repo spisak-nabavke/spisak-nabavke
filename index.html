@@ -1603,7 +1603,7 @@ async function kdVratiRad(b){   /* prvo se sve slike preuzmu, pa se tek onda ne�
       if(u) nove.push({ id:String(p.id), naziv:String(p.naziv||''), ts:+p.ts||Date.now(), txt:new Blob([u], {type:'text/plain'}) }); else fali++;
       if(n%10===0) showNote('Vraćam kopiju… slika '+n+' / '+b.slike.length, {ms:300000}); }
     for(const z of nove){ try{ const th = await thumbPic(await z.txt.text()); if(!await Slike.upisi(Object.assign(z, { th, ot:1 }))) fali++; }catch(e){ fali++; } }
-    const x = kdDeljeni(b); delete x.slike; applyBackup(x);
+    const x = kdDeljeni(b); delete x.slike; delete x.backupIntervalDays; applyBackup(x);   /* v33: rok ostaje kakav je sada, na novom telefonu se upisuje pri povezivanju */
     if(fali) showNote('Podaci su vraćeni, ali '+kdRec(fali, 'slika nije mogla', 'slike nisu mogle', 'slika nije moglo')+' da se vrati.', {warn:true}); else showNote('Kopija je vraćena.');
   }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Internet je prekinut. Ništa nije promenjeno.' : 'Vraćanje nije uspelo.', {warn:true}); }
   finally{ _kdStop = false; }
