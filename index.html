@@ -1570,7 +1570,9 @@ function kdOpis(n, b, s){ return kdRec(n, 'stavka', 'stavke', 'stavki')+' · '+k
 async function kdLista(){
   if(_kdStop) return; const pok = x=>{ const e = document.getElementById('kdL'); if(e) e.innerHTML = x; }, H = x=>'<div class="fo-hint">'+escapeHtml(x)+'</div>';
   openHomeSheet(sheetHead('Vrati sa Drive-a')+'<div id="kdL">'+H('Čitam Google Drive…')+'</div>');
-  try{ const l = (await kdStanje()).spisci; pok(l.length ? H('Pre vraćanja se čuva sadašnje stanje.')+l.map(x=>zsRed(kdKad(x.ts), kdOpis(x.n, x.b, x.s), 'kdVrati(\''+x.ime+'\')')).join('') : H('Na Drive-u još nema kopije.')); }
+  try{ const l = (await kdStanje()).spisci; if(!document.getElementById('kdL')) return;
+    if(l.length===1){ kdVrati(l[0].ime); return; }   /* v33 (Zoran 30.12.): jedna kopija = nema šta da se bira, odmah pitanje */
+    pok(l.length ? H('Dodirni kopiju koju želiš da vratiš.')+l.map(x=>zsRed(kdKad(x.ts), kdOpis(x.n, x.b, x.s), 'kdVrati(\''+x.ime+'\')')).join('') : H('Na Drive-u još nema kopije.')); }
   catch(e){ const m = String(e && e.message); pok(H(m==='MREZA' ? 'Nema interneta ili odgovora.' : kdErrTxt(m))); }
 }
 /* zajednički spisak ostaje kakav je sada; kopija starija od deljenja ne sme da raskine vezu */
@@ -1585,7 +1587,7 @@ async function kdVrati(ime){
   if(_kdStop) return; closeHomeSheet(); let b; showNote('Preuzimam kopiju…', {ms:90000});
   try{ b = await kdSpisak(ime); }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Nema interneta ili odgovora. Ništa nije promenjeno.' : 'Ova kopija ne može da se pročita. Izaberi drugu.', {warn:true}); return; }
   hideNote(); const kad = kdKad(KD_SPISAK.exec(ime)[1]), prazno = kdPrazno();
-  showConfirm('Zameniti sadašnje podatke kopijom: '+kad+' ('+kdOpis(b.items.length, (b.beleske||[]).length, b.slike.length)+')? '+(prazno ? '' : 'Sadašnje stanje se prvo sačuva na Drive. ')+'Zajednički spiskovi ostaju kakvi su sada.', async ()=>{
+  showConfirm('Vratiti stanje: '+kad+' ('+kdOpis(b.items.length, (b.beleske||[]).length, b.slike.length)+')? '+(prazno ? '' : 'Ovo što sada imaš prvo se sačuva kao nova kopija na Drive-u, pa možeš i na to da se vratiš. ')+'Zajednički spiskovi se ne menjaju.', async ()=>{
     if(!prazno){ showNote('Čuvam sadašnje stanje…', {ms:120000}); if(_kdP) await _kdP;
       if(!await kdRun()){ showConfirm('Sadašnje stanje nije sačuvano. '+kdErrTxt(kdGet('Err'))+' Ipak vratiti kopiju? Sadašnji podaci biće izgubljeni.', ()=>kdVratiRad(b), 'Ipak vrati'); return; } }
     kdVratiRad(b);
