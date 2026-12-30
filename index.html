@@ -670,9 +670,12 @@ body.searching #entryBar{ display:none; }
 .group-header.kup-head::after{ display:none !important; }
 .home-head :is(.bel-open,.bel-new) svg, .note-tel svg, .note-pin svg, .note-fchip svg, .note-telchip svg, .n-tel svg{ display:block !important; }   /* v8: vidljivo u svim temama (Klasična krije svg u .icon-btn) */
 .home-head .bel-new{ border-radius:50%; color:var(--amber); }
+/* v35 (Zoran 30.12.: „uvećaj ikonice za otprilike 20%“): crtež +20 % svuda, i krug gde naslov ostaje ceo */
+.home-head .icon-btn:not(.top-tgl) svg{ width:27px; height:27px; } .home-head .icon-btn:not(.top-tgl){ font-size:26px; line-height:1; padding:0; }
+@media (min-width:400px){ html:not([data-theme]) .home-head .icon-btn:not(.top-tgl), :is([data-theme="klasicna"],[data-theme="ponoc"]) .home-head .icon-btn:not(.top-tgl){ width:43px; height:43px; } }
 .home-head:has(.hd-cam){ gap:5px; }   /* da naslov ostane ceo i sa kamerom */
-@media (max-width:390px){ .home-head:has(.hd-cam){ gap:3px; } html:not([data-theme="ponoc"]):not([data-theme="koza"]) .home-head:has(.hd-cam) .app-title{ font-size:calc(19.5px * var(--fs,1)); } [data-theme="koza"] .home-head:has(.hd-cam) .app-title{ font-size:calc(25px * var(--fs,1)); } }
-.home-head .hd-cam{ border-radius:13px; background:var(--bg-elevated); border:1px solid var(--line); font-size:22px; line-height:1; padding:0; }
+@media (max-width:390px){ .home-head:has(.hd-cam){ gap:3px; } .home-head .icon-btn:not(.top-tgl) svg{ width:24px; height:24px; } .home-head .icon-btn:not(.top-tgl){ font-size:23px; } .home-head .icon-btn.hd-cam{ font-size:23px !important; } html:not([data-theme="ponoc"]):not([data-theme="koza"]) .home-head:has(.hd-cam) .app-title{ font-size:calc(19.5px * var(--fs,1)); } [data-theme="koza"] .home-head:has(.hd-cam) .app-title{ font-size:calc(25px * var(--fs,1)); } }
+.home-head .hd-cam{ border-radius:13px; background:var(--bg-elevated); border:1px solid var(--line); font-size:27px !important; line-height:1; padding:0; }
 .bel-sq{ justify-content:flex-start !important; gap:16px !important; }
 .note-card{ display:block !important; padding:14px 16px !important; cursor:pointer; position:relative; margin:0 0 10px !important; border-radius:16px !important; border:1px solid var(--line) !important; }
 .note-t{ font-size:calc(16.5px * var(--fs,1)); font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -2386,7 +2389,7 @@ function render(){
   }
   const left = nekupljeno(pool).length, bought = pool.length - left;
   const countTx = (cf && !qWords.length ? escapeHtml(getFolder(cf).naziv)+' · ' : (qWords.length ? 'Pretraga · ' : (orphanMode() ? 'Bez fascikle · ' : 'Svi spiskovi · ')))+
-    'za kupovinu '+left+(bought ? ', kupljeno '+bought : '')+(qWords.length || (!cf && folders.length && !orphanMode()) ? '' : ' · '+sortLabel(mode));
+    'još '+left+(bought ? ', kupljeno '+bought : '')+(qWords.length || (!cf && folders.length && !orphanMode()) ? '' : ' · '+sortLabel(mode));
   const zf = cf && !qWords.length && getFolder(cf), zd = zf && zf.zs ? zsDrugi(zf) : null;   /* v29: umesto načina sortiranja piše sa kim se deli */
   const countZs = zd ? escapeHtml(zf.naziv)+' · još '+left+(zd.length ? ' · sa: '+escapeHtml(zd.join(', ')) : ' · zajednički') : '';
   app.innerHTML =
@@ -4275,7 +4278,7 @@ const TGL_IC = HI('<path d="M6 15l6-6 6 6"/>',18), PICK_IC = HI('<path d="M7 10l
 function topTglHtml(){ const c = !!settings.topCol;
   return '<button class="icon-btn top-tgl" onclick="toggleTopCollapse()" title="'+(c?'Prikaži dugmad':'Sakrij dugmad')+'" aria-label="'+(c?'Prikaži dugmad':'Sakrij dugmad')+'">'+TGL_IC+'</button>'; }
 function toggleTopCollapse(){ settings.topCol = !settings.topCol; persistSettings(); document.documentElement.classList.toggle('top-col', !!settings.topCol); render(); }
-/* kad su spiskovi sakriveni: dodir na podnaslov (npr. „lidl · za kupovinu 3 ▾“) otvara izbor spiska */
+/* kad su spiskovi sakriveni: dodir na podnaslov (npr. „lidl · još 3 ▾“) otvara izbor spiska */
 function homeCountHtml(tx){ return '<div class="home-count hc-pick" onclick="openListSheet()"><span>'+tx+'</span>'+PICK_IC+'</div>'; }
 function openListSheet(){
   const cur = curFolder(), BELx = (typeof BEL!=='undefined' && BEL);
