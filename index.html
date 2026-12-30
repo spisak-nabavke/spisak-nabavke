@@ -781,7 +781,7 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .list-area .med-card, .list-area .grid-card, .fold-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 /* v31 (Zoran 30.12.): dug pritisak na dugme ili natpis ne označava tekst (Chrome je otvarao „Kopirajte / Odaberi sve“); u poljima i Uputstvu ostaje */
 .kd-st{ border:1px solid var(--line); border-radius:16px; background:var(--bg-card); padding:14px 16px; margin:0 0 14px; } .kd-st b{ display:block; font-size:calc(17px * var(--fs,1)); margin-bottom:6px; } .kd-st .ok{ color:var(--green); } .kd-st .bad{ color:var(--coral); } .kd-st small{ display:block; font-size:calc(14px * var(--fs,1)); line-height:1.55; color:var(--text-dim); }
-.kd-dn{ align-items:center; } .kd-dn span{ flex:none; font-size:calc(16px * var(--fs,1)); color:var(--text); } .save-row.kd-dn textarea.one-line{ flex:0 0 auto; width:72px; text-align:center; font-weight:600; } .kd-dn .save-btn{ margin-left:auto; } .kd-tajna{ -webkit-text-security:disc; }
+.kd-dn{ align-items:center; } .kd-dn span{ flex:none; font-size:calc(16px * var(--fs,1)); color:var(--text); } .save-row.kd-dn textarea.one-line{ flex:0 0 auto; width:72px; text-align:center; font-weight:600; } .kd-dn .save-btn{ margin-left:auto; align-self:stretch; } .kd-veza .kd-dn .save-btn{ display:none; } .kd-tajna{ -webkit-text-security:disc; }
 button, label, h1, h2, h3, .modal, .home-sheet{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input, textarea, #helpBackdrop .modal{ -webkit-user-select:text; user-select:text; }
 .fold-chip.add{ color:var(--text-dim); font-size:calc(20px * var(--fs,1)); font-weight:400; padding:0 14px; }
@@ -1533,7 +1533,7 @@ function kdDaniHtml(){ return '<div class="field"><label for="backupIntervalInpu
 function kdTile(id, ic, t, sub, on){ return settingsTile(ic, t, sub, on).replace('<button ', '<button id="'+id+'" '); }
 function kdBodyHtml(){
   const H = x=>'<div class="field-hint" style="margin:6px 4px 14px;">'+x+'</div>', P = (id, l, c)=>'<div class="field"><label for="'+id+'">'+l+'</label><div class="save-row"><textarea rows="1" class="one-line'+c+'" id="'+id+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="save-btn save-mini" onclick="kdNalepi(\''+id+'\')">Nalepi</button></div></div>';
-  if(!kdOn() || _kdForma) return H('Upisuje se jednom. Adresa i lozinka ostaju samo na ovom telefonu i ne idu u kopiju.')+P('kdUrl', 'Adresa skripte', '')+P('kdPass', 'Lozinka', ' kd-tajna')+(kdOn() ? '' : kdDaniHtml())+
+  if(!kdOn() || _kdForma) return H('Upisuje se jednom. Adresa i lozinka ostaju samo na ovom telefonu i ne idu u kopiju.')+P('kdUrl', 'Adresa skripte', '')+P('kdPass', 'Lozinka', ' kd-tajna')+(kdOn() ? '' : '<div class="kd-veza">'+kdDaniHtml()+'</div>')+
     '<div class="days-err" id="kdErr"></div><div class="modal-actions"><button type="button" class="save-btn" id="kdGo" onclick="kdPovezi()">Poveži i proveri</button></div>';
   return '<div class="kd-st" id="kdSt">'+kdStHtml()+'</div>'+kdDaniHtml()+H('Upiši koliko ti odgovara, od 1 do 365. Kreće sama kad otvoriš aplikaciju posle roka. Bez izmena se ne šalje ništa.')+
     kdTile('kdSada', '🔄', kdGet('Err') ? 'Pokušaj ponovo' : 'Pošalji sada', '', 'kdSada()')+kdTile('kdVr', '↩️', 'Vrati sa Drive-a', 'izaberi kopiju po datumu', 'kdLista()')+
