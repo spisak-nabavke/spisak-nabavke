@@ -2969,10 +2969,10 @@ function albumTap(id){ if(alDrzano){ alDrzano = false; return; } if(alSel){ if(a
 function openSlika(id, ids){   /* ids: samo te slike (Razvrstaj); inače ceo album */
   if(!SLIKE.has(id)) return; vwIds = ids ? ids.slice() : slikeRed().map(z=>z.id); vwI = Math.max(0, vwIds.indexOf(id));
   if(!vwFn){ const el = document.createElement('div'); el.className = 'vw-screen'; el.id = 'vwScreen'; document.body.appendChild(el); const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    vwFn = ()=>{ vwUndo = null; const x = document.getElementById('vwScreen'); if(x) x.remove(); vwFn = null; vwFs = false; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.body.style.overflow = ov; renderAlbum(); rzvIzPregleda(vwIds[vwI]); }; pushOverlay(vwFn); }
+    vwFn = ()=>{ vwUndo = null; const x = document.getElementById('vwScreen'); if(x) x.remove(); vwFn = null; vwFs = false; vwPunoFn = null; vwTraka(false); document.body.style.overflow = ov; renderAlbum(); rzvIzPregleda(vwIds[vwI]); }; vwTraka(true); pushOverlay(vwFn); }
   renderSlika();
 }
-function closeSlika(){ if(vwFn) closeOverlay(vwFn); }
+function closeSlika(){ if(vwPunoFn) closeOverlay(vwPunoFn); if(vwFn) closeOverlay(vwFn); }
 function renderSlika(){
   const el = document.getElementById('vwScreen'); if(!el) return;
   el.innerHTML = '<div class="vw-top"><button class="cam-btn" onclick="closeSlika()" aria-label="Nazad">'+HOME_IC.back+'</button><b id="vwCnt"></b><button class="cam-btn vw-del" onclick="slikaObrisi()" aria-label="Obriši sliku">'+KUP_DEL_IC+'</button></div>'+
@@ -3270,11 +3270,15 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pfProve
 setInterval(()=>{ if(!document.hidden) pfProveri(); }, 20000);
 /* ---------- pregled: slika od ivice do ivice; dodir = pravi ceo ekran (i bez traka telefona), dodir ponovo = nazad ---------- */
 let vwFs = false;
+/* v35 (Zoran 30.12.): BEZ requestFullscreen — Chrome uz njega uvek pokaže svoje upozorenje („…github.io – da zatvorite prikaz…“) i ne može da se isključi.
+   Dodir samo sklanja dugmad; nazad ili dodir ih vraća. Statusna traka je crna dok je pregled otvoren. */
+let vwPunoFn = null;
 function vwPuno(on){
-  const el = document.getElementById('vwScreen'); if(!el) return; vwFs = on; el.classList.toggle('puno', on);
-  try{ if(on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI:'hide' }).catch(()=>{}); else if(!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  const el = document.getElementById('vwScreen'); if(!el || !!on === vwFs) return;
+  if(on){ vwFs = true; el.classList.add('puno'); vwPunoFn = ()=>{ vwPunoFn = null; vwFs = false; const x = document.getElementById('vwScreen'); if(x) x.classList.remove('puno'); }; pushOverlay(vwPunoFn); }
+  else if(vwPunoFn) closeOverlay(vwPunoFn);
 }
-document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && vwFs) vwPuno(false); });   /* „nazad“ iz celog ekrana → dugmad se vrate */
+function vwTraka(crna){ const m = document.getElementById('metaThemeColor'); if(!m) return; if(crna){ m.dataset.pre = m.getAttribute('content'); m.setAttribute('content', '#000000'); } else if(m.dataset.pre){ m.setAttribute('content', m.dataset.pre); delete m.dataset.pre; } }
 /* Podeli → Spisak nabavke: sw.js odloži slike u keš 'nab-primljeno' i otvori ?podeljeno=1 */
 async function primiPodeljeno(){
   if(!('caches' in window)) return;
@@ -3391,7 +3395,8 @@ function makeStrip(box, o){
   });
   box.addEventListener('touchcancel', ()=>{ if(g && g.m === 'swipe'){ place(0, true); } else if(pinched && g){ if(z0){ Object.assign(z, z0); } zClamp(); zApply(true); } g = null; });   /* v35: sistem prekine dodir (snimak ekrana sa tri prsta) → kao pre dodira */
   /* miš (računar): klik = onTap */
-  box.addEventListener('click', ()=>{ if(Date.now() - lastTouch < 800) return; if(o.onTap) o.onTap(); });
+  const rodj = Date.now();   /* v35: klik od dodira koji je otvorio pregled ne sme da se računa i na slici */
+  box.addEventListener('click', ()=>{ if(Date.now() - Math.max(lastTouch, rodj) < 500 || Date.now() - lastTouch < 800) return; if(o.onTap) o.onTap(); });
   const rs = ()=>{ if(!box.isConnected){ window.removeEventListener('resize', rs); return; } place(0, false); }; window.addEventListener('resize', rs);
   return { go, get idx(){ return idx; } };
 }
