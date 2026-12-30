@@ -288,8 +288,10 @@
   .note-bar .note-tx{ min-width:0; flex:1; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
   .note-bar.warn .note-tx{ font-size:calc(17px * var(--fs,1)); -webkit-line-clamp:3; }
   /* ---- v49: iskačući prozori gore, ispod zamrznutog zaglavlja (--pop-top meri updatePopTop) ---- */
-  .modal-backdrop .modal:not(.full):not(.form-full){ top:var(--pop-top); transform:translateX(-50%); max-height:calc(100% - var(--pop-top) - 16px); padding-bottom:22px; }
-  .home-sheet-bg{ align-items:flex-start; padding-top:var(--pop-top); box-sizing:border-box; }
+  /* v31 (Zoran 30.12.): prozori na sredini, bliže palcu. Samo spisak sa pretragom ostaje gore: pri kucanju se skraćuje, pa bi skakao. */
+  .modal-backdrop .modal:not(.full):not(.form-full){ top:50%; transform:translate(-50%,-50%); max-height:calc(100% - 32px); padding-bottom:22px; }
+  .home-sheet-bg{ align-items:center; box-sizing:border-box; }
+  .home-sheet-bg:has(textarea){ align-items:flex-start; padding-top:var(--pop-top); }
   .home-sheet-bg .home-sheet{ width:calc(100% - 24px); border-radius:22px; border:1px solid color-mix(in srgb, var(--frame-acc, var(--line)) 60%, transparent); max-height:calc(100% - 16px); overflow-y:auto; padding-bottom:18px; }
 
   /* ---- AI Chat ---- */
