@@ -781,6 +781,7 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .list-area .med-card, .list-area .grid-card, .fold-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 /* v31 (Zoran 30.12.): dug pritisak na dugme ili natpis ne označava tekst (Chrome je otvarao „Kopirajte / Odaberi sve“); u poljima i Uputstvu ostaje */
 .kd-st{ border:1px solid var(--line); border-radius:16px; background:var(--bg-card); padding:14px 16px; margin:0 0 14px; } .kd-st b{ display:block; font-size:calc(17px * var(--fs,1)); margin-bottom:6px; } .kd-st .ok{ color:var(--green); } .kd-st .bad{ color:var(--coral); } .kd-st small{ display:block; font-size:calc(14px * var(--fs,1)); line-height:1.55; color:var(--text-dim); }
+.kd-izb{ max-height:46vh; overflow-y:auto; } .kd-izb .so-t{ flex:1; min-width:0; } .kd-izb em{ font-style:normal; font-size:calc(12px * var(--fs,1)); color:var(--green); margin-left:6px; } .kd-krug{ flex:none; width:22px; height:22px; border-radius:50%; border:2px solid var(--text-dim); box-sizing:border-box; } .kd-izb [aria-checked="true"] .kd-krug{ border:7px solid var(--green); } .kd-upoz{ margin:12px 4px 14px; }
 .kd-dn{ align-items:center; } .kd-dn span{ flex:none; font-size:calc(16px * var(--fs,1)); color:var(--text); } .save-row.kd-dn textarea.one-line{ flex:0 0 auto; width:72px; text-align:center; font-weight:600; } .kd-dn .save-btn{ margin-left:auto; align-self:stretch; } .kd-veza .kd-dn .save-btn{ display:none; } .kd-tajna{ -webkit-text-security:disc; }
 button, label, h1, h2, h3, .modal, .home-sheet{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 input, textarea, #helpBackdrop .modal{ -webkit-user-select:text; user-select:text; }
@@ -1569,12 +1570,16 @@ function kdRec(n, a, b, c){ const d = n%10, x = n%100; return n+' '+(d===1 && x!
 function kdOpis(n, b, s){ return kdRec(n, 'stavka', 'stavke', 'stavki')+' · '+kdRec(b, 'beleška', 'beleške', 'beleški')+' · '+kdRec(s, 'slika', 'slike', 'slika'); }
 async function kdLista(){
   if(_kdStop) return; const pok = x=>{ const e = document.getElementById('kdL'); if(e) e.innerHTML = x; }, H = x=>'<div class="fo-hint">'+escapeHtml(x)+'</div>';
-  openHomeSheet(sheetHead('Vrati sa Drive-a')+'<div id="kdL">'+H('Čitam Google Drive…')+'</div>');
-  try{ const l = (await kdStanje()).spisci; if(!document.getElementById('kdL')) return;
-    if(l.length===1){ kdVrati(l[0].ime); return; }   /* v33 (Zoran 30.12.): jedna kopija = nema šta da se bira, odmah pitanje */
-    pok(l.length ? H('Dodirni kopiju koju želiš da vratiš.')+l.map(x=>zsRed(kdKad(x.ts), kdOpis(x.n, x.b, x.s), 'kdVrati(\''+x.ime+'\')')).join('') : H('Na Drive-u još nema kopije.')); }
+  /* v33 (Zoran 30.12., kao tačka vraćanja u Windows-u): najnovija je već označena, sve u jednom prozoru, bez posebne potvrde */
+  openHomeSheet(sheetHead('Izaberi kopiju za vraćanje')+'<div id="kdL">'+H('Čitam Google Drive…')+'</div>');
+  try{ const l = (await kdStanje()).spisci;
+    pok(l.length ? '<div class="kd-izb" role="radiogroup">'+l.map((x, i)=>'<button type="button" class="hs-row" role="radio" aria-checked="'+(i===0)+'" data-ime="'+x.ime+'" onclick="kdIzaberi(this)"><i class="kd-krug"></i><span class="so-t">'+kdKad(x.ts)+(i===0 ? ' <em>najnovija</em>' : '')+'<small class="hs-small">'+kdOpis(x.n, x.b, x.s)+'</small></span></button>').join('')+'</div>'+
+      (kdPrazno() ? '' : '<div class="fo-hint kd-upoz">Zamenjuje sve što je sada u aplikaciji, osim zajedničkih spiskova.</div>')+
+      '<div class="modal-actions"><button type="button" class="cancel-btn" onclick="closeHomeSheet()">Odustani</button><button type="button" class="delete-btn" id="kdVrGo" onclick="kdVratiIzabranu()">Vrati</button></div>' : H('Na Drive-u još nema kopije.')); }
   catch(e){ const m = String(e && e.message); pok(H(m==='MREZA' ? 'Nema interneta ili odgovora.' : kdErrTxt(m))); }
 }
+function kdIzaberi(el){ document.querySelectorAll('.kd-izb .hs-row').forEach(x=>x.setAttribute('aria-checked', String(x===el))); }
+function kdVratiIzabranu(){ const x = document.querySelector('.kd-izb [aria-checked="true"]'); if(x) kdVrati(x.dataset.ime); }
 /* zajednički spisak ostaje kakav je sada; kopija starija od deljenja ne sme da raskine vezu */
 function kdDeljeni(b){
   const F = BEL ? folderStash : folders, L = spisakArr(), z = F.filter(f=>f.zs && f.zs.sid), ids = new Set(z.map(f=>f.id)), sid = new Set(z.map(f=>f.zs.sid)), bez = new Set(F.filter(f=>!f.zs).map(f=>f.id));
@@ -1583,12 +1588,13 @@ function kdDeljeni(b){
   b.items = b.items.filter(i=>!van.has(i.folder) && !mid.has(i.id)).concat(JSON.parse(JSON.stringify(moji)));
   return b;
 }
+/* vraćanje je samo vraćanje, sadašnje stanje se NE čuva samo; ko hoće, prvo dodirne „Pošalji sada“ */
 async function kdVrati(ime){
-  if(_kdStop) return; closeHomeSheet(); let b; showNote('Preuzimam kopiju…', {ms:90000});
-  try{ b = await kdSpisak(ime); }catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Nema interneta ili odgovora. Ništa nije promenjeno.' : 'Ova kopija ne može da se pročita. Izaberi drugu.', {warn:true}); return; }
-  /* v33 (Zoran 30.12.): vraćanje je samo vraćanje, sadašnje stanje se NE čuva samo; ko hoće, prvo dodirne „Pošalji sada“ */
-  hideNote(); showConfirm('Vratiti stanje: '+kdKad(KD_SPISAK.exec(ime)[1])+' ('+kdOpis(b.items.length, (b.beleske||[]).length, b.slike.length)+')?'+(kdPrazno() ? '' : ' Zamenjuje sve što je sada u aplikaciji, osim zajedničkih spiskova.'),
-    async ()=>{ if(_kdP) await _kdP; kdVratiRad(b); }, 'Da, vrati');
+  if(_kdStop) return; _kdStop = true; closeHomeSheet(); let b; showNote('Preuzimam kopiju…', {ms:90000});
+  try{ if(_kdP) await _kdP; b = await kdSpisak(ime); }
+  catch(e){ const m = String(e && e.message || e); logError('vraćanje', m); showNote(m==='MREZA' ? 'Nema interneta ili odgovora. Ništa nije promenjeno.' : 'Ova kopija ne može da se pročita. Izaberi drugu.', {warn:true}); return; }
+  finally{ _kdStop = false; }
+  await kdVratiRad(b);
 }
 async function kdVratiRad(b){   /* prvo se sve slike preuzmu, pa se tek onda nešto menja; prekid interneta = ništa nije promenjeno */
   if(_kdStop) return; _kdStop = true; showNote('Vraćam kopiju…', {ms:300000});
