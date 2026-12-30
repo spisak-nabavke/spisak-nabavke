@@ -777,6 +777,9 @@ textarea.note-text{ flex:1; min-height:200px; width:100%; border:none !important
 .fold-chip.on, .fold-chip.fc-kao{ background:var(--green-deep); border-color:var(--green-deep); color:var(--on-accent); font-weight:700; }   /* v8: izabrana = puna boja kao „Dodaj“ */
 /* v8: dug pritisak na stvar ne označava tekst (Chrome-ov meni Kopiraj/Prevedi) */
 .list-area .med-card, .list-area .grid-card, .fold-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+/* v31 (Zoran 30.12.): dug pritisak na dugme ili natpis ne označava tekst (Chrome je otvarao „Kopirajte / Odaberi sve“); u poljima i Uputstvu ostaje */
+button, label, h1, h2, h3, .modal, .home-sheet{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+input, textarea, #helpBackdrop .modal{ -webkit-user-select:text; user-select:text; }
 .fold-chip.add{ color:var(--text-dim); font-size:calc(20px * var(--fs,1)); font-weight:400; padding:0 14px; }
 .sel-head{ display:flex; align-items:center; gap:10px; margin:0 0 12px; }
 .sel-title{ flex:1; min-width:0; font-size:calc(22px * var(--fs,1)); font-weight:700; color:var(--text); white-space:nowrap; }
@@ -2555,12 +2558,12 @@ function zsPrihvati(){ return zsRadnja('Povezivanje', async ()=>{
   try{ s = await ZB.prihvati(zsPoz.t, ja); }catch(e){ const p = { nema:'Ova pozivnica više ne važi. Zatraži novu.', istekao:'Pozivnica je istekla. Zatraži novu.', iskoriscen:'Ovu pozivnicu je već neko iskoristio. Zatraži novu.' }[e && e.message]; if(!p) throw e; closeHomeSheet(); showNote(p, {warn:true}); return; }
   const F = zsFasc(); let f = F.find(x=>x.zs && x.zs.sid===s.sid);
   if(!f){ f = { id: uid('f'), naziv: s.naziv, zs: { sid: s.sid, vl: s.vlasnik, cl: s.clanovi, nz: s.naziv } }; zsBaza[s.sid] = {}; zsUpisBaze(); F.push(f); if(!zsUpisFasc()){ F.pop(); return; } }
-  closeHomeSheet(); if(!BEL){ settings.folder = f.id; persistSettings(); } render(); zsPovezi(); showNote('Povezano. Spisak „'+f.naziv+'“ je sada zajednički.'); setTimeout(aiPonuda, 2500); }); }
+  closeHomeSheet(); if(!BEL){ settings.folder = f.id; persistSettings(); } render(); zsPovezi(); showNote('Povezano. Spisak „'+f.naziv+'“ je sada zajednički.'); aiPonuda(); }); }
 function zsStart(){
   const q = new URLSearchParams(location.search);
   if(q.get('poziv')){ zsPoz = { t: q.get('poziv').slice(0,60), od: (q.get('od')||'').slice(0,40), spisak: (q.get('spisak')||'').slice(0,80) }; history.replaceState(null, '', location.pathname); zsPozivEkranGost(); }
   if(zsPoz || zsDeljene().length) zsUcitaj().catch(e=>{ logError('zajednicki', 'učitavanje: '+(e.message||e)); });
-  if(!zsPoz) setTimeout(aiPonuda, 2500);
+  if(!zsPoz) aiPonuda();   /* v31: odmah, ne posle 2,5 s */
 }
 window.addEventListener('online', ()=>{ if(zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && zsDeljene().length) zsUcitaj().then(zsPovezi, ()=>{}); });
@@ -4136,7 +4139,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 30; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 31; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
