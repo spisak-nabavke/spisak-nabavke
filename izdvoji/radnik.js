@@ -1,7 +1,7 @@
 /* Izdvoji (Spisak v34, 30.12.2026.): nađe glavni predmet, obriše pozadinu, blago izoštri, stavi na beo kvadrat. Sve na telefonu.
    Poruka {id, slika: Blob} → {id, ok:1, blob} | {id, nema:1} (predmet nije nađen) | {id, greska}; {proc} dok se alat preuzima. */
 import * as ort from './ort.mjs';
-const N = 320;
+const N = 320, GR = [.12, .3]; let izmereno = null;
 let _s = null;
 async function fajl(ime, javi){
   const r = await fetch(new URL('./'+ime, import.meta.url)); if(!r.ok || !r.body) throw new Error('MREZA');
@@ -57,10 +57,14 @@ async function izdvoji(blob){
   const rub = Math.round(.03*Math.max(X1-X0, Y1-Y0)); X0 = Math.max(0, X0-rub); Y0 = Math.max(0, Y0-rub); X1 = Math.min(w, X1+1+rub); Y1 = Math.min(h, Y1+1+rub);
   const cw = Math.round((X1-X0)/k), ch = Math.round((Y1-Y0)/k), [c3, x3] = platno(cw, ch); x3.drawImage(bm, X0/k, Y0/k, cw, ch, 0, 0, cw, ch); bm.close();
   const id = x3.getImageData(0, 0, cw, ch), px = id.data, r1 = Math.max(1, Math.round(Math.max(W, H)/800)); 
-  for(let q = 0; q < 3; q++){ const f = new Float32Array(cw*ch); for(let i = 0; i < f.length; i++) f[i] = px[i*4+q]; const b = prosek(prosek(f,cw,ch,r1),cw,ch,r1); for(let i = 0; i < f.length; i++){ const z = f[i]-b[i]; if(z > 2 || z < -2) px[i*4+q] = f[i]+.9*z; } }
+  /* koliko je mutno: sitni detalji prema krupnijim (oštra ~.5+, razmazana ispod ~.3) → mutna se izoštri jače i šire, oštra jedva */
+  const G = new Float32Array(cw*ch); for(let i = 0; i < G.length; i++) G[i] = .299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];
+  const e1 = prosek(G,cw,ch,1), e4 = prosek(G,cw,ch,4*r1); let s1 = 0, s4 = 0; for(let i = 0; i < G.length; i++){ s1 += Math.abs(G[i]-e1[i]); s4 += Math.abs(G[i]-e4[i]); }
+  const ostro = s1/Math.max(1, s4), mut = Math.min(1, Math.max(0, (GR[1]-ostro)/(GR[1]-GR[0]))), jac = .35+1.25*mut, rr = mut > .5 ? r1+1 : r1; izmereno = { ostro, jac };
+  for(let q = 0; q < 3; q++){ const f = new Float32Array(cw*ch); for(let i = 0; i < f.length; i++) f[i] = px[i*4+q]; const b = prosek(prosek(f,cw,ch,rr),cw,ch,rr); for(let i = 0; i < f.length; i++){ const z = f[i]-b[i]; if(z > 2 || z < -2) px[i*4+q] = f[i]+jac*z; } }
   x3.putImageData(id, 0, 0); x3.globalCompositeOperation = 'destination-in'; x3.drawImage(x2.canvas, X0, Y0, X1-X0, Y1-Y0, 0, 0, cw, ch);
   const v = Math.round(Math.max(cw, ch)*1.04), [c4, x4] = platno(v, v); x4.fillStyle = '#fff'; x4.fillRect(0, 0, v, v); x4.drawImage(c3, Math.round((v-cw)/2), Math.round((v-ch)/2));
   return c4.convertToBlob({ type:'image/webp', quality:.88 });
 }
 let red = Promise.resolve();
-onmessage = e=>{ const { id, slika } = e.data; red = red.then(async ()=>{ try{ const b = await izdvoji(slika); postMessage(b ? { id, ok:1, blob:b } : { id, nema:1 }); }catch(x){ postMessage({ id, greska:String(x && x.message || x) }); } }); };
+onmessage = e=>{ const { id, slika } = e.data; red = red.then(async ()=>{ try{ const b = await izdvoji(slika); postMessage(b ? { id, ok:1, blob:b, izmereno } : { id, nema:1 }); }catch(x){ postMessage({ id, greska:String(x && x.message || x) }); } }); };
