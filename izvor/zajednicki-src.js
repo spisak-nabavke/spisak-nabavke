@@ -4,7 +4,7 @@
          pozivnice/{t} {sid, naziv, vlasnik, ime, istice, ko}. Pravila pristupa: firestore.rules. */
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, deleteField, Timestamp, FieldPath } from 'firebase/firestore';
+import { getFirestore, doc, collection, setDoc, updateDoc, deleteDoc, getDoc, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, deleteField, Timestamp, FieldPath, disableNetwork, enableNetwork } from 'firebase/firestore';
 import qrcode from 'qrcode-generator';
 
 let auth, db;
@@ -15,6 +15,8 @@ const slucajno = (n)=>{ const a = crypto.getRandomValues(new Uint8Array(n)); ret
 
 window.ZB = {
   pokreni(cfg){ const app = initializeApp(cfg); auth = getAuth(app); auth.languageCode = 'sr'; db = getFirestore(app); },
+  /* v36: veza ume da ostane zaglavljena kad telefon danima drži aplikaciju u pozadini; ugasi i upali = nova veza, neposlati upisi ostaju u redu */
+  async obnovi(){ await disableNetwork(db); await enableNetwork(db); },
   naKorisnika(cb){ return onAuthStateChanged(auth, u=>cb(osoba(u))); },
   async prijava(){ const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return osoba((await signInWithPopup(auth, g)).user); },
   odjava(){ return signOut(auth); },
