@@ -4405,7 +4405,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 33; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 34; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -4422,10 +4422,11 @@ Prilagođava se: AIDN_KEY (prefiks aplikacije), AIDN_MODELS (isti spisak kao u a
 */
 const AIDN_KEY = 'nab:aiUsage';
 /* Cene po 1M tokena (USD), plaćeni nivo. 3.5 Flash-Lite: deepmind.google/models/gemini/flash-lite (20.10.2026.);
-   3.8 Flash: ai.google.dev/gemini-api/docs/pricing (29.09.2026.). think = thinkingLevel za modul gemini. */
+   Helium: aistudio.google.com/docs/pricing (30.12.2026.). think = thinkingLevel za modul gemini (Helium bez toga misli „high“).
+   v34: Gemini Helium (18.12.2026.) umesto 3.8 Flash; Flash-Lite ostaje, novijeg nema. */
 const AIDN_MODELS = [
   {id:'gemini-3.5-flash-lite', name:'Gemini 3.5 Flash-Lite', prices:[{to:'', inp:0.30, out:2.50}]},
-  {id:'gemini-3.8-flash', name:'Gemini 3.8 Flash', think:'low', prices:[{to:'2026-12-31', inp:0.75, out:3.75}, {to:'', inp:1.50, out:7.50}]}
+  {id:'gemini-helium', name:'Gemini Helium', think:'low', prices:[{to:'', inp:1.50, out:7.50}]}
 ];
 const AIDN_THINK = Object.fromEntries(AIDN_MODELS.filter(m=>m.think).map(m=>[m.id, m.think]));
 function aidnEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -4507,9 +4508,9 @@ function aiDnevnikHtml(){
 /* v57: izabrani model radi SVE AI poslove (unos, slika, uputstvo, čet, pretraga), drugi je rezervni (modul gemini v4).
    Oba podržavaju google_search i šemu (ai.google.dev, stranice modela, 27.10.2026). Podrazumevano Flash-Lite (Zoran 27.10.). */
 const AI_MODEL_KEY = 'nab:aiModel';
-function aiModelId(){ const v = lsGet(AI_MODEL_KEY); return (v && aidnModel(v.value)) ? v.value : AIDN_MODELS[0].id; }
+function aiModelId(){ const v = lsGet(AI_MODEL_KEY), m = v && v.value === 'gemini-3.8-flash' ? 'gemini-helium' : v && v.value; return aidnModel(m) ? m : AIDN_MODELS[0].id; }   /* v34: ko je izabrao 3.8 Flash dobija Helium */
 function aiModels(){ const m = aiModelId(); return [m, (AIDN_MODELS.find(x=>x.id !== m) || {}).id]; }
-/* v25 (Zoran 26.12.): Flash-Lite ne počne za 2 s → isti zahtev još jednom; na grešku prvo opet Flash-Lite. 3.8 (razmišlja) se čeka kao i do sada. */
+/* v25 (Zoran 26.12.): Flash-Lite ne počne za 2 s → isti zahtev još jednom; na grešku prvo opet Flash-Lite. Helium (razmišlja) se čeka kao i do sada. */
 const AI_HEDGE_MS = 2000;
 function aiOpts(){ return AIDN_THINK[aiModelId()] ? undefined : {hedgeMs:AI_HEDGE_MS, hedgeSame:true, retrySame:true}; }
 /* jedan AI posao: dnevnik obrade (uspeh/neuspeh) + dnevnik grešaka; fn(log) vraća {resp, data} */
@@ -5214,7 +5215,7 @@ function aiSetHtml(){
     aiRow('aiCheck', '✔️', 'Proveri ključ')+aiRow('aiChange', '🔁', 'Promeni ključ')+aiRow('aiTier', 'ⓘ', 'Besplatan ili plaćeni ključ?')+aiRow('aiDel', '🗑', 'Obriši ključ', 'ai-del')+st+'<div class="field-hint">Ključ ostaje samo na ovom telefonu i ne ulazi u rezervnu kopiju.</div>'+
       aiFormatStatusHtml()+
       '<div class="ai-set-lbl">Model</div><div id="aiModelList">'+aiModelOptionsHtml()+'</div>'+
-      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 2 s ne počne da odgovara, isti zahtev se šalje još jednom — važi odgovor koji prvi stigne. 3.8 Flash uskače samo ako Flash-Lite dva puta javi grešku ili dostigne ograničenje. Kad je izabran 3.8 Flash, on se čeka; Flash-Lite uskače samo ako 3.8 javi grešku ili ne odgovori.</div>'+
+      '<div class="field-hint">Izabrani model radi sve AI poslove, a drugi je rezervni. Flash-Lite: ako za 2 s ne počne da odgovara, isti zahtev se šalje još jednom — važi odgovor koji prvi stigne. Helium uskače samo ako Flash-Lite dva puta javi grešku ili dostigne ograničenje. Kad je izabran Helium, on se čeka; Flash-Lite uskače samo ako Helium javi grešku ili ne odgovori.</div>'+
       aiDnevnikHtml();
 }
 function aiDraw(){ if(!settingsCloseFn) return; setSettingsView(_aiStage==='guide' ? 'Kako se pravi ključ' : 'AI obrada', aiSetHtml()); aiWire(); }
