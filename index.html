@@ -1573,7 +1573,7 @@ async function kdLista(){
   /* v33 (Zoran 30.12., kao tačka vraćanja u Windows-u): najnovija je već označena, sve u jednom prozoru, bez posebne potvrde */
   openHomeSheet(sheetHead('Izaberi kopiju za vraćanje')+'<div id="kdL">'+H('Čitam Google Drive…')+'</div>');
   try{ const l = (await kdStanje()).spisci;
-    pok(l.length ? '<div class="kd-izb" role="radiogroup">'+l.map((x, i)=>'<button type="button" class="hs-row" role="radio" aria-checked="'+(i===0)+'" data-ime="'+x.ime+'" onclick="kdIzaberi(this)"><i class="kd-krug"></i><span class="so-t">'+kdKad(x.ts)+(i===0 ? ' <em>najnovija</em>' : '')+'<small class="hs-small">'+kdOpis(x.n, x.b, x.s)+'</small></span></button>').join('')+'</div>'+
+    pok(l.length ? '<div class="kd-izb" role="radiogroup">'+l.map((x, i)=>'<button type="button" class="hs-row" role="radio" aria-checked="'+(i===0)+'" data-ime="'+x.ime+'" onclick="kdIzaberi(this)"><i class="kd-krug"></i><span class="so-t"><span>'+kdKad(x.ts)+(i===0 ? ' <em>najnovija</em>' : '')+'</span><small class="hs-small">'+kdOpis(x.n, x.b, x.s)+'</small></span></button>').join('')+'</div>'+
       (kdPrazno() ? '' : '<div class="fo-hint kd-upoz">Zamenjuje sve što je sada u aplikaciji, osim zajedničkih spiskova.</div>')+
       '<div class="modal-actions"><button type="button" class="cancel-btn" onclick="closeHomeSheet()">Odustani</button><button type="button" class="delete-btn" id="kdVrGo" onclick="kdVratiIzabranu()">Vrati</button></div>' : H('Na Drive-u još nema kopije.')); }
   catch(e){ const m = String(e && e.message); pok(H(m==='MREZA' ? 'Nema interneta ili odgovora.' : kdErrTxt(m))); }
