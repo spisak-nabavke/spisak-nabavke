@@ -1692,7 +1692,15 @@ v2 (Zoran 6.12.2026): obaveštenje LEBDI preko gornjeg reda — ekran se NE spu�
 mesto rada, red u izmeni padao pod tastaturu). Dodir na obaveštenje ga zatvara; dodir ne prolazi do dugmeta ispod; fokus ostaje.
 */
 let _note = null, _noteTimer = null, _noteWait = false, _ptrDown = 0;
-document.addEventListener('pointerdown', ()=>{ _ptrDown++; }, true);
+/* v36 (Zoran 30.12.: „kao da postoji neki bag koji zakoči aplikaciju“): brojač dodira je umeo da ostane na 1 kad telefon ne javi podizanje prsta
+   (ugašen ekran, izlazak iz aplikacije usred dodira) i zajednički spisak tada NIŠTA nije primao do ponovnog otvaranja. Sada: prvi prst = nov početak,
+   nestanak ekrana = nula, a dodir bez pokreta duže od 8 s se ne računa (prstNaEkranu). */
+let _ptrKad = 0;
+document.addEventListener('pointerdown', (e)=>{ _ptrDown = e.isPrimary === false ? _ptrDown+1 : 1; _ptrKad = Date.now(); }, true);
+document.addEventListener('pointermove', ()=>{ if(_ptrDown) _ptrKad = Date.now(); }, {capture:true, passive:true});
+const _ptrNula = ()=>{ if(!_ptrDown) return; _ptrDown = 1; _notePtrUp(); };
+document.addEventListener('visibilitychange', _ptrNula); window.addEventListener('blur', _ptrNula); window.addEventListener('pagehide', _ptrNula);
+function prstNaEkranu(){ if(_ptrDown > 0 && Date.now() - _ptrKad > 8000) _ptrNula(); return _ptrDown > 0; }
 const _notePtrUp = ()=>{ _ptrDown = Math.max(0, _ptrDown-1); if(_ptrDown===0 && _noteWait){ _noteWait = false; hideNote(); } };
 document.addEventListener('pointerup', _notePtrUp, true);
 document.addEventListener('pointercancel', _notePtrUp, true);
@@ -2656,7 +2664,7 @@ function zsSkloni(f){
 }
 function zsNaStavke(sid, m){
   const v = zsVeze[sid]; if(!v) return;
-  if(_ptrDown > 0 || !v.slike){ v.ceka = m; clearTimeout(v.ct); v.ct = setTimeout(()=>{ if(!v.ceka) return; const x = v.ceka; v.ceka = null;   /* prst na ekranu (prevlačenje) ili se slike još učitavaju */
+  if(prstNaEkranu() || !v.slike){ v.ceka = m; clearTimeout(v.ct); v.ct = setTimeout(()=>{ if(!v.ceka) return; const x = v.ceka; v.ceka = null;   /* prst na ekranu (prevlačenje) ili se slike još učitavaju */
       Promise.resolve(slikeBaza).then(()=>{ v.slike = true; if(zsVeze[sid] === v) zsNaStavke(sid, x); }); }, v.slike ? 300 : 0); return; }
   v.ceka = null; zsSpoji(sid, m, v);
 }
@@ -2721,7 +2729,7 @@ async function zsSlikeDole(sid, n){
 }
 let zsCt = null;
 function zsCrtaj(){
-  if(_ptrDown > 0){ clearTimeout(zsCt); zsCt = setTimeout(zsCrtaj, 300); return; }
+  if(prstNaEkranu()){ clearTimeout(zsCt); zsCt = setTimeout(zsCrtaj, 300); return; }
   const a = document.activeElement, s = a && a.id==='searchInput' ? [a.selectionStart, a.selectionEnd] : null; render();
   if(s){ const el = document.getElementById('searchInput'); if(el){ if(document.activeElement !== el) el.focus({preventScroll:true}); el.setSelectionRange(s[0], s[1]); } }
 }
