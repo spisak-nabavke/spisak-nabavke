@@ -1027,7 +1027,7 @@ body.selecting .list-area{ padding-bottom:110px; }
 .al-warn{ flex:none; display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 12px 0; min-height:46px; padding:8px 16px; border-radius:14px; font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; cursor:pointer; }
 .al-warn{ border:1px solid var(--amber); background:none; color:var(--text); font-weight:500; }
 .fold-chip .fc-dot{ width:8px; height:8px; border-radius:50%; background:#d3342b; }
-.rz-nz{ display:flex; gap:8px; align-items:center; margin:12px 0 10px; } .rz-nz textarea{ flex:1; min-width:0; height:46px !important; border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .rz-ai{ flex:none; height:46px; padding:0 14px; border-radius:12px; border:1px solid var(--amber); background:none; color:var(--text); font-family:inherit; font-size:15px; font-weight:600; }
+.rz-nz{ display:flex; gap:8px; align-items:center; margin:12px 0 10px; } .rz-nz textarea{ flex:1; min-width:0; min-height:46px; border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .rz-ai{ flex:none; height:46px; padding:0 14px; border-radius:12px; border:1px solid var(--amber); background:none; color:var(--text); font-family:inherit; font-size:15px; font-weight:600; }
 .rz-sg{ display:flex; gap:4px; padding:4px; margin:0 0 10px; border-radius:14px; background:var(--bg-elevated); } .rz-sg button{ flex:1; min-width:0; min-height:42px; padding:6px 8px; border:0; border-radius:11px; background:none; color:var(--text-dim); font-family:inherit; font-size:calc(14px * var(--fs,1)); font-weight:600; cursor:pointer; } .rz-sg button.on{ background:var(--green-deep); color:var(--on-accent); } .rz-sg button:disabled{ opacity:.45; } .rz-sg b{ font-weight:700; opacity:.8; margin-left:3px; }
 .rz-l{ font-size:calc(12.5px * var(--fs,1)); color:var(--text-dim); margin:2px 2px 8px; }
 .rz-g{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .rz-a{ min-height:58px; min-width:0; padding:6px 10px; border-radius:14px; border:1px solid var(--line); background:var(--bg-card); color:var(--text); font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; text-align:left; cursor:pointer; } .rz-a span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .rz-a.cur{ border:2px solid var(--green-deep); } .rz-a.new{ border-style:dashed; border-color:var(--amber); color:var(--amber); } .rz-del{ color:#c0392b; }
@@ -1049,7 +1049,7 @@ body.selecting .list-area{ padding-bottom:110px; }
 .rz-info{ margin:0 0 8px; padding:10px 14px 0; border-radius:14px; border:1px solid var(--line); background:var(--bg-card); } .rz-info[hidden]{ display:none; } .rz-info p{ margin:0 0 10px; font-size:calc(14px * var(--fs,1)); line-height:1.45; color:var(--text); }
 .rz-lbl{ display:flex; align-items:center; gap:8px; margin:0 0 8px; } .rz-lbl .rz-l{ flex:1; min-width:0; margin:0 2px; }
 .rz-ib{ flex:none; width:42px; height:42px; padding:0; border-radius:12px; border:1px solid var(--line); background:var(--bg-card); color:var(--green-deep); display:flex; align-items:center; justify-content:center; cursor:pointer; } .rz-ib.on{ border:2px solid var(--green-deep); } .rz-ib svg{ width:20px; height:20px; display:block; }
-.rz-sf{ display:none; align-items:center; margin:0 0 10px; padding:0 4px 0 12px; border-radius:12px; border:1.5px solid var(--green-deep); background:var(--bg-card); } .rz-sf textarea.one-line, .rz-sf textarea.one-line:focus{ flex:1; min-width:0; height:46px !important; padding:12px 0; border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .rz-sf button{ flex:none; width:42px; height:42px; border:0; background:none; color:var(--text-dim); font-size:18px; }
+.rz-sf{ display:none; align-items:center; margin:0 0 10px; padding:0 4px 0 12px; border-radius:12px; border:1.5px solid var(--green-deep); background:var(--bg-card); } .rz-sf textarea.one-line, .rz-sf textarea.one-line:focus{ flex:1; min-width:0; min-height:46px; padding:12px 0; border:none !important; outline:none !important; box-shadow:none !important; background:transparent !important; color:var(--text); font-family:inherit; font-size:calc(16px * var(--fs,1)); } .rz-sf button{ flex:none; width:42px; height:42px; border:0; background:none; color:var(--text-dim); font-size:18px; }
 .srch .rz-sg, .srch .rz-info, .srch .rz-ph, .srch .rz-nz, .srch .al-foot{ display:none; } .srch .rz-lbl{ margin-top:10px; } .srch .rz-sf{ display:flex; }
 .rz-na{ margin-top:12px; font-size:calc(14px * var(--fs,1)); color:var(--text-dim); } .rz-na[hidden]{ display:none; }
 .rz-a{ position:relative; } .rz-a.cur{ padding-right:20px; } .rz-a.cur::after{ content:'✓'; position:absolute; top:3px; right:7px; font-size:13px; font-weight:700; color:var(--green-deep); }
@@ -1070,7 +1070,9 @@ body:not(.mi-rest) .entry-row-input:focus-within .entry-input-wrap{ height:var(-
 body:not(.mi-rest) .entry-row-input:focus-within textarea{ white-space:pre-wrap; overflow-y:auto; }
 
 /* v5 (Zoran 16.12., kao Zakazivanje v89 / Stanje guma v18): jednoredna polja su textarea.one-line — Chrome tada ne pokazuje traku 🔑💳📍 iznad tastature */
-textarea.one-line{ resize:none !important; min-height:0 !important; overflow:hidden !important; white-space:pre !important; overflow-wrap:normal !important; box-sizing:border-box; }
+/* v31 (Zoran 30.12.): SVAKO polje raste u visinu sa tekstom, ništa ne izlazi iz vidnog polja (i kad vrednost upiše AI). Enter i dalje ne pravi nov red. */
+textarea.one-line{ resize:none !important; min-height:0; height:auto !important; field-sizing:content; overflow:hidden !important; white-space:pre-wrap !important; overflow-wrap:anywhere !important; box-sizing:border-box; }
+textarea.one-line::placeholder{ white-space:nowrap; }
 .field textarea.one-line, .fold-search textarea.one-line, .search-wrap textarea.one-line, .save-row textarea.one-line{ display:block; }
 .search-wrap textarea.one-line, .fold-search textarea.one-line{ height:auto; line-height:20px; }
 .cd-ttl textarea.one-line{ display:block; line-height:1.3; }
@@ -2794,7 +2796,7 @@ async function slikaAI(rucno){
     const r = await aiCitajSliku(id); if(formDraft !== d || d.slika !== id) return;
     const put = (f, el)=>{ if(r[f] && !String(d[f]||'').trim()){ d[f] = r[f]; const e = document.getElementById(el); if(e) e.value = r[f]; } };
     put('naziv','fNaziv'); put('napomena','fNap'); put('grupa','fGrupa');
-    nazivAutoH(); grupaChipsSync(); updateSaveDim(); st(r.naziv ? 'Pročitano. Proveri i sačuvaj.' : 'AI nije prepoznao proizvod. Upiši naziv.');
+    grupaChipsSync(); updateSaveDim(); st(r.naziv ? 'Pročitano. Proveri i sačuvaj.' : 'AI nije prepoznao proizvod. Upiši naziv.');
   }catch(e){ st('AI nije uspeo. Upiši naziv.'); if(rucno) showNote('AI nije uspeo ('+((e && e.message) || e)+').', {warn:true}); }
 }
 /* v22 (Zoran 23.12.): stavka obrisana sa spiska nosi i svoju sliku — slika odmah nestaje iz albuma, a konačno se briše kad i stavka ode
@@ -3167,7 +3169,6 @@ const KOL_BRZO = ['1 kom','2 kom','3 kom','500 g','1 kg','2 kg','1 l','1 pak'];
 function kolChipsHtml(){ const c = foldAll((formDraft && formDraft.kolicina) || ''); return KOL_BRZO.map(k=>'<button type="button" class="gr-chip'+(foldAll(k)===c?' on':'')+'" onmousedown="event.preventDefault()" onclick="pickKol(\''+k+'\')">'+k+'</button>').join(''); }
 function kolChipsSync(){ const el = document.getElementById('kolChips'); if(el) el.innerHTML = kolChipsHtml(); }
 function pickKol(k){ if(!formDraft) return; const v = foldAll(formDraft.kolicina)===foldAll(k) ? '' : k, inp = document.getElementById('fKol'); if(inp) inp.value = v; updateDraft('kolicina', v); kolChipsSync(); }
-function nazivAutoH(){ const n = document.getElementById('fNaziv'); if(!n) return; n.style.height = 'auto'; n.style.height = (n.scrollHeight + 2)+'px'; }
 function grupaChipsHtml(){
   const cur = foldAll((formDraft && formDraft.grupa) || ''), gs = allGroups().slice(0, 10);
   return gs.map(g=>'<button type="button" class="gr-chip'+(foldAll(g)===cur?' on':'')+'" data-g="'+escapeHtml(g)+'" onmousedown="event.preventDefault()" onclick="pickGrupa(this.dataset.g)">'+escapeHtml(g)+'</button>').join('');
@@ -3188,7 +3189,7 @@ function renderItemForm(){
     '<div class="ff-body cd-body">'+
     '<div class="field st-row st-sp"><label style="margin:0">Spisak</label>'+cdFoldHtml()+'</div>'+
     (formDraft.slika ? '<div class="field" id="fSlika">'+fSlikaHtml()+'</div>' : '')+
-    '<div class="field"><label for="fNaziv">Naziv artikla</label><textarea rows="1" class="one-line st-naziv" id="fNaziv" '+TA+' enterkeyhint="next" oninput="updateDraft(\'naziv\',this.value); nazivAutoH()" placeholder="Šta treba kupiti">'+escapeHtml(formDraft.naziv)+'</textarea></div>'+
+    '<div class="field"><label for="fNaziv">Naziv artikla</label><textarea rows="1" class="one-line st-naziv" id="fNaziv" '+TA+' enterkeyhint="next" oninput="updateDraft(\'naziv\',this.value)" placeholder="Šta treba kupiti">'+escapeHtml(formDraft.naziv)+'</textarea></div>'+
     '<div class="field"><label for="fKol">Količina (sa jedinicom: kg, l, kom…)</label><textarea rows="1" wrap="off" class="one-line" id="fKol" '+TA+' enterkeyhint="next" oninput="updateDraft(\'kolicina\',this.value); kolChipsSync()">'+escapeHtml(formDraft.kolicina)+'</textarea>'+
       '<div class="gr-chips kol-chips" id="kolChips">'+kolChipsHtml()+'</div></div>'+
     '<div class="field"><label for="fNap">Napomena (marka, veličina, „ako nema, uzmi…“)</label><textarea id="fNap" class="one-line" rows="1" '+TA+' enterkeyhint="done" oninput="updateDraft(\'napomena\',this.value)">'+escapeHtml(formDraft.napomena)+'</textarea></div>'+
@@ -3210,7 +3211,7 @@ function renderItemForm(){
     b.addEventListener('click',(e)=>{ if(e.target===b) closeItemForm(); });
   }
   const n = document.getElementById('fNaziv'), k = document.getElementById('fKol'), p = document.getElementById('fNap');
-  nazivAutoH(); wireBackspace(n, null); wireBackspace(k, n); wireBackspace(p, k);
+  wireBackspace(n, null); wireBackspace(k, n); wireBackspace(p, k);
   /* Enter = sledeće polje, poslednje: Sačuvaj */
   n.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); k.focus(); } });
   k.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); p.focus(); } });
