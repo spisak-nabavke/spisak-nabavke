@@ -1037,7 +1037,7 @@ body.selecting .list-area{ padding-bottom:110px; }
 /* v22: slika od ivice do ivice, dugmad lebde iznad nje (visok snimak ekrana se više ne smanjuje); .puno = samo slika */
 .vw-screen .vw-img{ position:absolute; inset:0; } .vw-screen .vw-top, .vw-screen .vw-bot{ position:absolute; left:0; right:0; z-index:2; transition:opacity .2s; } .vw-screen .vw-top{ top:0; background:linear-gradient(to bottom, rgba(0,0,0,.7), transparent); } .vw-screen .vw-bot{ bottom:0; }
 .vw-izd{ display:flex; align-items:center; justify-content:space-between; gap:14px; } .vw-izd > #vwIzd{ flex:none; display:flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid #555; background:#1c1c1c; color:#fff; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; } .vw-izd .rs-tgl{ width:auto; padding:0; color:#ddd; font-size:14px; } .vw-izd .rs-sw{ background:#555; } .vw-izd .rs-tgl.on .rs-sw{ background:#2F9A5B; }
-.izd-radi{ animation:izdP 1s ease-in-out infinite alternate; } @keyframes izdP{ to{ opacity:.45; } } .st-pic .izd-tgl{ padding:10px 0 0; }
+.izd-radi{ animation:izdP 1s ease-in-out infinite alternate; } @keyframes izdP{ to{ opacity:.45; } } .fs-dn{ display:flex; align-items:center; gap:10px; margin-top:8px; } .fs-dn .fs-st{ flex:1; min-width:0; margin:0; display:block !important; line-height:1.25; } .fs-dn .izd-tgl{ width:auto; flex:none; padding:0; gap:8px; }
 .vw-screen.puno .vw-top, .vw-screen.puno .vw-bot{ opacity:0; pointer-events:none; }
 .al-pf{ flex:none; color:var(--text-dim) !important; } .al-pf.on{ color:var(--amber) !important; border-color:var(--amber) !important; } .al-pf svg{ display:block !important; }
 .al-warn{ flex:none; display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 12px 0; min-height:46px; padding:8px 16px; border-radius:14px; font-family:inherit; font-size:calc(15px * var(--fs,1)); font-weight:600; cursor:pointer; }
@@ -2831,7 +2831,7 @@ let izdR = null, izdTm = null, izdProc = -1; const izdCeka = new Map();
 const IZD_IC = HI('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="7.5" width="6" height="9" rx="1.2"/>',24);
 function izdSam(){ return settings.izdvoji !== false; }
 function izdSamTgl(){ settings.izdvoji = !izdSam(); persistSettings(); izdOsvezi(); }
-function izdTglHtml(){ return '<button type="button" class="rs-tgl izd-tgl'+(izdSam() ? ' on' : '')+'" onclick="izdSamTgl()">Izdvoji sam posle slikanja<span class="rs-sw"></span></button>'; }
+function izdTglHtml(tx){ return '<button type="button" class="rs-tgl izd-tgl'+(izdSam() ? ' on' : '')+'" onclick="izdSamTgl()">'+(tx||'Izdvoji sam posle slikanja')+'<span class="rs-sw"></span></button>'; }
 function izdNatpis(id){ const z = SLIKE.get(id); return izdCeka.has(id) ? (izdProc >= 0 && izdProc < 100 ? 'Alat '+izdProc+'%' : 'Radim…') : z && z.orig ? 'Cela slika' : 'Izdvoji'; }
 function izdOsvezi(){
   document.querySelectorAll('.izd-tgl').forEach(b=>b.classList.toggle('on', izdSam()));
@@ -3025,7 +3025,7 @@ function stSq(ic, t, on, id){ return '<button type="button" class="home-sq"'+(id
 function fSlikaHtml(){   /* drugi red: samo kad slika postoji; dodir na sliku = ceo ekran, kao svuda */
   const th = formDraft && slikaTh(formDraft.slika);
   return th ? '<div class="fs-row"><img class="fs-img'+(izdCeka.has(formDraft.slika) ? ' izd-radi' : '')+'" src="'+th+'" alt="Slika" onclick="openSlika(formDraft.slika)"><div class="st-sq">'+
-    stSq(IZD_IC, izdNatpis(formDraft.slika), 'izdDugme(formDraft.slika)', 'fIzd')+stSq(HOME_IC.ai, 'Pročitaj', 'slikaAI(true)')+stSq(SKINI_IC, 'Skini', 'fSlikaSet(\'\')')+'</div></div><span id="fsStatus" class="fs-st"></span>'+izdTglHtml() : '';
+    stSq(IZD_IC, izdNatpis(formDraft.slika), 'izdDugme(formDraft.slika)', 'fIzd')+stSq(HOME_IC.ai, 'Pročitaj', 'slikaAI(true)')+stSq(SKINI_IC, 'Skini', 'fSlikaSet(\'\')')+'</div></div><div class="fs-dn"><span id="fsStatus" class="fs-st"></span>'+izdTglHtml('Izdvoji sam')+'</div>' : '';
 }
 function fSlikaSet(id){ if(!formDraft) return; formDraft.slika = id || ''; const e = document.getElementById('fSlika'); if(e) e.innerHTML = fSlikaHtml(); updateSaveDim(); if(id && !formDraft.naziv.trim()) slikaAI(); }
 async function aiSlikaPoziv(id){
@@ -3039,7 +3039,7 @@ async function aiSlikaPoziv(id){
 /* forma: rucno = dugme 🤖 AI; inače samo ako je prekidač uključen */
 async function slikaAI(rucno){
   if(!formDraft || !formDraft.slika) return; const d = formDraft, id = d.slika, st = (t)=>{ if(formDraft !== d) return; const e = document.getElementById('fsStatus'); if(e) e.textContent = t; };
-  if(!rucno && !slikeAIon()){ st(getApiKey() ? 'Upiši naziv ili dodirni Pročitaj. Može i bez naziva.' : 'Upiši naziv. Može i bez njega.'); return; }
+  if(!rucno && !slikeAIon()){ st(getApiKey() ? 'Upiši naziv ili Pročitaj. Može i bez.' : 'Upiši naziv. Može i bez njega.'); return; }
   if(!getApiKey()){ aiNeedKey(()=>slikaAI(true)); return; }
   st('AI čita sliku…');
   try{
