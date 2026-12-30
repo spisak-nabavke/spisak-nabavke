@@ -3297,7 +3297,7 @@ function makeStrip(box, o){
   const track = box.querySelector('.sw-track'), slides = [...track.children], n = slides.length;
   let idx = Math.max(0, Math.min(o.idx||0, n-1));
   const W = ()=> box.clientWidth || 1;
-  const z = { s:1, r:0, tx:0, ty:0 };
+  const z = { s:1, r:0, tx:0, ty:0 }; let z0 = null;
   const img = ()=> slides[idx] && slides[idx].querySelector('img');
   const place = (dx, anim)=>{ track.classList.toggle('anim', !!anim); track.style.transform = 'translate3d('+(-idx*W() + (dx||0))+'px,0,0)'; };
   const zApply = (anim)=>{ const im = img(); if(!im) return; im.classList.toggle('zm-anim', !!anim);
@@ -3338,7 +3338,7 @@ function makeStrip(box, o){
       const c = Math.cos(-z.r), si = Math.sin(-z.r), vx = (m.x - z.tx)/z.s, vy = (m.y - z.ty)/z.s;
       g = { m:'pinch', d:Math.hypot(a.x-b.x, a.y-b.y)||1, a:Math.atan2(b.y-a.y, b.x-a.x), s:z.s, r:z.r,
             qx: c*vx - si*vy, qy: si*vx + c*vy };   /* tačka slike između prstiju (u koordinatama slike) */
-      pinched = true; moved = true; place(0, false);
+      if(!pinched) z0 = { s:z.s, r:z.r, tx:z.tx, ty:z.ty }; pinched = true; moved = true; place(0, false);
     }
   }, {passive:true});
   box.addEventListener('touchmove', (e)=>{
@@ -3369,7 +3369,7 @@ function makeStrip(box, o){
     }
     const gg = g; g = null; if(!gg) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if(pinched){ if(z.s < 1){ z.s = 1; } zClamp(); zApply(true); return; }   /* okret ostaje dok gledaš ovu sliku */
+    if(pinched){ if(z.s < 1){ z.s = 1; } if(Math.abs(Math.atan2(Math.sin(z.r), Math.cos(z.r))) < 0.14) z.r = 0;   /* v35: okret manji od 8° nije nameran */ zClamp(); zApply(true); return; }   /* okret ostaje dok gledaš ovu sliku */
     if(gg.m === 'swipe' && gg.lock === 'x'){
       const fast = Math.abs(dx) > 25 && Date.now() - gg.t0 < 260;
       if(Math.abs(dx) > W()*0.22 || fast) go(idx + (dx < 0 ? 1 : -1)); else place(0, true);
@@ -3389,7 +3389,7 @@ function makeStrip(box, o){
     /* v12 (Zoran 19.11.): uvećana/okrenuta slika — dodir je prvo vraća u ceo prikaz, tek sledeći dodir = onTap (nazad) */
     tapTimer = setTimeout(()=>{ tapTimer = null; tapLast = null; if(z.s > 1 || z.r){ zReset(true); return; } if(o.onTap) o.onTap(); }, 280);
   });
-  box.addEventListener('touchcancel', ()=>{ if(g && g.m === 'swipe'){ place(0, true); } g = null; });
+  box.addEventListener('touchcancel', ()=>{ if(g && g.m === 'swipe'){ place(0, true); } else if(pinched && g){ if(z0){ Object.assign(z, z0); } zClamp(); zApply(true); } g = null; });   /* v35: sistem prekine dodir (snimak ekrana sa tri prsta) → kao pre dodira */
   /* miš (računar): klik = onTap */
   box.addEventListener('click', ()=>{ if(Date.now() - lastTouch < 800) return; if(o.onTap) o.onTap(); });
   const rs = ()=>{ if(!box.isConnected){ window.removeEventListener('resize', rs); return; } place(0, false); }; window.addEventListener('resize', rs);
@@ -4460,7 +4460,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 34; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 35; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
