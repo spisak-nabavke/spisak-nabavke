@@ -1965,6 +1965,7 @@ function newFolderPrompt(open, then, init){
     const f = { id: uid('f'), naziv: v };
     folders.push(f);
     if(!persistFolders()){ folders = folders.filter(x=>x.id!==f.id); return; }
+    if(!BEL) spisakSkoro(f.id);   /* v38: nov spisak je prvi ponuđen za slike */
     if(then) then(f.id); else if(open) setFolder(f.id); else render();
     if(!then) showNote('Napravljena fascikla „'+v+'“.');
   });
@@ -2823,7 +2824,7 @@ function zsPrihvati(){ return zsRadnja('Povezivanje', async ()=>{
   const ja = await zsPrijava(); let s;
   try{ s = await ZB.prihvati(zsPoz.t, ja); }catch(e){ const p = { nema:'Ova pozivnica više ne važi. Zatraži novu.', istekao:'Pozivnica je istekla. Zatraži novu.', iskoriscen:'Ovu pozivnicu je već neko iskoristio. Zatraži novu.' }[e && e.message]; if(!p) throw e; closeHomeSheet(); showNote(p, {warn:true}); return; }
   const F = zsFasc(); let f = F.find(x=>x.zs && x.zs.sid===s.sid);
-  if(!f){ f = { id: uid('f'), naziv: s.naziv, zs: { sid: s.sid, vl: s.vlasnik, cl: s.clanovi, nz: s.naziv } }; zsBaza[s.sid] = {}; zsUpisBaze(); F.push(f); if(!zsUpisFasc()){ F.pop(); return; } }
+  if(!f){ f = { id: uid('f'), naziv: s.naziv, zs: { sid: s.sid, vl: s.vlasnik, cl: s.clanovi, nz: s.naziv } }; zsBaza[s.sid] = {}; zsUpisBaze(); F.push(f); if(!zsUpisFasc()){ F.pop(); return; } spisakSkoro(f.id); }
   closeHomeSheet(); if(!BEL){ settings.folder = f.id; persistSettings(); } render(); zsPovezi(); showNote('Povezano. Spisak „'+f.naziv+'“ je sada zajednički.'); aiPonuda(); }); }
 function zsStart(){
   const q = new URLSearchParams(location.search);
@@ -3012,7 +3013,7 @@ function alNaSpisak(ids){
 }
 function alSpiskovi(){
   const el = document.getElementById('alSpis'), q = document.getElementById('alQ'), w = foldAll(q ? q.value : '').split(/\s+/).filter(Boolean); if(!el) return;
-  const L = rzvPoredani().filter(f=>!w.length || searchHit({ naziv:f.naziv }, w));
+  const L = rzvPoredani('rec').filter(f=>!w.length || searchHit({ naziv:f.naziv }, w));
   el.innerHTML = '<button class="hs-row" style="color:var(--frame-acc)" onclick="alNovi()"><span>+ Novi spisak</span></button>'+L.map(f=>'<button class="hs-row" onclick="alStavi(\''+f.id+'\')"><span>'+escapeHtml(f.naziv)+'</span></button>').join('')+
     (w.length && !L.length ? '<div class="fo-hint">Nema takvog spiska. „+ Novi spisak“ ga pravi sa ovim nazivom.</div>' : '');
 }
@@ -3160,8 +3161,9 @@ function slikaStavka(id){ return stavkeSaSlikom(id).filter(i=>!i.kupljeno)[0] ||
 function rzvPreostalo(){ return slikeRed().filter(z=>!stavkeSaSlikom(z.id).length); }
 function rzvSpiskovi(){ return BEL ? folderStash : folders; }
 function rzvRed(){ return RZ_RED.some(r=>r[0]===settings.rzRed) ? settings.rzRed : 'rec'; }
-function rzvPoredani(){
-  const L = rzvSpiskovi().slice(), m = rzvRed();
+/* red: bez njega važi izbor iz Razvrstaj; „Stavi na spisak“ u pregledu i izboru slika uvek traži 'rec' (v38, Zoran 2.1.) */
+function rzvPoredani(red){
+  const L = rzvSpiskovi().slice(), m = red || rzvRed();
   if(m==='abc') return L.sort((a,b)=>foldAll(a.naziv).localeCompare(foldAll(b.naziv)));
   const pr = m==='rec' ? (Array.isArray(settings.rzSkoro) ? settings.rzSkoro : []) : [settings.start], k = f=>{ const i = pr.indexOf(f.id); return i<0 ? 1e6 : i; };
   return L.map((f,i)=>[f,i]).sort((a,b)=>k(a[0])-k(b[0]) || a[1]-b[1]).map(x=>x[0]);
@@ -3260,6 +3262,11 @@ function slikaNaSpis(id, fid, L){
 function slikaVrati(d, L){
   const k = L.findIndex(i=>i.id===d.id); if(k<0) return; if(d.nova){ L.splice(k, 1); return; }
   ['folder','grupa','gord'].forEach(p=>{ if(d.iz[p]===undefined) delete L[k][p]; else L[k][p] = d.iz[p]; }); L[k].updatedAt = new Date().toISOString();
+}
+/* v38, jednom: spisak napravljen pre ove verzije nije bio upisan među skorašnje → najnoviji (vreme je u id-u) ide na vrh */
+function spisakSkoroPocetak(){
+  if(settings.rzNovi) return; settings.rzNovi = true; const t = f=>+(/^f(\d{13})/.exec(f.id)||[])[1] || 0, f = folders.slice().sort((a,b)=>t(b)-t(a))[0];
+  if(f && t(f) && !(settings.rzSkoro||[]).includes(f.id)) spisakSkoro(f.id); else persistSettings();
 }
 function spisakSkoro(fid){ settings.rzSkoro = [fid].concat((settings.rzSkoro||[]).filter(x=>x!==fid)).slice(0, 12); persistSettings(); }
 function rzvStavi(fid){
@@ -4539,7 +4546,7 @@ window.addEventListener('resize', ()=>{
   sizeManualInput();
 });
 
-const APP_VERSION = 37; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
+const APP_VERSION = 38; /* svaka objava: +1, isti broj u linku ?v=N i u keš imenu sw.js */
 /* MODUL ai-dnevnik v2 — v2 (Zakazivanje v116, 17.12.2026.): e.kind (vrsta posla) → blok „ovog meseca po vrsti posla“ (kao Arhiva).
    v1 — izvor: Arhiva v174 (Podešavanja → AI obrada: trošak i poslednje obrade, probano 20.10.2026.)
 Upotreba (uz modul gemini v2):
@@ -5424,7 +5431,7 @@ function openHelpScreen(){
     { t:'Podeli', c:'„Pošalji kao tekst“: spisak koji je otvoren ide kao obična poruka u Viber, WhatsApp, SMS…, samo ono što još treba kupiti.' },
     { t:'Uključi AI', c:'Podešavanja → AI obrada. Uputstvo sa slikama vodi kroz pravljenje besplatnog Google ključa u 3 koraka; ključ kopiraš i dodirneš „Nalepi ključ“, a aplikacija ga proveri. Svako na svom telefonu pravi svoj ključ, i kad zajedno koristite spisak.' },
     { t:'Zajednički spisak', c:'Otvori spisak → Podeli → Koristi zajedno sa nekim. Prijaviš se svojim Google nalogom i pošalješ link, ili pokažeš kod koji druga osoba skenira kamerom. Ona se prijavi svojim nalogom i oboje dodajete, menjate i štiklirate isti spisak, sa slikama. Deli se samo taj spisak, ostali i Beležnica ostaju na tvom telefonu. Radi i bez signala: izmene se pošalju kad se veza vrati. Podeli na zajedničkom spisku pokazuje ko ga koristi; tu pozivaš, uklanjaš ili prestaješ da deliš. Ko sam doda stavku, njegovo ime piše ispod nje kod drugih.' },
-    { t:'Slike', c:'Kamera pored naslova slika odmah, a slika ide u album. Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova. Ukloni pozadinu: ostaje samo predmet na belom, a mutna slika se izoštri (radi na telefonu, slika se ne šalje; prvi put preuzme oko 8 MB). Vrati pozadinu vraća original. Prekidač „Automatski posle slikanja“ to radi čim slikaš. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš „Pročitaj“ na stavci, 🤖 AI u Razvrstaj, ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
+    { t:'Slike', c:'Kamera pored naslova slika odmah, a slika ide u album. Ikonica slike ispred fascikli otvara album. Slikaj, izaberi iz galerije ili iz druge aplikacije: Podeli → Spisak nabavke. U pregledu listaš prstom, uvećavaš sa dva prsta, menjaš naziv i brišeš, a „Stavi na spisak“ otvara listu spiskova: prvi je poslednji koji si napravio ili na koji si stavio sliku. Ukloni pozadinu: ostaje samo predmet na belom, a mutna slika se izoštri (radi na telefonu, slika se ne šalje; prvi put preuzme oko 8 MB). Vrati pozadinu vraća original. Prekidač „Automatski posle slikanja“ to radi čim slikaš. Dodir na sliku = ceo ekran. Ikonica sa kvačicom i brojem je „Razvrstaj“ (broj = koliko slika još nije na spisku): dodirneš spisak i slika ide na njega, a ostaje na ekranu sa dugmetom „Vrati“; prevuci levo ili desno za sledeću i prethodnu, dodirni sliku da je vidiš celu. Naziv nije obavezan. Lupa traži spisak, ikonica pored nje menja redosled spiskova. Na kraju vidiš koliko je slika otišlo na koji spisak. Gore biraš „Nerazvrstane“ ili „Sve slike“; sliku koja je već na spisku tako prebaciš na drugi. AI čita sliku samo kad dodirneš „Pročitaj“ na stavci, 🤖 AI u Razvrstaj, ili u Razvrstaj pod ⓘ uključiš „AI sam čita svaku sliku“ (slika se tada šalje Google Gemini servisu). Ikonica sa kvačicama (ili dug pritisak na sliku) uključuje izbor više slika: „Na spisak“ ih sve šalje na izabrani spisak, „Izbriši“ ih stavlja u korpu. Obrisana slika se iz korpe vraća u album i na stavku koja ju je imala. Kad obrišeš stavku sa spiska, briše se i njena slika (dok je stavka u korpi, Vrati vraća i sliku). Ikonica fascikle gore desno: izaberi fasciklu telefona, pa nove slike iz nje same ulaze u album dok je aplikacija otvorena. Android ne pamti tu dozvolu: posle svakog zatvaranja aplikacije pita ponovo kad otvoriš album.' },
     { t:'Prilagodi sebi', c:'Podešavanja → Veličina stavki (visina pločice, kružić, razmak i veličina naziva grupe), Veličina fonta i Raspored ekrana (veličina gornjeg dela, natpisi, šta sakriva strelica ˄, čip „Sve“, unos dole Kompaktno / Klasično). Svuda pregled uživo i „Vrati na početno“.' },
     { t:'Rezervna kopija', c:'Podešavanja → Rezervna kopija: izvezi, podeli ili uvezi. Kad prođe zadati broj dana, gore se pojavi podsetnik. „Sama na Google Drive“: poveže se jednom (adresa skripte i lozinka), upišeš na koliko dana, i kopija ide sama kad otvoriš aplikaciju posle roka. Slike se šalju samo jednom. „Vrati sa Drive-a“ nudi kopije po datumu; kopija zamenjuje sve što je u aplikaciji, osim zajedničkih spiskova. Ako ti treba i sadašnje stanje, prvo „Pošalji sada“. Crvena traka na početku znači da kopija ne stiže.' }
   ];
@@ -5505,7 +5512,7 @@ function showExitConfirm(){
 
 loadSettings();
 applyTheme(getTheme());
-loadItems(); loadFolders();
+loadItems(); loadFolders(); spisakSkoroPocetak();
 buildEntryBar();
 render();
 slikeBaza = Slike.ucitaj(); slikeSpremne = slikeBaza.then(async (ok)=>{ slikeUcitane = ok; await slikeCisti(); render(); await primiPodeljeno(); await pfUcitaj(); render(); await pfProveri(); thumbObnovi(); });
